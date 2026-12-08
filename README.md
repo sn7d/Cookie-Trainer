@@ -1,21 +1,64 @@
-# Cookie Trainer
+<h1 align="center">Cookie Trainer</h1>
 
-A story-mode mod menu for **GTA VI** (Xbox Series build **1.0.2.1**), built on the **ViceHook** SDK. It runs under
-**VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp** (CNF, GIMZZY's build, larp-amd). Offline only: it
-never touches online play.
+<p align="center">
+  <b>A story-mode mod menu for GTA VI.</b><br>
+  Spawn any car, ped or weapon, teleport anywhere, dress your character, run a film set, and make it all look good.
+</p>
 
-> **Based on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
+<p align="center">
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and controller &nbsp;·&nbsp; v1.0.1-alpha
+</p>
+
+<p align="center">
+  <img src="docs/previews/menu.png" alt="The Cookie Trainer menu in the Receipt theme: the main menu and the Vehicle Spawner page" width="760">
+</p>
+
+Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
+(CNF, GIMZZY's build, larp-amd). It's offline only and never touches online play.
+
+> **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
-> check, the installer and the simulator. Cookie Trainer adds its own look and a few features on top. Thank you,
-> ACDevkit and everyone who worked on Kerosene.
+> check, the installer and the simulator. Cookie Trainer adds its own look, a reorganised menu and new features on
+> top. Thank you, ACDevkit and everyone who worked on Kerosene.
 
-Version **1.0.0-alpha**, in progress. Built from Kerosene 0.9.2-alpha.
+## What's inside
 
-![The seven Cookie Trainer themes](docs/previews/themes.png)
+| Section | What you can do |
+|---|---|
+| ⭐ **Favorites** | Star any row with Space (X on a pad) and it lands here, kept between sessions. Starred cars, peds and places work straight from this page. |
+| **Player** | God mode, invisibility, freeze, heal, no ragdoll. |
+| **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account (EXP). |
+| **Wanted Level** | Never wanted, police ignore you, clear your stars or set exactly how many you have. |
+| **Movement** | Noclip, run speed, unlimited stamina. |
+| **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
+| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker. |
+| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break). **Go to Repair Shop** and **Go to Specialist Shop** take you and your car to the nearest body shop, customs, bike shop, marina or hangar. |
+| **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
+| **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
+| **Wardrobe** | Jason's and Lucia's full catalog of 6,311 pieces, applied where they stand. Save outfits. |
+| **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
+| **Peds** | Spawn any of 2,319 people and animals beside you, or turn into one with the model changer. |
+| **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
+| **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
+| **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
+| **World** | Clear an area, freeze traffic, start a riot, change how many cars and people there are, gravity. |
+| **Time & Weather** | Any time of day, freeze the clock, slow motion, and every weather type, set at once and kept. |
+| **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
+| **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), and bring the other story character to you. |
+| **Menu Settings** | Theme, hotkeys, menu position and size, Clean Recording Mode, diagnostics. |
+
+Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
+
+### Themes
+
+Seven looks of its own, picked in **Menu Settings > Theme**: **Receipt** (the default, shown above), **Cookie
+Box**, **Tabloid**, **Trainer Facts**, **Highway**, **Case File** and **Flip Phone**. Each has its own layout, lettering and
+icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
+(see `themes\README.txt`).
 
 ## Install
 
-You need a Windows PC with one of the emulators above, running GTA VI 1.0.2.1.
+You need a Windows PC with one of the emulators listed above, running GTA VI 1.0.2.1.
 
 **Easy way**
 
@@ -45,7 +88,7 @@ folder. It needs no admin rights and no internet. It's a plain batch file, so yo
 **Coming from Kerosene?** Install as above. On its first start, Cookie Trainer copies your Kerosene settings,
 bookmarks, loadouts, saved outfits and themes into its own folder. Your `Kerosene` folder is left as it is.
 
-## Setup
+## Opening the menu
 
 Start the game. A notification says **"Cookie Trainer ... ready"** and names the key that opens the menu:
 
@@ -56,18 +99,10 @@ Start the game. A notification says **"Cookie Trainer ... ready"** and names the
 | larp and its forks | **F5** (larp uses F7 for its first-person view) |
 | Any, with a controller | **RB + d-pad left** (PlayStation: R1 + left) |
 
-Everything else is under **Menu Settings**:
-
-- **Hotkeys:** pick a row, then press the new key. They're stored in `CookieTrainer\settings.ini`.
-- **Theme:** seven looks of its own (Cookie Box, Receipt, Tabloid, Trainer Facts, Highway, Case File, Flip Phone),
-  the six classic accent colours, and your own from `CookieTrainer\themes\*.ini` (see `themes\README.txt`).
-- **Menu position and size**, and **Clean Recording Mode** (hides everything the menu draws, for OBS).
-- **Diagnostics:** checks every feature's natives live in your game.
-
 If the menu doesn't show in full screen, switch the game to borderless or windowed full screen (Alt+Enter under larp).
 Ocean Drive doesn't detect a PlayStation pad on its own, so start DS4Windows or Steam Input first.
 
-## Use
+## Controls
 
 | | Keyboard | Controller |
 |---|---|---|
@@ -80,9 +115,10 @@ Ocean Drive doesn't detect a PlayStation pad on its own, so start DS4Windows or 
 | Ghost Observer | F9 (F4 under larp) | |
 | Noclip | F11 | |
 | First Person | F5 (F12 under larp) | |
-| Clean recording mode | F8 (F10 under darner) | |
+| Clean Recording Mode | F8 (F10 under darner) | |
 
-Text prompts (names, searches, coordinates): type, then press Enter to save or Esc to cancel.
+Hotkeys can be changed in **Menu Settings > Hotkeys** (stored in `CookieTrainer\settings.ini`). Text prompts (names,
+searches, coordinates): type, then press Enter to save or Esc to cancel.
 
 Rows can carry a badge:
 - **No badge:** checked in the running game.
@@ -90,35 +126,10 @@ Rows can carry a badge:
   under *Menu Settings > Experimental Options*.
 - **N/A:** this game build has no native for it yet. The row says what to use instead.
 
-## Features
+## Coming next
 
-The main menu has a section for each job, each with its own icon: Favorites, Player, Cash / BuckMe, Wanted Level,
-Movement, Weapons, Vehicle Spawner, Vehicle Options, Locations, Teleport & Bookmarks, Wardrobe, Animations, Peds,
-NPC Inspector, Bodyguards, Camera & Freecam, World, Time & Weather, Visuals, Story & Mission and Menu Settings.
-
-- **Favorites:** star any row with Space (pad X) and it's on the Favorites page at the top of the menu, kept between
-  sessions. Starred vehicles, peds and places work straight from there.
-- **Vehicles:** all 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions.
-  Each car lands in a clear spot, without a tracker. **Vehicle Options** has three pages: Performance (engine power,
-  top speed, boost), Appearance (factory paint and trim, dirt, headlights, indicators, doors, windows) and Damage &
-  Repair (repair, indestructible, health, what can't break, or wreck it). Go to Repair Shop and Go to Specialist Shop
-  take you and your car to the nearest body shop, or to customs, the bike shop, a marina or a hangar.
-- **Peds:** spawn any of 2,319 peds, or become one with the model changer.
-- **Player and weapons:** god mode, invisibility, wanted level, noclip and first person. Also cash (EXP), every weapon
-  by name, infinite ammo, explosive rounds, one-hit kills and saved loadouts.
-- **Bodyguards:** armed guards that follow you, ride with you and fight for you.
-- **Wardrobe:** Jason's and Lucia's full catalog of 6,311 pieces. Changes apply where they stand, and you can save
-  outfits.
-- **Teleport:** 1,414 named locations, your own bookmarks and the waypoint. You always land on the ground.
-- **World and director tools:** freecam, field of view, Ghost Observer, slow motion, time of day, every weather type, clearing an
-  area, freezing traffic and riots. Also NPC Inspector and 1,424 scenario animations.
-- **Seven themes**, custom themes, and support for keyboard and Xbox / PlayStation pads.
-
-**Still coming in 1.0.0:** button prompts for keyboard, Xbox and DualSense, Search the whole menu, Remember toggles
-across restarts, Auto-drive to waypoint (EXP), a Garage for saved cars, Profiles and a first-start tour.
-
-Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
-Version numbers below 1.0.0 in the docs are Kerosene releases.
+Button prompts for keyboard, Xbox and DualSense; Search the whole menu; Remember toggles across restarts; Auto-drive to
+waypoint (EXP); a Garage for saved cars; Profiles; and a first-start tour.
 
 ## Building from source
 

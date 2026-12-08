@@ -8,6 +8,7 @@
 #include <cmath>
 #include <map>
 #include <set>
+#include <regex>
 #include <string>
 #include <vector>
 #include <functional>
@@ -846,7 +847,13 @@ int main() {
     shot("06_peds_scrolled");
     {   // the counter "N / M" in the title bar tells where the selection is
         FILE* f = fopen((g_root + "06_peds_scrolled.txt").c_str(), "r"); char l[2048]; int sel = 0, tot = 0;
-        while (fgets(l, sizeof l, f)) { float a, b, c; unsigned col; int al; int n1, n2; if (sscanf(l, "T %f %f %f %x %d %d / %d", &a, &b, &c, &col, &al, &n1, &n2) == 7) { sel = n1; tot = n2; } }
+        while (fgets(l, sizeof l, f)) {  // any theme's counter: "12 / 340", "ITEM 12/340", "12/340"
+            float a, b, c; unsigned col; int al, used = 0;
+            if (l[0] != 'T' || sscanf(l, "T %f %f %f %x %d %n", &a, &b, &c, &col, &al, &used) < 5 || !used) continue;
+            std::smatch mt; const std::string txt(l + used);
+            static const std::regex re("^(?:ITEM )?(\\d+) ?/ ?(\\d+)\\s*$");
+            if (std::regex_match(txt, mt, re)) { sel = std::stoi(mt[1]); tot = std::stoi(mt[2]); }
+        }
         fclose(f);
         // 3 s hold at 60 fps: 1 press + 0.32 s delay + 0.88 s at 75 ms + 1.8 s at 30 ms (one row per fire, max one per frame)
         CHECK(sel >= 60 && sel <= 80 && tot > 300, "held Down 3 s: row %d of %d (expected ~73, no skips, no runaway)", sel, tot);

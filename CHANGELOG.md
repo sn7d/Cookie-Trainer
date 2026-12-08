@@ -7,7 +7,9 @@ before 1.0.0-alpha is a Kerosene release and is kept as Kerosene's own history. 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
-## 1.0.0-alpha (in progress)
+## 1.0.1-alpha (2026-12-08)
+
+The first Cookie Trainer release.
 
 Changed
 - **Renamed to Cookie Trainer.** `CookieTrainer.asi`, data folder `mods\CookieTrainer\`, log prefix `[CookieTrainer]`,
@@ -19,9 +21,9 @@ Changed
 - **One menu, not two.** `install.bat` moves a `Kerosene.asi` out of the mods folder into the backup folder. In game, a
   Kerosene `.asi` that is still there is stopped by Cookie Trainer's one-copy check (Kerosene holds its own election
   under its own name, so it would otherwise draw a second menu), and a notification names the file.
-- **Seven new themes, one per look** (Menu Settings > Theme, was Accent Color): Cookie Box (the default), Receipt,
+- **Seven new themes, one per look** (Menu Settings > Theme, was Accent Color): Receipt (the default), Cookie Box,
   Tabloid, Trainer Facts, Highway, Case File and Flip Phone. Each has its own layout, lettering, hints, description
-  box and icon art. The six classic accent themes are still there. Glass is gone (Cookie Box replaces it). A custom
+  box and icon art. The six classic accent themes are still there. Glass is gone. A custom
   theme can start from one with `base=<theme name>` in its `.ini`.
 - **The main menu is reorganised** into 21 sections, each with an icon: Favorites (a star, at the top), Player,
   Cash / BuckMe, Wanted Level, Movement, Weapons, Vehicle Spawner, Vehicle Options, Locations, Teleport & Bookmarks,
