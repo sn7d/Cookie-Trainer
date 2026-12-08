@@ -51,8 +51,8 @@ Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't w
 
 ### Themes
 
-Seven looks of its own, picked in **Menu Settings > Theme**: **Cookie Box** (the default), **Receipt** (shown
-above), **Tabloid**, **Trainer Facts**, **Highway**, **Case File** and **Flip Phone**. Each has its own layout, lettering and
+Seven looks of its own, picked in **Menu Settings > Theme**: **Receipt** (the default, shown above), **Cookie
+Box**, **Tabloid**, **Trainer Facts**, **Highway**, **Case File** and **Flip Phone**. Each has its own layout, lettering and
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
 

@@ -221,7 +221,7 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
-    int accent = 6;             // kDefaultTheme: Cookie Box
+    int accent = 7;             // kDefaultTheme: Receipt
     bool showLogo = true;
     bool snow = true;           // Christmas (and themes with snow=1): falling snow in the banner
     float textNudge = 0.0f;

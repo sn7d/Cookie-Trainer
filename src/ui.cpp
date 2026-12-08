@@ -88,7 +88,7 @@ const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "S
 const int kAccentCount = 13;
 const int kChristmasAccent = 5;
 const int kStyleFirst = 6;      // Cookie Box; the styled themes run to kAccentCount - 1
-const int kDefaultTheme = 6;
+const int kDefaultTheme = 7;  // Receipt
 
 // ---- custom themes: CookieTrainer\themes\*.ini (see themes\README.txt) ----
 namespace {
