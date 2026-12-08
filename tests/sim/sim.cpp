@@ -589,11 +589,11 @@ int main() {
     if (const char* l = getenv("KEROSENE_SIM_LAYER")) return larpRun(l);
     if (getenv("KEROSENE_SIM_TP")) return tpRun();
     // fake game content
-    FILE* vf = fopen("/tmp/veh_names.txt", "r"); char buf[256];
+    const char* vfn = getenv("KEROSENE_SIM_VEH_NAMES"); FILE* vf = fopen(vfn ? vfn : "/tmp/veh_names.txt", "r"); char buf[256];
     while (fgets(buf, sizeof buf, vf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); g_vehKeys.insert(mkey(s)); }
     fclose(vf);
     g_boats.insert(mkey("dinghy")); g_boats.insert(mkey("speeder700gt")); g_boats.insert(mkey("contender"));
-    FILE* kf = fopen("/tmp/kits.txt", "r");
+    const char* kfn = getenv("KEROSENE_SIM_KITS"); FILE* kf = fopen(kfn ? kfn : "/tmp/kits.txt", "r");
     while (fgets(buf, sizeof buf, kf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n')) s.pop_back(); uint64_t k = mkey(s); if (k % 3 != 0) g_pedOk.insert(k); }  // ~2/3 accepted
     fclose(kf);
     g_pedOk.insert(PLAYER_KEY);
