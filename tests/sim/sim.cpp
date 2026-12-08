@@ -793,8 +793,35 @@ int main() {
     shot("04_search");
     CHECK(selectRow("Dominator", 20), "search \"dom\" lists the Dominators");
 
-    printf("== hold-to-scroll never skips a row\n");
     tap(VK_BACK); tap(VK_BACK); frames(3);
+    printf("== Vehicle Options: Performance, Appearance, Damage & Repair\n");
+    CHECK(open("Vehicle Options"), "opened Vehicle Options");
+    CHECK(selectRow("Performance") && selectRow("Appearance") && selectRow("Damage & Repair"), "its three pages are there");
+    CHECK(open("Damage & Repair"), "opened Damage & Repair");
+    { const uint64_t car = g_playerVeh; const double t = g_simTime;
+      CHECK(selectRow("No Dents"), "found No Dents"); tap(VK_RETURN); frames(3);
+      const Call* c = lastCall("SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED");
+      CHECK(c && c->t >= t && c->cells[0] == car && c->cells[2] == 0, "No Dents: the car you're in can't show damage");
+      tap(VK_RETURN); frames(3); c = lastCall("SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED");
+      CHECK(c && c->cells[2] == 1, "No Dents off: the game's own damage back");
+      CHECK(selectRow("Smash Windows"), "found Smash Windows"); tap(VK_RETURN); frames(2);
+      CHECK(countCalls("REMOVE_VEHICLE_WINDOW", t) == 8, "Smash Windows: every window knocked out");
+      CHECK(selectRow("Engine Health"), "Engine Health is shown"); }
+    tap(VK_BACK); frames(3);
+    CHECK(open("Appearance"), "opened Appearance");
+    { const double t = g_simTime;
+      CHECK(selectRow("Headlights"), "found Headlights"); tap(VK_RIGHT); frames(3);
+      const Call* c = lastCall("SET_VEHICLE_LIGHTS");
+      CHECK(c && c->t >= t && c->cells[2] == 1, "Headlights: Always Off is put on the car");
+      tap(VK_LEFT); frames(3); c = lastCall("SET_VEHICLE_LIGHTS");
+      CHECK(c && c->cells[2] == 0, "back to the game's own headlights");
+      CHECK(countCalls("SET_VEHICLE_DIRT_LEVEL", t) == 2, "the dirt is set only when a setting changes (got %d)", countCalls("SET_VEHICLE_DIRT_LEVEL", t));
+      CHECK(selectRow("Next Paint & Trim") && selectRow("Apply Custom Paint"), "paint rows on Appearance"); }
+    tap(VK_BACK); frames(3);
+    CHECK(open("Performance") && selectRow("Engine Power") && selectRow("Top Speed Boost"), "Performance has engine power and top speed");
+    tap(VK_BACK); tap(VK_BACK); frames(3);
+
+    printf("== hold-to-scroll never skips a row\n");
     CHECK(open("Peds"), "opened Peds");
     CHECK(open("Model Changer"), "opened Model Changer");
     CHECK(open("Mission & Other"), "opened the largest ped category");

@@ -42,7 +42,7 @@ void buildMenus() {
         .link("Movement", moveM, "Noclip through walls, run faster and sprint without getting tired.").icon("movement")
         .link("Weapons", weaponsM, "Get any weapon by name, save loadouts, infinite ammo, explosive rounds and special gun modes.").icon("weapons")
         .link("Vehicle Spawner", spawner, "Spawn any car, bike, boat or aircraft in the game, by category or by name.").icon("car")
-        .link("Vehicle Options", vopts, "Upgrade, repair, paint and protect the vehicle you're in, and the on-screen speedometer.").icon("wheel")
+        .link("Vehicle Options", vopts, "The vehicle you're in: Performance (engine and speed), Appearance (paint, dirt, lights, doors), Damage & Repair, and the speedometer.").icon("wheel")
         .link("Locations", locs, "Teleport to 1,400+ named places in Leonida: search by name, nearest to you, by region or by category.").icon("map")
         .link("Teleport & Bookmarks", marks, "Teleport to your map waypoint or to typed coordinates, undo a teleport, and your saved spots.").icon("pin")
         .link("Wardrobe", wardrobeM, "Dress Jason and Lucia: clothing, hair, tattoos and accessories, and save whole outfits.").icon("shirt")

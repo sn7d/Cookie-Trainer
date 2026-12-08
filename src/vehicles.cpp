@@ -50,6 +50,15 @@ double g_nextSlow = 0;
 const float kPower[] = {1.0f, 1.5f, 2.0f, 3.0f, 5.0f, 10.0f, 25.0f, 50.0f};
 const char* const kPowerNames[] = {"x1 (stock)", "x1.5", "x2", "x3", "x5", "x10", "x25", "x50"};
 int g_rgb[6] = {255, 62, 165, 46, 230, 255};  // primary R G B, secondary R G B (kept for when a setter exists)
+// Appearance: held on the vehicle you're in (put on again when you get into another one).
+int g_lights = 0;      // 0 the game's, 1 always off, 2 always on (SET_VEHICLE_LIGHTS)
+int g_indicators = 0;  // 0 off, 1 left, 2 right, 3 hazards
+int g_dirt = 0;        // 0 clean .. 15 filthy
+bool g_keepClean = false, g_interiorLight = false, g_hideNeons = false, g_mutedSiren = false;
+// Damage: what can't break while you're in it.
+bool g_wheelsStay = false, g_lightsStay = false, g_partsStay = false, g_tankSafe = false, g_noDents = false;
+bool g_wheelie = false;
+Vehicle g_lookOn;      // the vehicle you were in at the last check
 
 bool shown(const models::Model& m) { return m.state >= 0 || g_showRejected; }
 
@@ -698,18 +707,212 @@ int buildSpawner() {
     return id;
 }
 
+// The Appearance and Damage settings, put on the vehicle you're in. `all` (you changed one): every setting, so one
+// turned back off gives the game its own behaviour back. Otherwise (you got into another vehicle): only the ones you
+// changed from the game's own, so a car you take keeps its own dirt and lights.
+void applyLook(Vehicle v, bool all) {
+    if (!v.valid()) return;
+    const bool exp = ui::settings.experimental;
+    if (all || g_lights) VEHICLE::SET_VEHICLE_LIGHTS(v, g_lights);
+    if (g_keepClean) VEHICLE::SET_VEHICLE_DIRT_LEVEL(v, 0.f);
+    else if (all) VEHICLE::SET_VEHICLE_DIRT_LEVEL(v, float(g_dirt));
+    if (exp) {
+        if (all || g_indicators) {
+            VEHICLE::SET_VEHICLE_INDICATOR_LIGHTS(v, TRUE, g_indicators == 1 || g_indicators == 3);   // left
+            VEHICLE::SET_VEHICLE_INDICATOR_LIGHTS(v, FALSE, g_indicators == 2 || g_indicators == 3);  // right
+        }
+        if (all || g_interiorLight) VEHICLE::SET_VEHICLE_INTERIORLIGHT(v, g_interiorLight);
+        if (all || g_hideNeons) VEHICLE::SUPPRESS_NEONS_ON_VEHICLE(v, g_hideNeons);
+        if (all || g_mutedSiren) VEHICLE::SET_VEHICLE_HAS_MUTED_SIRENS(v, g_mutedSiren);
+        if (all || g_wheelie) VEHICLE::SET_WHEELIE_ENABLED(v, g_wheelie);
+    }
+    // Damage switches (No Dents is left to Indestructible while that's on).
+    if (all || g_wheelsStay) VEHICLE::SET_VEHICLE_WHEELS_CAN_BREAK(v, !g_wheelsStay);
+    if (all || g_lightsStay) VEHICLE::SET_VEHICLE_HAS_UNBREAKABLE_LIGHTS(v, g_lightsStay);
+    if (all || g_partsStay) VEHICLE::SET_VEHICLE_CAN_BREAK(v, !g_partsStay);
+    if (all || g_tankSafe) VEHICLE::SET_DISABLE_VEHICLE_PETROL_TANK_DAMAGE(v, g_tankSafe);
+    if (!g_god && (all || g_noDents)) VEHICLE::SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(v, !g_noDents);
+}
+void lookChanged() { applyLook(game::vehicle(), true); }
+
+std::string healthText(float h) {  // 1000 is new; the engine goes below 0 when it's on fire
+    const int pct = int(h / 10.f + 0.5f);
+    return util::fmt("%d%%", pct < 0 ? 0 : pct > 100 ? 100 : pct);
+}
+
+int buildPerformance() {
+    int id = ui::create("Performance", "vehicle_options");
+    std::vector<std::string> powers(std::begin(kPowerNames), std::end(kPowerNames));
+    ui::get(id)
+        .list("Engine Power", &g_power, powers, "Multiplies the engine's pull (how hard it accelerates), held every frame "
+              "while you drive. x1 is the car as the game made it.", [] {
+            Vehicle v = game::vehicle();
+            if (g_power == 0 && v.valid()) VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE(v, 1.0f);
+        })
+        .integer("Top Speed Boost", &g_topSpeed, 0, 100, 5, "+%d%%",
+                 "Raises the highest speed the car can reach by this much, in every vehicle you get into (check it with the "
+                 "Speedometer's peak speed). 0: the car's own top speed.", [] {
+            Vehicle v = game::vehicle();
+            if (v.valid()) VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));
+        })
+        .action("Max Performance", "One press: Engine Power x5, Top Speed Boost +40%, Indestructible on, and a full repair.", [] {
+            Vehicle v = needVehicle();
+            if (!v.valid()) return;
+            g_power = 4;
+            g_topSpeed = 40;
+            g_god = true;
+            repair(v);
+            VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, 40.f);
+            util::notify("Max performance");
+        })
+        .action("Speed Boost", "A push forward: adds 15 m/s (about 34 mph) to your speed, in the direction the car faces.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, ENTITY::GET_ENTITY_SPEED(v) + 15.f, FALSE);
+        })
+        .action("Stop", "Brings the vehicle to a dead stop on the spot, at any speed.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, 0.f, FALSE);
+        })
+        .toggle("Wheelies", &g_wheelie, "Lets a car lift its front wheels when you floor it from a stop, like a muscle car "
+                "with a wheelie bar.", lookChanged).exp()
+        .action("Upgrade Parts (Engine, Brakes, Gearbox)",
+                "Not possible yet: parts are fitted by the mod shop's own script, and the fit / remove calls do nothing "
+                "outside it (checked in 1.0.2.1). Engine Power and Top Speed Boost above are the performance options "
+                "that work.",
+                {}).na();
+    return id;
+}
+
+int buildAppearance() {
+    int id = ui::create("Appearance", "vehicle_options");
+    ui::get(id)
+        .action("Next Paint & Trim", "Repaints the car you're in with the next of the game's factory finishes for this model: "
+                "body colour, trim and wheels (a Lowline has 4). On a police car it's the next department and livery (a police "
+                "Lowline has 6). The value says which one it's on. Vehicle Spawner > Add Current Vehicle to List keeps the one "
+                "you pick.", [] { cycleVersion(+1); })
+        .val([] { return g_versionText; })
+        .action("Previous Paint & Trim", "The finish before this one.", [] { cycleVersion(-1); })
+        .integer("Dirt", &g_dirt, 0, 15, 1, "%d", "How dirty the body looks: 0 just washed, 15 caked in mud. Set on the car "
+                 "you're in now and on each one you get into; it gets dirty again as you drive, as usual.", lookChanged)
+        .toggle("Keep Clean", &g_keepClean, "Washes the car you're in every half second, so it never gets dirty.", lookChanged)
+        .list("Headlights", &g_lights, {"Game's", "Always Off", "Always On"}, "Game's: the headlights come on at night and in "
+              "the rain as usual. Always Off: dark, even at night. Always On: on, even at noon.", lookChanged)
+        .list("Indicators", &g_indicators, {"Off", "Left", "Right", "Hazards"}, "Turn signals that blink until you change this: "
+              "left, right, or both (hazard lights).", lookChanged).exp()
+        .toggle("Interior Light", &g_interiorLight, "Turns on the light inside the car.", lookChanged).exp()
+        .toggle("Hide Neons", &g_hideNeons, "Switches off the underglow on a car that has neons.", lookChanged).exp()
+        .toggle("Silent Siren", &g_mutedSiren, "Police and emergency vehicles: the siren lights flash but the siren makes no "
+                "sound.", lookChanged).exp()
+        .action("Open All Doors", "Opens every door, the bonnet and the boot of the car you're in.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) for (int d = 0; d < 6; ++d) VEHICLE::SET_VEHICLE_DOOR_OPEN(v, d, FALSE, FALSE);
+        })
+        .action("Close All Doors", "Shuts every door, the bonnet and the boot.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) VEHICLE::SET_VEHICLE_DOORS_SHUT(v, FALSE);
+        })
+        .action("Roll Down Windows", "Lowers every side window.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) VEHICLE::ROLL_DOWN_WINDOWS(v);
+        }).exp()
+        .action("Roll Up Windows", "Raises every side window.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) for (int w = 0; w < 4; ++w) VEHICLE::ROLL_UP_WINDOW(v, w);
+        }).exp()
+        // ---- Custom paint: N/A. It goes through the mod shop's own script (item database), see Apply Custom Paint. ----
+        .integer("Primary Red", &g_rgb[0], 0, 255, 5, "%d", "Custom main body colour (red).").na()
+        .integer("Primary Green", &g_rgb[1], 0, 255, 5, "%d", "Custom main body colour (green).").na()
+        .integer("Primary Blue", &g_rgb[2], 0, 255, 5, "%d", "Custom main body colour (blue).").na()
+        .integer("Secondary Red", &g_rgb[3], 0, 255, 5, "%d", "Custom second colour (red).").na()
+        .integer("Secondary Green", &g_rgb[4], 0, 255, 5, "%d", "Custom second colour (green).").na()
+        .integer("Secondary Blue", &g_rgb[5], 0, 255, 5, "%d", "Custom second colour (blue).").na()
+        .action("Apply Custom Paint",
+                "Not possible yet: GTA VI 1.0.2.1 has no colour setter like GTA V's. Paint is an item that the mod shop's own "
+                "script fits, and the game ignores the call from a plugin outside the shop. Next Paint & Trim above changes "
+                "the colour with the game's own factory finishes.",
+                {}).na();
+    return id;
+}
+
+int buildDamage() {
+    int id = ui::create("Damage & Repair", "vehicle_options");
+    ui::get(id)
+        .action("Instant Repair", "Fixes the engine, the body (dents, doors, lights, windows) and the fuel tank, and washes "
+                "the car.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) { repair(v); util::notify("Vehicle repaired"); }
+        })
+        .action("Fix Tyres", "Puts back every burst or shot tyre.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
+        })
+        .toggle("Auto Repair", &g_autoRepair, "Repairs the vehicle you're in every half second, so damage never sticks. "
+                "It can still be wrecked by one big hit; Indestructible stops that.")
+        .toggle("Indestructible", &g_god, "Your vehicle takes no damage at all: no dents, no fire, no explosion, and its tyres "
+                "can't burst. The Break It rows below do nothing while it's on.", [] {
+            Vehicle v = game::vehicle();
+            if (!g_god && v.valid()) {
+                ENTITY::SET_ENTITY_INVINCIBLE(v, FALSE);
+                VEHICLE::SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(v, !g_noDents);
+                VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, TRUE);
+            }
+        })
+        .info("Engine Health", "How healthy the engine of the car you're in is: 100% is new; it smokes under about 40% and "
+              "catches fire at 0%.", [] {
+            Vehicle v = game::vehicle();
+            return v.valid() ? healthText(VEHICLE::GET_VEHICLE_ENGINE_HEALTH(v)) : std::string("-");
+        })
+        .info("Body Health", "How damaged the body is: 100% is new.", [] {
+            Vehicle v = game::vehicle();
+            return v.valid() ? healthText(VEHICLE::GET_VEHICLE_BODY_HEALTH(v)) : std::string("-");
+        })
+        .info("Fuel Tank Health", "The fuel tank: under 0% it leaks and can blow up.", [] {
+            Vehicle v = game::vehicle();
+            return v.valid() ? healthText(VEHICLE::GET_VEHICLE_PETROL_TANK_HEALTH(v)) : std::string("-");
+        })
+        .toggle("No Dents", &g_noDents, "The car still takes damage but the body never shows it: no dents or scratches.", lookChanged)
+        .toggle("Wheels Stay On", &g_wheelsStay, "The wheels can't be knocked or blown off.", lookChanged)
+        .toggle("Unbreakable Lights", &g_lightsStay, "Headlights and tail lights can't be smashed.", lookChanged)
+        .toggle("Parts Stay On", &g_partsStay, "Doors, bonnet and bumpers can't come off in a crash.", lookChanged)
+        .toggle("Fuel Tank Protected", &g_tankSafe, "Shooting the fuel tank does nothing: no leak, no fire.", lookChanged)
+        // ---- Break it ----
+        .action("Burst All Tyres", "Pops every tyre of the car you're in, down to the rims.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_BURST(v, t, TRUE, 1000.f);
+        }).exp()
+        .action("Smash Windows", "Knocks out every window.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) for (int w = 0; w < 8; ++w) VEHICLE::REMOVE_VEHICLE_WINDOW(v, w);
+        })
+        .action("Break Off Doors", "Every door, the bonnet and the boot fall off.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) for (int d = 0; d < 6; ++d) VEHICLE::SET_VEHICLE_DOOR_BROKEN(v, d, FALSE);
+        })
+        .action("Engine Smoking", "Damages the engine until it smokes (25% health). Instant Repair fixes it.", [] {
+            Vehicle v = needVehicle();
+            if (v.valid()) VEHICLE::SET_VEHICLE_ENGINE_HEALTH(v, 250.f);
+        })
+        .action("Explode Vehicle", "Blows up the vehicle you're in. You're put out of it first, but you're standing right "
+                "beside it: turn on Player > God Mode before you press this.", [] {
+            Vehicle v = needVehicle();
+            if (!v.valid()) return;
+            if (g_god) return util::notify("Turn Indestructible off first");
+            TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
+            VEHICLE::EXPLODE_VEHICLE(v, TRUE, FALSE, Entity());
+        });
+    return id;
+}
+
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
-    std::vector<std::string> powers(std::begin(kPowerNames), std::end(kPowerNames));
+    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage();
     ui::get(id)
+        .link("Performance", perf, "Engine and speed: engine power, top speed, a speed boost, an instant stop.")
+        .link("Appearance", look, "How the car looks: paint and trim, dirt, headlights, indicators, doors and windows.")
+        .link("Damage & Repair", dmg, "Repair it, make it indestructible, choose what can't break, or wreck it on purpose.")
         .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
-        .action("Next Preset", "Puts the next of the game's presets for the car you're in: paint and trim on a plain car (a "
-                "Lowline has 4), department and livery on a police car (a police Lowline has 6). Add Current Vehicle to List "
-                "keeps the one you pick.", [] { cycleVersion(+1); })
-        .val([] { return g_versionText; })
-        .action("Previous Preset", "The one before.", [] { cycleVersion(-1); })
         .action("Remove Tracker", "Takes the tracker off the car you're in (any car: one you spawned, stole or own) with the "
                 "game's own remove call, then checks it. Its look stays as it is. Value: what the game says is in the "
                 "tracker slot now (? when this build can't read it).", [] {
@@ -725,52 +928,7 @@ int buildOptions() {
             if (now >= s_next || v != s_v) { s_next = now + 0.5; s_v = v; s_text = vtrackers::status(v); }
             return s_text;
         })
-        .action("Instant Repair", "Fix engine, body and fuel tank, and wash it.", [] {
-            Vehicle v = needVehicle();
-            if (v.valid()) { repair(v); util::notify("Vehicle repaired"); }
-        })
-        .action("Fix Tyres", "Repair every tyre.", [] {
-            Vehicle v = needVehicle();
-            if (v.valid()) for (int t = 0; t < 8; ++t) VEHICLE::SET_VEHICLE_TYRE_FIXED(v, t);
-        })
-        .toggle("Auto Repair", &g_autoRepair, "Keep the vehicle you're in fully repaired.")
-        .toggle("Indestructible", &g_god, "Your vehicle can't be damaged and its tyres can't burst.", [] {
-            Vehicle v = game::vehicle();
-            if (!g_god && v.valid()) {
-                ENTITY::SET_ENTITY_INVINCIBLE(v, FALSE);
-                VEHICLE::SET_VEHICLE_CAN_BE_VISIBLY_DAMAGED(v, TRUE);
-                VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, TRUE);
-            }
-        })
-        .list("Engine Power", &g_power, powers, "Engine power multiplier, held every frame while you drive.", [] {
-            Vehicle v = game::vehicle();
-            if (g_power == 0 && v.valid()) VEHICLE::SET_VEHICLE_CHEAT_POWER_INCREASE(v, 1.0f);
-        })
-        .integer("Top Speed Boost", &g_topSpeed, 0, 100, 5, "+%d%%",
-                 "Raises the top speed by this percentage, in every vehicle you get into (checked in game with the "
-                 "Speedometer's peak speed).", [] {
-            Vehicle v = game::vehicle();
-            if (v.valid()) VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));
-        })
-        .action("Max Performance", "Engine x5, +40% top speed, indestructible, repaired.", [] {
-            Vehicle v = needVehicle();
-            if (!v.valid()) return;
-            g_power = 4;
-            g_topSpeed = 40;
-            g_god = true;
-            repair(v);
-            VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, 40.f);
-            util::notify("Max performance");
-        })
-        .action("Speed Boost", "Adds 15 m/s in the direction you're facing.", [] {
-            Vehicle v = needVehicle();
-            if (v.valid()) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, ENTITY::GET_ENTITY_SPEED(v) + 15.f, FALSE);
-        })
-        .action("Stop", "Brings the vehicle to a dead stop.", [] {
-            Vehicle v = needVehicle();
-            if (v.valid()) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, 0.f, FALSE);
-        })
-        .action("Flip Upright", "Puts the vehicle back on its wheels.", [] {
+        .action("Flip Upright", "Puts the vehicle back on its wheels, facing the same way.", [] {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
             Vector3 r = ENTITY::GET_ENTITY_ROTATION(v, 2);
@@ -781,23 +939,7 @@ int buildOptions() {
             if (!v.valid()) return;
             TASK::CLEAR_PED_TASKS_IMMEDIATELY(game::me(), FALSE, FALSE);
             util::notify(game::deleteEntity(v) ? "Vehicle deleted" : "Couldn't delete the vehicle");
-        })
-        // ---- Paint and parts: N/A. They go through the mod shop's own script (item database), see the Apply Custom Paint text. ----
-        .integer("Primary Red", &g_rgb[0], 0, 255, 5, "%d", "Custom primary colour (red).").na()
-        .integer("Primary Green", &g_rgb[1], 0, 255, 5, "%d", "Custom primary colour (green).").na()
-        .integer("Primary Blue", &g_rgb[2], 0, 255, 5, "%d", "Custom primary colour (blue).").na()
-        .integer("Secondary Red", &g_rgb[3], 0, 255, 5, "%d", "Custom secondary colour (red).").na()
-        .integer("Secondary Green", &g_rgb[4], 0, 255, 5, "%d", "Custom secondary colour (green).").na()
-        .integer("Secondary Blue", &g_rgb[5], 0, 255, 5, "%d", "Custom secondary colour (blue).").na()
-        .action("Apply Custom Paint",
-                "Not possible yet: GTA VI 1.0.2.1 has no GTA V-style colour setter. Paint and parts are item-database items "
-                "that the mod shop's own script fits, and the game ignores the calls from a plugin outside the shop.",
-                {}).na()
-        .action("Upgrade Parts (Engine, Brakes, Gearbox)",
-                "Not possible yet: parts are fitted by the mod shop's own script, and the fit / remove calls do nothing "
-                "outside it (checked in 1.0.2.1). Engine Power and Top Speed Boost above are the performance options "
-                "that work.",
-                {}).na();
+        });
     return id;
 }
 
@@ -834,6 +976,8 @@ void tick(double now) {
         VEHICLE::SET_VEHICLE_TYRES_CAN_BURST(v, FALSE);
     }
     if (g_autoRepair) repair(v);
+    if (v != g_lookOn || g_keepClean) applyLook(v, false);  // a vehicle you just got into gets your settings
+    g_lookOn = v;
     static Vehicle s_topApplied;
     if (g_topSpeed > 0 && s_topApplied != v) {
         VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));  // once per vehicle you get into

@@ -32,6 +32,13 @@ Added
 - **Favorites.** Space (X on a pad) stars any option; Favorites lists them all, kept in `favorites.txt`. Starred
   vehicles, peds and locations work from Favorites directly.
 - **Field of View** (Camera & Freecam, EXP): Custom Field of View on, then 20 to 120 (default 75).
+- **Vehicle Options has three pages.** Performance: engine power, top speed, Max Performance, Speed Boost, Stop,
+  Wheelies (EXP). Appearance: Next / Previous Paint & Trim (the game's own factory finishes for the model), Dirt, Keep
+  Clean, Headlights (Game's / Always Off / Always On), and Indicators, Interior Light, Hide Neons and Silent Siren
+  (EXP), doors and windows. Damage & Repair: repair, Auto Repair, Indestructible, engine / body / fuel tank health, No
+  Dents, Wheels Stay On, Unbreakable Lights, Parts Stay On, Fuel Tank Protected, and Burst All Tyres (EXP), Smash
+  Windows, Break Off Doors, Engine Smoking and Explode Vehicle. Your settings carry over to each car you get into;
+  one you haven't touched leaves the car as the game made it. Custom RGB paint is still N/A (see KNOWN-LIMITS).
 
 ## 0.9.2-alpha (2026-12-07), Kerosene
 
