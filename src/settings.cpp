@@ -116,10 +116,10 @@ int buildMenu() {
         .real("Position X", &s.x, 0.0f, 0.75f, 0.005f, "%.3f", "Horizontal position (0 = left edge). Saved automatically.", persist)
         .real("Position Y", &s.y, 0.0f, 0.40f, 0.005f, "%.3f", "Vertical position (0 = top edge).", persist)
         .real("Menu Width", &s.width, 0.20f, 0.34f, 0.005f, "%.3f", "Width as a fraction of the screen.", persist)
-        .list("Accent Color", &s.accent, accents, "The menu's theme. Glass (the default) is Cookie Trainer's own look: a see-through card with rounded corners. "
-              "The others are the classic neon accents; Christmas (Limited) adds a red and green banner, falling snow and a candy-cane title bar. "
-              "Custom themes: drop a .ini file in CookieTrainer\\themes and it's listed here (see themes\\README.txt). "
-              "A theme file you're editing is re-read as soon as you save it.", persist)
+        .list("Theme", &s.accent, accents, "How the whole menu looks. Cookie Trainer's own: Cookie Box (a bakery box), Receipt (a till "
+              "receipt), Tabloid (a gossip magazine), Trainer Facts (a nutrition label), Highway (a road sign), Case File (a police "
+              "file) and Flip Phone (an old phone screen). The classic ones are dark with a neon colour; Christmas (Limited) adds snow. "
+              "Your own: drop a .ini file in CookieTrainer\\themes and it's listed here (see themes\\README.txt).", persist)
         .action("Reload Themes", "Re-scan CookieTrainer\\themes for theme files (also done every time the menu opens).", [] {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");

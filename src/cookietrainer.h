@@ -126,7 +126,7 @@ bool walletRecord(uint64_t guid[2], uint32_t* qty);  // story wallet (read only)
 int buildMenu();      // Player: god mode, invisible, freeze, ignored, heal, ragdoll
 int buildWanted();    // Wanted Level
 int buildMovement();  // Movement: noclip, run speed, stamina
-int buildMoney();     // Money: cash and BuckMe
+int buildMoney();     // Cash / BuckMe
 void storyRows(ui::Menu& m);  // Bring Other Protagonist (Story & Mission)
 void tick(double now);
 void reset();

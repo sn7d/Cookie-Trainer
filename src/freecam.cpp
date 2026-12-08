@@ -27,6 +27,12 @@ float g_speed = 1.0f, g_fov = 60.f;
 Vector3 g_lastGpRot;
 bool g_haveGpRot = false;
 player::State g_preGhost;
+// Field of View (EXP): GTA VI has no native that sets the gameplay camera's FOV (only GET_GAMEPLAY_CAM_FOV), so a
+// script camera takes its place: every frame it is put where the gameplay camera is, turned the same way, with your
+// FOV. You still steer the normal camera; this one only changes the lens. It steps aside while the freecam runs.
+bool g_fovOn = false;
+float g_fovWant = 75.f;
+int g_fovCam = -1;
 const wchar_t* kStateFile = L"state.ini";
 
 float stick(SHORT v) {
@@ -81,6 +87,37 @@ bool tryCandidate() {
         return true;
     }
     return false;
+}
+
+uint32_t savedCamHash() {
+    util::Ini ini;
+    ini.load(util::dataDir() + L"settings.ini");
+    const uint32_t saved = uint32_t(strtoul(ini.get("freecam_cam_hash", "0").c_str(), nullptr, 0));
+    return saved ? saved : util::joaat("DEFAULT_SCRIPTED_CAMERA");
+}
+
+void fovRelease() {
+    if (g_fovCam < 0) return;
+    CAM::SET_CAM_ACTIVE(g_fovCam, FALSE);
+    CAM::DESTROY_CAM(g_fovCam, FALSE);
+    g_fovCam = -1;
+    CAM::RENDER_SCRIPT_CAMS(FALSE, FALSE, 0, TRUE, FALSE, 0);
+}
+
+void fovTick() {
+    if (g_fovCam >= 0 && !CAM::DOES_CAM_EXIST(g_fovCam)) g_fovCam = -1;  // the game took it (a reload, a cutscene)
+    if (g_fovCam < 0) {
+        g_fovCam = CAM::CREATE_CAMERA(savedCamHash(), FALSE);
+        if (g_fovCam < 0) {
+            g_fovOn = false;
+            return util::notify("Field of View: the game didn't give Cookie Trainer a camera, so it's switched off");
+        }
+        CAM::SET_CAM_ACTIVE(g_fovCam, TRUE);
+        CAM::RENDER_SCRIPT_CAMS(TRUE, FALSE, 0, TRUE, FALSE, 0);
+    }
+    CAM::SET_CAM_COORD(g_fovCam, CAM::GET_GAMEPLAY_CAM_COORD(), FALSE);
+    CAM::SET_CAM_ROT(g_fovCam, CAM::GET_GAMEPLAY_CAM_ROT(2), 2, FALSE);
+    CAM::SET_CAM_FOV(g_fovCam, g_fovWant);
 }
 
 void enterNoclip() {
@@ -228,6 +265,18 @@ void recoverAfterReload() {
 
 int buildMenu() {
     int id = ui::create("Camera & Freecam", "creator_freecam");
+    ui::get(id)
+        .toggle("Custom Field of View", &g_fovOn,
+                "Zoom your normal camera out (wider, see more around you) or in (narrower), on foot and in vehicles. A second "
+                "camera copies the game's camera every frame with the Field of View below, so it can trail a frame behind "
+                "in fast turns. Switch it off for cutscenes: it would cover them.",
+                [] { if (!g_fovOn) fovRelease(); })
+        .exp()
+        .real("Field of View", &g_fovWant, 20.f, 120.f, 5.f, "%.0f\xC2\xB0", "How wide the camera sees, in degrees, with Custom Field of View "
+              "on. Higher: wider, more fits on screen. Lower: zoomed in.")
+        .exp()
+        .info("Game's Own Field of View", "What the game's camera uses right now, to compare (while Custom Field of View is "
+              "on, the game still reports its own).", [] { return util::fmt("%.0f\xC2\xB0", CAM::GET_GAMEPLAY_CAM_FOV()); });
     firstperson::rows(ui::get(id));
     ui::get(id)
         .toggle("Ghost Observer Mode", &g_ghost,
@@ -258,6 +307,9 @@ void tick(double now, float dt) {
     // Hotkey (Menu Settings > Hotkeys; F9 unless changed) toggles Ghost Observer.
     if (ui::keyPressed(ui::hotkey(ui::Hotkey::Ghost)) && !ui::textInputActive() && !ui::capturingKey()) ghost(!g_ghost);
 
+    // The FOV camera first: it must be gone before the freecam makes its own, and back once the freecam stops.
+    if (g_fovOn && !g_wantOn && g_mode == OFF && ui::settings.experimental) fovTick();
+    else fovRelease();
     if (g_wantOn && g_mode == OFF) start();
     if (!g_wantOn && g_mode != OFF) stop();
     if (g_mode == OFF) return;

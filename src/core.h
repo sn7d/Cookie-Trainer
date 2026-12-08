@@ -193,6 +193,7 @@ void close();
 bool isOpen();
 void refresh();  // re-run the current menu's rebuild()
 int currentMenu();
+std::string selectedLabel();  // the selected row's label on the open page ("" if none)
 void textInput(const std::string& prompt, const std::string& initial, std::function<void(const std::string&)> done);
 bool textInputActive();
 
@@ -220,7 +221,7 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
-    int accent = 6;             // Glass (kGlassAccent), the default look
+    int accent = 6;             // kDefaultTheme: Cookie Box
     bool showLogo = true;
     bool snow = true;           // Christmas (and themes with snow=1): falling snow in the banner
     float textNudge = 0.0f;
@@ -261,7 +262,8 @@ int reloadThemes();                       // re-scan themes\ (also done whenever
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
-extern const int kGlassAccent;   // Glass: Cookie Trainer's own look, the default
+extern const int kStyleFirst;     // the first of Cookie Trainer's own themes (Cookie Box ... Flip Phone)
+extern const int kDefaultTheme;
 }  // namespace ui
 
 // ============================================================================================

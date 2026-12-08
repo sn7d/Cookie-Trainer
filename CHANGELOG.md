@@ -19,6 +19,19 @@ Changed
 - **One menu, not two.** `install.bat` moves a `Kerosene.asi` out of the mods folder into the backup folder. In game, a
   Kerosene `.asi` that is still there is stopped by Cookie Trainer's one-copy check (Kerosene holds its own election
   under its own name, so it would otherwise draw a second menu), and a notification names the file.
+- **Seven new themes, one per look** (Menu Settings > Theme, was Accent Color): Cookie Box (the default), Receipt,
+  Tabloid, Trainer Facts, Highway, Case File and Flip Phone. Each has its own layout, lettering, hints, description
+  box and icon art. The six classic accent themes are still there. Glass is gone (Cookie Box replaces it). A custom
+  theme can start from one with `base=<theme name>` in its `.ini`.
+- **The main menu is reorganised** into 21 sections, each with an icon: Favorites (a star, at the top), Player,
+  Cash / BuckMe, Wanted Level, Movement, Weapons, Vehicle Spawner, Vehicle Options, Locations, Teleport & Bookmarks,
+  Wardrobe, Animations, Peds, NPC Inspector, Bodyguards, Camera & Freecam, World, Time & Weather, Visuals,
+  Story & Mission and Menu Settings.
+
+Added
+- **Favorites.** Space (X on a pad) stars any option; Favorites lists them all, kept in `favorites.txt`. Starred
+  vehicles, peds and locations work from Favorites directly.
+- **Field of View** (Camera & Freecam, EXP): Custom Field of View on, then 20 to 120 (default 75).
 
 ## 0.9.2-alpha (2026-12-07), Kerosene
 

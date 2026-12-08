@@ -104,7 +104,7 @@ static bool g_removeWorks = true;
 static int g_removeCalls = 0;
 static const uint32_t kIntegratedTracker = 0x3A402C7Eu;
 namespace wardrobe { void testWear(uint32_t id); void testRemove(uint32_t id); }
-namespace ui { extern const int kGlassAccent; int themeCount(); }  // ui.cpp (Glass, the default theme)
+namespace ui { extern const int kDefaultTheme; int themeCount(); std::string selectedLabel(); }  // ui.cpp
 namespace simcat {  // the wardrobe catalog, to pick real pieces by category
 struct CatCategory { const char* name; int group; };
 struct CatItem { uint32_t id; uint16_t cat; uint16_t name, variant; uint8_t gender; };
@@ -449,20 +449,12 @@ static void shot(const std::string& name) { g_drawOut = fopen((g_root + name + "
 static int drawsThisFrame() { g_drawCount = 0; frame(); return g_drawCount; }
 
 // Navigate: select the row whose label starts with `label` in the current menu by scanning recorded text.
+// Moves down until the selected row's label starts with `label`. Every theme draws rows its own way, so the row is
+// read from the menu (ui::selectedLabel), and a frame is drawn after every step so drawing runs for each row on the way.
 static bool selectRow(const std::string& label, int maxSteps = 400) {
     for (int i = 0; i < maxSteps; ++i) {
-        std::string tmp = g_root + "_probe.txt";
-        g_drawOut = fopen(tmp.c_str(), "w"); frame(); fclose(g_drawOut); g_drawOut = nullptr;
-        // the selected row is drawn in pure white (0xFFFFFFFF), left-aligned, at the row text size (0.018 in the classic
-        // themes, 0.0175 in Glass)
-        FILE* f = fopen(tmp.c_str(), "r"); char line[2048]; bool found = false;
-        while (fgets(line, sizeof line, f)) {
-            float x, y, sz; unsigned col; int al; char txt[1024] = {0};
-            if (sscanf(line, "T %f %f %f %x %d %1023[^\n]", &x, &y, &sz, &col, &al, txt) == 6 && sz > 0.0170f && sz < 0.0185f && col == 0xFFFFFFFFu && al == 0)
-                if (std::string(txt).rfind(label, 0) == 0) found = true;
-        }
-        fclose(f);
-        if (found) return true;
+        frame();
+        if (ui::selectedLabel().rfind(label, 0) == 0) return true;
         tap(VK_DOWN);
     }
     return false;
@@ -619,6 +611,20 @@ int main() {
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);  // issue #9: the host starts the plugin's scripts a second time
     frames(5);
+    if (getenv("COOKIETRAINER_SIM_THEMES")) {  // a picture of every own theme: the main menu and the Vehicle Spawner
+        tap(VK_F7); frames(10);
+        open("Player"); selectRow("God Mode"); tap(VK_SPACE); frames(2); tap(VK_BACK); frames(3);  // a starred row to show
+        for (int t = ui::kDefaultTheme; t < 13; ++t) {
+            frames(3);
+            shot("theme_" + std::to_string(t) + "_home");
+            open("Vehicle Spawner"); tap(VK_DOWN); frames(30);
+            shot("theme_" + std::to_string(t) + "_page");
+            tap(VK_BACK); frames(3);
+            open("Menu Settings"); selectRow("Theme"); tap(VK_RIGHT); frames(2); tap(VK_BACK); frames(3);
+            while (ui::selectedLabel() != "Favorites") tap(VK_UP);
+        }
+        return 0;
+    }
     if (getenv("COOKIETRAINER_SIM_DUMP")) {  // print the menu tree and stop (tests/sim/menu_dump.cpp)
         void dumpMenus(const char* path);
         dumpMenus((g_root + "menu_tree.txt").c_str());
@@ -1063,6 +1069,14 @@ int main() {
     CHECK(selectRow("Detached Freecam"), "found Detached Freecam"); tap(VK_RETURN); frames(5);
     CHECK(!g_renderScript && !W[PLAYER].frozen, "freecam off: gameplay camera back, character unfrozen");
 
+    printf("== custom field of view\n");
+    CHECK(selectRow("Custom Field of View", 10), "found Custom Field of View"); tap(VK_RETURN); frames(5);
+    { const Call* c = lastCall("SET_CAM_FOV");
+      CHECK(g_renderScript && c && std::fabs(fcell(c->cells[1]) - 75.f) < 0.01f, "a script camera renders with FOV 75 (%.1f)",
+            c ? fcell(c->cells[1]) : -1.f); }
+    tap(VK_RETURN); frames(5);
+    CHECK(!g_renderScript, "Custom Field of View off: the game's camera is back");
+
     printf("== ghost observer hotkey\n");
     tap(VK_F7); frames(10);
     tap(VK_F9); frames(40);
@@ -1136,11 +1150,11 @@ int main() {
     printf("== settings persisted\n");
     tap(VK_F7); frames(5);
     CHECK(open("Menu Settings"), "opened Menu Settings");
-    CHECK(selectRow("Accent Color"), "found Accent Color"); tap(VK_RIGHT); frames(2);
-    // Glass is the default theme, so one step right is the theme after it.
+    CHECK(selectRow("Theme"), "found Theme"); tap(VK_RIGHT); frames(2);
+    // One step right of the default theme.
     FILE* sf = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int acc = -1;
     if (sf) { while (fgets(buf, sizeof buf, sf)) if (strncmp(buf, "accent=", 7) == 0) acc = atoi(buf + 7); fclose(sf); }
-    CHECK(acc == (ui::kGlassAccent + 1) % ui::themeCount(), "settings.ini has the theme one step after Glass (%d)", acc);
+    CHECK(acc == (ui::kDefaultTheme + 1) % ui::themeCount(), "settings.ini has the theme one step after the default (%d)", acc);
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
 

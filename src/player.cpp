@@ -228,7 +228,7 @@ int buildMovement() {
 }
 
 int buildMoney() {
-    int id = ui::create("Money", "money");
+    int id = ui::create("Cash / BuckMe", "money");
     ui::get(id)
         .info("Cash", "The cash in your story character's wallet right now, refreshed twice a second. Shows n/a when the game won't say.", cashText).exp()
         .list("Cash Amount", &g_cashIdx, cashLabels(), "Pick an amount here first: Add Cash adds it to your wallet, Set Cash makes your wallet exactly this. "
