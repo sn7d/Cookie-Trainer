@@ -108,6 +108,28 @@ Ped characterPed(const Character& c) {
     return Ped{};
 }
 
+// One row: spawn the ped beside you (Ped Spawner) or become it (Model Changer). Starred, it keeps
+// "ped:<spawn|become>:<key>", which resolveFavorite turns back into this row.
+void addModelRow(ui::Menu& menu, const models::Model& m, bool spawn) {
+    const uint64_t key = m.key;
+    const std::string pretty = models::prettyName(m.name);
+    const char* st = m.state > 0 ? "accepted by the game" : m.state < 0 ? "REJECTED by this game build" : "not checked yet";
+    menu.action(pretty, util::fmt("%s this ped. Model \"%s\", key 0x%016llX, %s.", spawn ? "Spawn" : "Become", m.name.c_str(), (unsigned long long)key, st),
+                [key, pretty, spawn] { if (spawn) spawnBeside(key, pretty); else become(key, pretty); })
+        .fav(util::fmt("ped:%s:%016llX", spawn ? "spawn" : "become", (unsigned long long)key));
+    if (m.state < 0) menu.na();
+}
+
+bool resolveFavorite(const std::string& id, ui::Menu& into) {
+    const size_t colon = id.find(':');
+    if (colon == std::string::npos) return false;
+    const bool spawn = id.substr(0, colon) == "spawn";
+    const uint64_t key = strtoull(id.substr(colon + 1).c_str(), nullptr, 16);
+    for (const models::Model& m : models::list(models::PEDS))
+        if (m.key == key) { addModelRow(into, m, spawn); return true; }
+    return false;
+}
+
 void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::string& filter) {
     auto& all = models::list(models::PEDS);
     std::string f = util::lower(filter);
@@ -122,9 +144,7 @@ void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::strin
         std::string pretty = models::prettyName(m.name);
         const char* st = m.state > 0 ? "accepted by the game" : m.state < 0 ? "REJECTED by this game build" : "not checked yet";
         const bool spawn = g_spawnHere;
-        menu.action(pretty, util::fmt("%s this ped. Model \"%s\", key 0x%016llX, %s.", spawn ? "Spawn" : "Become", m.name.c_str(), (unsigned long long)key, st),
-                    [key, pretty, spawn] { if (spawn) spawnBeside(key, pretty); else become(key, pretty); });
-        if (m.state < 0) menu.na();
+        addModelRow(menu, m, g_spawnHere);
     }
 }
 
@@ -187,6 +207,7 @@ bool outfitVariant(uint64_t key, int dir, uint64_t* out, std::string* outName) {
 }
 
 int buildMenu() {
+    favorites::addResolver("ped", resolveFavorite);
     int id = ui::create("Peds", "ped_clothing");
     int changer = ui::create("Model Changer", "model_changer");
     g_spawnMenu = ui::create("Ped Spawner", "ped_spawner");

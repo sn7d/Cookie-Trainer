@@ -119,10 +119,18 @@ std::string describe(const Loc& l) {
     return s;
 }
 
+// Starred, a location keeps "loc:<its id in locations.txt>" (its index can change when the file is reloaded).
+std::string favId(const Loc& l) { return l.id.empty() ? l.name + "|" + l.region : l.id; }
 void addRow(ui::Menu& m, int i, const std::string& value) {
     const Loc& l = g_locs[size_t(i)];
-    m.action(l.name, describe(l), [i] { go(i); });
+    m.action(l.name, describe(l), [i] { go(i); }).fav("loc:" + favId(l));
     if (!value.empty()) m.val([value] { return value; });
+}
+
+bool resolveFavorite(const std::string& id, ui::Menu& into) {
+    for (size_t i = 0; i < g_locs.size(); ++i)
+        if (favId(g_locs[i]) == id) { addRow(into, int(i), std::string()); return true; }
+    return false;
 }
 
 void searchPrompt() {
@@ -294,6 +302,7 @@ std::vector<std::string> ids(const std::string& category) {
 }
 
 int buildMenu() {
+    favorites::addResolver("loc", resolveFavorite);
     g_root = ui::create("Locations", "locations");
     g_regionsMenu = ui::create("By Region", "locations_region");
     g_subMenu = ui::create("Region", "locations_region");

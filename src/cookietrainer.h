@@ -123,7 +123,11 @@ void runBoost(const Ped& p, float mult);  // Run Speed, every frame
 State& state();
 void applyOffs(const State& before);  // switch off, once, what was on in `before` but is off now
 bool walletRecord(uint64_t guid[2], uint32_t* qty);  // story wallet (read only): its GUID and the cash it holds
-int buildMenu();
+int buildMenu();      // Player: god mode, invisible, freeze, ignored, heal, ragdoll
+int buildWanted();    // Wanted Level
+int buildMovement();  // Movement: noclip, run speed, stamina
+int buildMoney();     // Money: cash and BuckMe
+void storyRows(ui::Menu& m);  // Bring Other Protagonist (Story & Mission)
 void tick(double now);
 void reset();
 }  // namespace player

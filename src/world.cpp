@@ -318,7 +318,7 @@ int buildTime() {
 }
 
 int buildMission() {
-    int id = ui::create("Mission", "mission");
+    int id = ui::create("Story & Mission", "mission");
     ui::get(id)
         .action("Force Mission Fail (Wasted)",
                 "GTA VI has no mission-abort native, so this fails the active mission the way the game does: you get "
@@ -340,6 +340,7 @@ int buildMission() {
                 "Not possible yet: no mission, checkpoint or script-flow native has been identified in GTA VI 1.0.2.1. "
                 "Force Mission Fail is the working route.", {}).na()
         .action("Skip to Next Checkpoint", "Not possible yet: no checkpoint native in this build.", {}).na();
+    player::storyRows(ui::get(id));
     return id;
 }
 

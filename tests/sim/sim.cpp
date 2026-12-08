@@ -116,6 +116,7 @@ static uint32_t pick(const char* cat, int nth = 0) {
 }
 namespace vtrackers { bool presetHasTracker(uint32_t preset); void watch(const Vehicle& v, bool fixedVersion, const std::string& label, bool loud); }
 namespace util { int migrateFromKerosene(); }  // as in core.h
+namespace favorites { void load(); int count(); }  // as in core.h
 namespace metaped {  // as in cookietrainer.h (metaped.cpp)
 struct StripResult {
     bool ok = false, base = false, baseKept = true, bodyAssumed = false;
@@ -618,6 +619,12 @@ int main() {
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);  // issue #9: the host starts the plugin's scripts a second time
     frames(5);
+    if (getenv("COOKIETRAINER_SIM_DUMP")) {  // print the menu tree and stop (tests/sim/menu_dump.cpp)
+        void dumpMenus(const char* path);
+        dumpMenus((g_root + "menu_tree.txt").c_str());
+        printf("menu tree: %smenu_tree.txt\n", g_root.c_str());
+        return 0;
+    }
     CHECK(!g_notes.empty() && g_notes[0].find("ready") != std::string::npos, "startup notification: %s", g_notes.empty() ? "-" : g_notes[0].c_str());
     { int readyNotes = 0, readyLogs = 0, listLogs = 0;
       for (auto& n : g_notes) readyNotes += n.find("ready") != std::string::npos;
@@ -1040,7 +1047,7 @@ int main() {
 
     printf("== freecam: candidate check and fallback chain\n");
     tap(VK_BACK); frames(3);
-    CHECK(open("Creator & Freecam"), "opened Creator & Freecam");
+    CHECK(open("Camera & Freecam"), "opened Camera & Freecam");
     CHECK(selectRow("Detached Freecam"), "found Detached Freecam"); tap(VK_RETURN); frames(60);
     CHECK(g_renderScript, "a script camera renders (first type refused, second accepted)");
     tap(VK_F7); frames(15);
@@ -1088,11 +1095,33 @@ int main() {
 
     printf("== mission fail needs a second press\n");
     tap(VK_BACK); tap(VK_BACK); frames(3);
-    CHECK(open("Mission"), "opened Mission");
+    CHECK(open("Story & Mission"), "opened Story & Mission");
     int hb = countCalls("SET_ENTITY_HEALTH"); tap(VK_RETURN); frames(2);
     CHECK(countCalls("SET_ENTITY_HEALTH") == hb, "first press only arms it");
     tap(VK_RETURN); frames(2);
     { const Call* c = lastCall("SET_ENTITY_HEALTH"); CHECK(c && c->cells[2] == 0, "second press: health 0 (wasted)"); }
+
+    printf("== favorites: Space stars a row, it shows on the Favorites page and works from there\n");
+    tap(VK_BACK); frames(3);  // the main menu
+    CHECK(selectRow("Favorites", 5), "Favorites is the first row of the main menu");
+    CHECK(open("Player"), "opened Player");
+    CHECK(selectRow("God Mode"), "found God Mode");
+    tap(VK_SPACE); frames(2);
+    { std::string fav; FILE* ff = fopen((g_root + "mods/CookieTrainer/favorites.txt").c_str(), "r");
+      if (ff) { while (fgets(buf, sizeof buf, ff)) fav += buf; fclose(ff); }
+      CHECK(fav.find("God Mode|Player|row:Player>God Mode") != std::string::npos, "favorites.txt has God Mode"); }
+    shot("14_favorite_star");
+    tap(VK_BACK); frames(3);
+    CHECK(open("Favorites"), "opened Favorites");
+    CHECK(selectRow("God Mode", 3), "God Mode is on the Favorites page");
+    shot("15_favorites");
+    { int inv = countCalls("SET_ENTITY_INVINCIBLE"); tap(VK_RETURN); frames(40);
+      CHECK(countCalls("SET_ENTITY_INVINCIBLE") > inv, "God Mode switched on from the Favorites page"); }
+    tap(VK_RETURN); frames(5);  // and off again
+    tap(VK_SPACE); frames(2);
+    CHECK(selectRow("No favorites yet", 3), "unstarred on the Favorites page: it's gone from the list");
+    favorites::load();
+    CHECK(favorites::count() == 0, "and from favorites.txt");
 
     printf("== clean recording mode\n");
     tap(VK_BACK); frames(3); tap(VK_F7); frames(20);

@@ -9,7 +9,11 @@ bool g_unloaded = false;
 namespace {
 void buildMenus() {
     const int home = ui::create("Main Menu", "main_menu");  // id 0: where the menu opens
+    const int favM = favorites::buildMenu();
     const int playerM = player::buildMenu();
+    const int moneyM = player::buildMoney();
+    const int wantedM = player::buildWanted();
+    const int moveM = player::buildMovement();
     const int spawner = vehicles::buildSpawner();
     const int vopts = vehicles::buildOptions();
     const int weaponsM = weapons::buildMenu();
@@ -18,7 +22,7 @@ void buildMenus() {
     const int animsM = anims::buildMenu();
     const int npcM = npc::buildMenu();
     const int guardsM = bodyguards::buildMenu();
-    const int creator = freecam::buildMenu();
+    const int camM = freecam::buildMenu();
     const int locs = locations::buildMenu();
     const int marks = bookmarks::buildMenu();
     const int worldM = world::buildWorld();
@@ -27,27 +31,31 @@ void buildMenus() {
     const int mission = world::buildMission();
     const int settingsM = settingsm::buildMenu();
 
-    ui::get(creator).link("Saved Locations", marks, "Your named X, Y, Z bookmarks.");
-    ui::get(pedM).link("Wardrobe (Jason & Lucia)", wardrobeM, "Every piece of clothing, hairstyle, tattoo and accessory in the game.");
-    ui::get(pedM).link("Animations", animsM, "Every scenario animation in the game, on you or the peds around you.");
+    ui::get(camM).link("Saved Locations", marks, "Your bookmarks: save where you stand or where the freecam is, and teleport back later.");
+    // The main menu, by what you're doing: you, your stuff, getting around, other people, the world, the menu.
     ui::get(home)
-        .link("Player", playerM, "God mode, invisibility, noclip, first person, wanted level, cash, vitals.")
-        .link("Weapons", weaponsM, "Every weapon by name, loadouts, infinite ammo, explosive rounds and gun modes.")
-        .link("Vehicle Spawner", spawner, "Every vehicle in the game by category, spawn inside, despawn previous.")
-        .link("Vehicle Options", vopts, "Speedometer, repair, performance, indestructible, paint.")
-        .link("Wardrobe", wardrobeM, "Jason's and Lucia's clothing, hair, tattoos and accessories: what they wear now, and every item in the game.")
-        .link("Animations", animsM, "Every scenario animation in the game (dance, smoke, sit, lean, phone, workout...), on you or nearby peds.")
-        .link("Peds", pedM, "Spawn any ped beside you, or become one. Story, police, gangs, animals and the rest.")
-        .link("NPC Inspector", npcM, "Director mode: scan, select, marker, and command nearby peds.")
-        .link("Bodyguards", guardsM, "Armed guards that follow you, ride with you and fight anyone who comes for you.")
-        .link("Creator & Freecam", creator, "Ghost Observer, detached freecam, saved locations.")
-        .link("Locations", locs, "Teleport to 1,400+ named places: search, nearest, by region or category, interiors.")
-        .link("Teleport & Bookmarks", marks, "Waypoint, coordinates and your saved spots.")
-        .link("World", worldM, "Freeze traffic and peds, riot mode, clear area, density.")
-        .link("Visuals", visualsM, "ESP for peds and vehicles, waypoint marker, crosshair, radar, info panel, hide from capture.")
-        .link("Time & Weather", timeM, "Slow motion, time-of-day scrubber, weather.")
-        .link("Mission", mission, "Force a mission fail.")
-        .link("Menu Settings", settingsM, "Position, colours, hotkeys, clean recording mode, diagnostics.");
+        .link("Favorites", favM, "Every option you starred, in one list. Press Space (X on a pad) on any option in the menu to add it here.")
+        .icon("star").nofav().val([] { return favorites::count() ? util::fmt("%d", favorites::count()) : std::string(); })
+        .link("Player", playerM, "Keep yourself alive and out of sight: god mode, invisible, freeze, heal, no ragdoll.").icon("player")
+        .link("Money", moneyM, "See and change the cash in your wallet and the money in your BuckMe bank account.").icon("money")
+        .link("Wanted Level", wantedM, "Never wanted, police ignore you, clear your stars or set exactly how many you have.").icon("wanted")
+        .link("Movement", moveM, "Noclip through walls, run faster and sprint without getting tired.").icon("movement")
+        .link("Weapons", weaponsM, "Get any weapon by name, save loadouts, infinite ammo, explosive rounds and special gun modes.").icon("weapons")
+        .link("Vehicle Spawner", spawner, "Spawn any car, bike, boat or aircraft in the game, by category or by name.").icon("car")
+        .link("Vehicle Options", vopts, "Upgrade, repair, paint and protect the vehicle you're in, and the on-screen speedometer.").icon("wrench")
+        .link("Locations", locs, "Teleport to 1,400+ named places in Leonida: search by name, nearest to you, by region or by category.").icon("map")
+        .link("Teleport & Bookmarks", marks, "Teleport to your map waypoint or to typed coordinates, undo a teleport, and your saved spots.").icon("pin")
+        .link("Wardrobe", wardrobeM, "Dress Jason and Lucia: clothing, hair, tattoos and accessories, and save whole outfits.").icon("shirt")
+        .link("Animations", animsM, "Make yourself or the people around you dance, smoke, sit, lean, work out and more.").icon("dance")
+        .link("Peds", pedM, "Spawn any person or animal beside you, or turn into one. Story characters, police, gangs and the rest.").icon("peds")
+        .link("NPC Inspector", npcM, "Pick a person near you and control them: freeze, bring, arm, make them flee or fight.").icon("inspect")
+        .link("Bodyguards", guardsM, "Hire armed guards who follow you, ride in your car and fight anyone who comes for you.").icon("shield")
+        .link("Camera & Freecam", camM, "First person view, a free-flying camera for screenshots, and Ghost Observer for filming.").icon("camera")
+        .link("World", worldM, "Clear the area, freeze traffic, start a riot, change how many cars and people there are, gravity.").icon("globe")
+        .link("Time & Weather", timeM, "Set the time of day, freeze the clock, slow motion and any weather in the game.").icon("weather")
+        .link("Visuals", visualsM, "See through walls: boxes and names over people and vehicles, a crosshair, a radar and an info panel.").icon("eye")
+        .link("Story & Mission", mission, "Fail the mission you're on (to retry or skip it) and bring the other story character to you.").icon("flag")
+        .link("Menu Settings", settingsM, "Theme, position and size of this menu, hotkeys, clean recording mode and diagnostics.").icon("gear");
 }
 
 void uiMain() {
@@ -67,6 +75,7 @@ void uiMain() {
     models::load();
     bookmarks::load();
     locations::load();
+    favorites::load();
     buildMenus();
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).

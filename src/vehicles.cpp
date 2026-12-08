@@ -493,6 +493,30 @@ void captureCurrent() {
     });
 }
 
+// One spawn row; starring it keeps "veh:<key>:<setup>", which the Favorites resolver below turns back into this row.
+void addModelRow(ui::Menu& menu, const models::Model& m) {
+    uint64_t key = m.key;
+    std::string pretty = models::prettyName(m.name);
+    const std::string setup = m.setup;
+    if (!setup.empty()) {  // a version: its name ("Police Lowline")
+        const vpresets::Setup s = vpresets::decode(setup);
+        pretty = !s.name.empty() ? s.name : pretty + " (captured version)";
+    }
+    menu.action(pretty, modelDesc(m), [key, pretty, setup] { spawn(key, pretty, setup); })
+        .fav(util::fmt("veh:%016llX:", (unsigned long long)key) + setup);
+    if (m.state < 0) menu.na();
+}
+
+bool resolveFavorite(const std::string& id, ui::Menu& into) {
+    const size_t colon = id.find(':');
+    if (colon == std::string::npos) return false;
+    const uint64_t key = strtoull(id.substr(0, colon).c_str(), nullptr, 16);
+    const std::string setup = id.substr(colon + 1);
+    for (const models::Model& m : models::list(models::VEHICLES))
+        if (m.key == key && m.setup == setup) { addModelRow(into, m); return true; }
+    return false;
+}
+
 void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::string& filter) {
     auto& all = models::list(models::VEHICLES);
     std::string f = util::lower(filter);
@@ -506,15 +530,7 @@ void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::strin
         const std::string id = util::fmt("%016llX|", (unsigned long long)m.key) + m.setup;
         if (std::find(seen.begin(), seen.end(), id) != seen.end()) continue;
         seen.push_back(id);
-        uint64_t key = m.key;
-        std::string pretty = models::prettyName(m.name);
-        const std::string setup = m.setup;
-        if (!setup.empty()) {  // a version: its name ("Police Lowline")
-            const vpresets::Setup s = vpresets::decode(setup);
-            pretty = !s.name.empty() ? s.name : pretty + " (captured version)";
-        }
-        menu.action(pretty, modelDesc(m), [key, pretty, setup] { spawn(key, pretty, setup); });
-        if (m.state < 0) menu.na();
+        addModelRow(menu, m);
     }
 }
 
@@ -602,6 +618,7 @@ int buildSpawner() {
     int id = ui::create("Vehicle Spawner", "vehicle_spawner");
     g_catMenu = ui::create("Category", "vehicle_category");
     g_searchMenu = ui::create("Search Vehicles", "vehicle_search");
+    favorites::addResolver("veh", resolveFavorite);
 
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
         auto& cats = models::categories(models::VEHICLES);

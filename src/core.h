@@ -151,6 +151,9 @@ struct Item {
     int target = -1;
     Badge badge = Badge::None;
     std::function<std::string()> value;  // optional right-hand text (Action/Info/Link)
+    std::string icon;    // section icon left of the label (CookieTrainer\icons\<icon>_<shade>.png), main menu rows
+    std::string favKey;  // Favorites key; empty: "<menu title>>label" (see favorites::keyOf)
+    bool noFav = false;  // can't be starred (the Favorites row itself, info rows of dynamic pages)
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -175,10 +178,14 @@ struct Menu {
     Menu& exp();                       // marks the last item experimental (EXP badge)
     Menu& na();                        // marks the last item unavailable (N/A badge, does nothing)
     Menu& val(std::function<std::string()> v);  // right-hand text for the last item
+    Menu& icon(std::string name);               // section icon for the last item
+    Menu& fav(std::string key);                 // Favorites key for the last item (rows a page rebuilds)
+    Menu& nofav();                              // the last item can't be starred
 };
 
 int create(const char* title, const char* image = nullptr);
 Menu& get(int id);
+int menuCount();
 void push(int id);
 void pop();
 void open();
@@ -256,6 +263,26 @@ extern const int kAccentCount;
 extern const int kChristmasAccent;
 extern const int kGlassAccent;   // Glass: Cookie Trainer's own look, the default
 }  // namespace ui
+
+// ============================================================================================
+//  favorites: any menu row starred with Space (pad X), listed on the main menu's Favorites page.
+//  favorites.txt holds one "key|label|menu" line per star, in the order they were starred.
+// ============================================================================================
+namespace favorites {
+struct Entry { std::string key, label, menu; };
+std::string keyOf(const ui::Menu& m, const ui::Item& it);
+bool has(const std::string& key);
+bool toggle(const ui::Menu& m, const ui::Item& it);  // returns true if it's now starred
+const std::vector<Entry>& list();
+int count();
+void load();
+void remember(const ui::Menu& m, const ui::Item& it);  // keep a live copy of a starred row seen this session
+// Rows a page builds on the fly (spawn a vehicle, a ped, a location): a resolver rebuilds the row from its key.
+// "veh:<model>" -> the vehicle spawner row. Returns false when the key is unknown to it.
+void addResolver(const std::string& prefix, std::function<bool(const std::string& id, ui::Menu& into)> fn);
+int buildMenu();  // the Favorites page (built once)
+int menuId();     // its id, -1 before buildMenu()
+}  // namespace favorites
 
 // ============================================================================================
 //  features on the engine (no hook types in their API)

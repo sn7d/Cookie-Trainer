@@ -227,7 +227,8 @@ void recoverAfterReload() {
 }
 
 int buildMenu() {
-    int id = ui::create("Creator & Freecam", "creator_freecam");
+    int id = ui::create("Camera & Freecam", "creator_freecam");
+    firstperson::rows(ui::get(id));
     ui::get(id)
         .toggle("Ghost Observer Mode", &g_ghost,
                 "One click: freeze + invisible + everyone and police ignore you + detached freecam. Hotkey: Menu Settings > Hotkeys (F9 unless changed).",

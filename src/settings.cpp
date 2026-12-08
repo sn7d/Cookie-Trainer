@@ -138,6 +138,7 @@ int buildMenu() {
         .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the CookieTrainer folder.", [] {
             models::load();
             bookmarks::load();
+            favorites::load();
             locations::load();
             util::notify("Data files reloaded");
         })

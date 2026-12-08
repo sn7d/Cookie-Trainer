@@ -339,6 +339,7 @@ int create(const char* title, const char* image) {
     return int(g_menus.size() - 1);
 }
 Menu& get(int id) { return g_menus[size_t(id)]; }
+int menuCount() { return int(g_menus.size()); }
 static void refreshThemeLists(const std::vector<std::string>& names) {
     for (Menu& m : g_menus)
         for (Item& it : m.items)
@@ -390,6 +391,9 @@ Menu& Menu::info(std::string l, std::string d, std::function<std::string()> v) {
 Menu& Menu::exp() { if (!items.empty()) items.back().badge = Badge::Exp; return *this; }
 Menu& Menu::na() { if (!items.empty()) items.back().badge = Badge::NA; return *this; }
 Menu& Menu::val(std::function<std::string()> v) { if (!items.empty()) items.back().value = std::move(v); return *this; }
+Menu& Menu::icon(std::string name) { if (!items.empty()) items.back().icon = std::move(name); return *this; }
+Menu& Menu::fav(std::string key) { if (!items.empty()) items.back().favKey = std::move(key); return *this; }
+Menu& Menu::nofav() { if (!items.empty()) items.back().noFav = true; return *this; }
 
 static void runRebuild(int id) {
     Menu& m = get(id);
@@ -442,7 +446,7 @@ bool g_usingPad = false;
 DWORD g_pollPressAt[256] = {};      // when the direct pad poll counted a press (GetTickCount)
 DWORD g_handlerPressAt[256] = {};   // when ViceHook's keyboard handler counted one
 
-enum Btn { B_UP, B_DOWN, B_LEFT, B_RIGHT, B_SELECT, B_BACK, B_TOGGLE, B_COUNT };
+enum Btn { B_UP, B_DOWN, B_LEFT, B_RIGHT, B_SELECT, B_BACK, B_TOGGLE, B_ALT, B_COUNT };  // B_ALT: star a row (Space, pad X)
 struct BtnState { bool down = false, pressed = false, fired = false; double downAt = 0, nextAt = 0; };
 BtnState g_btn[B_COUNT];
 constexpr double kRepeatDelay = 0.32, kRepeatRate = 0.075, kRepeatFast = 0.030, kFastAfter = 1.2;
@@ -621,7 +625,7 @@ static void pollPad() {
     static const struct { WORD bit; int vk; } kMap[] = {
         {0x0001, VK_GAMEPAD_DPAD_UP}, {0x0002, VK_GAMEPAD_DPAD_DOWN}, {0x0004, VK_GAMEPAD_DPAD_LEFT},
         {0x0008, VK_GAMEPAD_DPAD_RIGHT}, {0x0200, VK_GAMEPAD_RIGHT_SHOULDER}, {0x1000, VK_GAMEPAD_A},
-        {0x2000, VK_GAMEPAD_B},
+        {0x2000, VK_GAMEPAD_B}, {0x4000, VK_GAMEPAD_X},
     };
     static WORD s_last = 0;
     util::Pad pad{};
@@ -709,6 +713,7 @@ static void updateInput(double now) {
         case B_RIGHT:  return any({VK_RIGHT, VK_NUMPAD6, VK_GAMEPAD_DPAD_RIGHT});
         case B_SELECT: return any({VK_RETURN, VK_NUMPAD5, VK_GAMEPAD_A});
         case B_BACK:   return any({VK_BACK, VK_NUMPAD0, VK_GAMEPAD_B});
+        case B_ALT:    return any({VK_SPACE, VK_GAMEPAD_X});
         case B_TOGGLE: {
             // The menu hotkey, or RB + d-pad LEFT on a pad (ViceMenu already uses RB + d-pad right).
             bool pad = rb && g_down[VK_GAMEPAD_DPAD_LEFT];
@@ -968,6 +973,39 @@ int logoTex() {
     }
     return g_logo;
 }
+// Section icons and the Favorites star (CookieTrainer\icons\<name>_l.png / _d.png): the overlay can't tint an image,
+// so each comes light and dark, and a row takes the one that reads on it (the shade of the row's text colour).
+bool darkColor(uint32_t c) {
+    const float r = float(c >> 24 & 0xFF), g = float(c >> 16 & 0xFF), b = float(c >> 8 & 0xFF);
+    return r * 0.299f + g * 0.587f + b * 0.114f < 128.f;
+}
+int iconTex(const std::string& name, bool dark) {
+    static std::map<std::string, int> s_cache;
+    const std::string rel = "icons\\" + name + (dark ? "_d.png" : "_l.png");
+    auto it = s_cache.find(rel);
+    if (it != s_cache.end()) return it->second;
+    return s_cache[rel] = loadTexture(rel);
+}
+void drawIcon(const std::string& name, float x, float cy, float px, uint32_t textCol) {
+    const int t = iconTex(name, darkColor(textCol));
+    if (t < 0) return;
+    drawImage(t, SnapX(x), SnapY(cy - PY(px) * 0.5f), PX(px), PY(px), g_alpha * float(textCol & 0xFF) / 255.f);
+}
+// The row's star (Favorites) left of its value, and its section icon left of its label. Returns the label's new left edge;
+// `end` moves left past the star.
+float rowMarks(const Menu& m, const Item& it, float lx, float cy, float* end, uint32_t textCol, uint32_t starCol) {
+    if (!it.noFav && favorites::has(favorites::keyOf(m, it))) {
+        favorites::remember(m, it);
+        drawIcon("star", *end - PX(14), cy, 13.f, starCol);
+        *end -= PX(20);
+    }
+    if (!it.icon.empty()) {
+        drawIcon(it.icon, lx, cy, 17.f, textCol);
+        lx += PX(25);
+    }
+    return lx;
+}
+
 int titleTex(Menu& m) {
     if (m.tex == -2) m.tex = m.image.empty() ? -1 : loadTexture("titles\\" + m.image + ".png");
     return m.tex;
@@ -1138,6 +1176,18 @@ void navigate() {
             if (g_btn[B_LEFT].fired) { f.sel = std::max(0, f.sel - page); g_snap = true; }
             if (g_btn[B_RIGHT].fired) { f.sel = std::min(n - 1, f.sel + page); g_snap = true; }
             clampScroll(f, n);
+        }
+        if (g_btn[B_ALT].pressed) {  // star / unstar the row (Favorites)
+            Item& it = items[size_t(f.sel)];
+            if (it.noFav || it.label.empty()) util::notify("This row can't be a favorite");
+            else {
+                const bool on = favorites::toggle(get(f.menu), it);
+                util::notify(on ? "Added to Favorites: %s" : "Removed from Favorites: %s", it.label.c_str());
+                if (f.menu == favorites::menuId()) {  // unstarred on the Favorites page itself
+                    refresh();
+                    return;
+                }
+            }
         }
         if (g_btn[B_SELECT].pressed) { activate(items[size_t(f.sel)]); return; }  // may push / pop
     }
@@ -1526,10 +1576,11 @@ void drawMenuGlass() {
             const bool sel = idx == f.sel;
             const float rowY = y + float(i) * th::RowH, cy = rowY + th::RowH * 0.5f;
             if (!sel && (idx & 1) && g_look.stripes) rect(x, rowY, w, th::RowH, th::RowStripe);
-            const float lx = x + th::PadX + PX(6);
-            const float end = glass::value(it, right, cy, sel);
+            float lx = x + th::PadX + PX(6);
+            float end = glass::value(it, right, cy, sel);
             uint32_t col = it.badge == Badge::NA ? th::TextMuted : sel ? th::TextSel : th::Text;
             if (it.type == Type::Info && !sel) col = th::TextDim;
+            lx = rowMarks(m, it, lx, cy, &end, col, sel ? accent() : col);
             text(fit(it.label, end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
         }
         if (scroll) {
@@ -1746,6 +1797,7 @@ void drawMenu() {
             float end = drawValue(it, right, rowY, cy, sel);
             uint32_t col = it.badge == Badge::NA ? th::TextMuted : sel ? th::TextSel : th::Text;
             if (it.type == Type::Info && !sel) col = th::TextDim;
+            lx = rowMarks(m, it, lx, cy, &end, col, sel ? acc : col);
             text(fit(it.label, end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
         }
         if (scroll) {

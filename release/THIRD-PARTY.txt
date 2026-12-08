@@ -57,3 +57,12 @@ GTA VI Landmarks Data (CC BY 4.0)
   Used for: the positions in CookieTrainer\locations.txt.
   Changes: reformatted for Cookie Trainer, regions and categories added, only places with a position kept.
   License: https://creativecommons.org/licenses/by/4.0/
+
+Tabler Icons (MIT) - https://tabler.io/icons
+  Copyright (c) 2020-2026 Pawel Kuna. The main menu's section icons and the Favorites star
+  (CookieTrainer\icons\*.png) are drawn from its glyphs by tools/make_icons.py.
+  Licence text: tools/fonts/tabler-icons-LICENSE.txt in the source.
+
+Poppins (SIL Open Font License 1.1) - https://github.com/itfoundry/Poppins
+  Copyright 2020 The Poppins Project Authors. The theme headings and wordmarks (CookieTrainer\display,
+  CookieTrainer\styles) are pictures drawn with it by tools/make_style_assets.py; the font itself isn't included.

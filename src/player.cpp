@@ -176,72 +176,97 @@ void reset() {
     applyOffs(before);
 }
 
+// Each toggle remembers the state before the change so applyOffs() can undo exactly that.
+static std::function<void()> changed(bool State::*flag) {
+    return [flag] { State b = S; b.*flag = !(S.*flag); applyOffs(b); };
+}
+
 int buildMenu() {
     int id = ui::create("Player", "player");
-    // Each toggle remembers the state before the change so applyOffs() can undo exactly that.
-    auto changed = [](bool State::*flag) {
-        return [flag] { State b = S; b.*flag = !(S.*flag); applyOffs(b); };
-    };
     ui::get(id)
-        .toggle("God Mode", &S.god, "Invincible and immune to damage. Re-applied every half second, because the game's scripts reset it.",
-                changed(&State::god))
-        .toggle("Invisible", &S.invisible, "Hides your character.", changed(&State::invisible))
-        .toggle("Freeze Player", &S.freeze, "Locks your character in place.", changed(&State::freeze));
-    noclip::toggleRow(ui::get(id));
-    firstperson::rows(ui::get(id));
+        .toggle("God Mode", &S.god, "You can't be hurt or killed: bullets, falls, fire and explosions do nothing. Switched back on every half "
+                "second, because the game's own scripts keep turning it off.", changed(&State::god))
+        .toggle("Invisible", &S.invisible, "Hides your character from view. Switch it off to be seen again.",
+                changed(&State::invisible))
+        .toggle("Freeze Player", &S.freeze, "Locks your character in place: you can't walk, fall or be pushed until you switch it off.",
+                changed(&State::freeze))
+        .toggle("Everyone Ignores You", &S.everyoneIgnore, "People around you don't react to you: they don't run, fight back or stare, whatever you do.",
+                changed(&State::everyoneIgnore))
+        .action("Heal & Restore Vitals", "Fills your health and all six vitals (the needs bars) at once.", [] { heal(); util::notify("Healed"); })
+        .toggle("No Ragdoll", &S.noRagdoll, "You stay on your feet when shot, hit by a car or caught in an explosion.", changed(&State::noRagdoll));
+    return id;
+}
+
+int buildWanted() {
+    int id = ui::create("Wanted Level", "wanted_level");
     ui::get(id)
-        .toggle("Police Ignore You", &S.policeIgnore, "Police won't react to you.", changed(&State::policeIgnore))
-        .toggle("Everyone Ignores You", &S.everyoneIgnore, "No ped reacts to you.", changed(&State::everyoneIgnore))
-        .toggle("Never Wanted", &S.neverWanted, "Keeps your wanted level at zero and the cap at 0 stars.", changed(&State::neverWanted))
-        .action("Clear Wanted Level", "Clears your current wanted level.", [] {
+        .toggle("Never Wanted", &S.neverWanted, "You never get stars: your wanted level is held at zero and capped at 0, whatever you do.",
+                changed(&State::neverWanted))
+        .toggle("Police Ignore You", &S.policeIgnore, "Police leave you alone: they don't react to you, chase you or shoot at you. To never get stars at all, use Never Wanted.",
+                changed(&State::policeIgnore))
+        .action("Clear Wanted Level", "Takes your current stars away at once. The police stop looking for you.", [] {
             PLAYER::CLEAR_PLAYER_WANTED_LEVEL(game::me());
             util::notify("Wanted level cleared");
         })
-        .integer("Wanted Level", &S.wanted, 0, 5, 1, "%d stars", "Pick a level, then use Set Wanted Level.")
-        .action("Set Wanted Level", "Clears, then raises your wanted level to the value above.", [] {
+        .integer("Stars", &S.wanted, 0, 5, 1, "%d stars", "How many stars Set Wanted Level gives you: pick a number here first.")
+        .action("Set Wanted Level", "Gives you exactly the number of stars picked above (Never Wanted must be off).", [] {
             setWanted(S.wanted);
             util::notify("Wanted level %d", PLAYER::GET_PLAYER_WANTED_LEVEL(game::me()));
-        })
-        .info("Cash", "Your story character's wallet as the game's inventory reports it, refreshed twice a second. Add Cash and Set Cash "
-              "below change it. n/a while it can't be read.", cashText).exp()
-        .list("Cash Amount", &g_cashIdx, cashLabels(), "The amount Add Cash adds, or Set Cash sets your wallet to. GTA VI caps pocket cash at $20,000 per character: above that, shops reject your purchases.").exp();
-    {
-        std::string why;
-        const bool ok = wallet::supported(&why);
-        const char* tail = " The Cash row above shows the new amount at once, but the game's own cash display only catches up after your next "
-                           "purchase or when you open a shop. The wallet holds at most $20,000 (the game's own limit; shops take cash for purchases up to $1,000 "
-                           "and charge bigger ones to your BuckMe account). Needs at least $1 in your wallet first (the game removes an empty cash item). "
-                           "Works through the game's inventory code on game build 1.0.2.1 only.";
-        ui::get(id)
-            .action("Add Cash", ok ? std::string("Adds the Cash Amount to your wallet.") + tail : "Not available: " + why + ".", [] { cashChange(false); });
-        if (ok) ui::get(id).exp(); else ui::get(id).na();
-        ui::get(id)
-            .action("Set Cash", ok ? std::string("Sets your wallet to exactly the Cash Amount.") + tail : "Not available: " + why + ".", [] { cashChange(true); });
-        if (ok) ui::get(id).exp(); else ui::get(id).na();
-        const char* buckTail = " Your bank balance is BuckMe plus any savings account; Add raises BuckMe. The row above shows the new balance at once; the "
-                               "game's bank screens catch up when you open them. At most $999,999,999. Works through the game's inventory code on game build 1.0.2.1 only.";
-        ui::get(id)
-            .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. n/a while it can't be read.", buckText).exp()
-            .list("BuckMe Amount", &g_buckIdx, buckLabels(), "The amount Add BuckMe adds to your BuckMe balance.").exp()
-            .action("Add BuckMe", ok ? std::string("Adds the BuckMe Amount to your BuckMe balance.") + buckTail : "Not available: " + why + ".", [] { buckChange(false); });
-        if (ok) ui::get(id).exp(); else ui::get(id).na();
-        ui::get(id)
-            .action("Set BuckMe", "Not available yet: setting the BuckMe balance doesn't work reliably, so it's switched off. Use Add BuckMe.", [] {})
-            .na();
-    }
-    ui::get(id)
-        .action("Heal & Restore Vitals", "Full health and all six vitals.", [] { heal(); util::notify("Healed"); })
-        .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Faster walking, running and sprinting on foot. GTA VI drives on-foot speed from animation and ignores move rates above 1.15, so the gain tops out around +15-20%.",
-              [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
-        .toggle("No Ragdoll", &S.noRagdoll, "You don't fall over when hit.", changed(&State::noRagdoll))
-        .toggle("Unlimited Stamina", &S.stamina, "Sprint forever.")
-        .action("Bring Other Protagonist", "Moves the other story character in front of you.", [] {
-            Ped o = PLAYER::VI_GET_SECONDARY_PLAYER_PED();
-            if (!game::exists(o)) return util::notify("The other character is not available");
-            game::teleport(o, game::offset(game::me(), 0, 2.5f, 0));
-            util::notify("Brought the other character");
         });
     return id;
+}
+
+int buildMovement() {
+    int id = ui::create("Movement", "movement");
+    noclip::toggleRow(ui::get(id));
+    ui::get(id)
+        .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Walk, run and sprint faster on foot. 1.00x is normal. The game caps it, so the "
+              "real gain tops out around 15-20% even at 1.50x.",
+              [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
+        .toggle("Unlimited Stamina", &S.stamina, "Sprint as long as you like without running out of breath.");
+    return id;
+}
+
+int buildMoney() {
+    int id = ui::create("Money", "money");
+    ui::get(id)
+        .info("Cash", "The cash in your story character's wallet right now, refreshed twice a second. Shows n/a when the game won't say.", cashText).exp()
+        .list("Cash Amount", &g_cashIdx, cashLabels(), "Pick an amount here first: Add Cash adds it to your wallet, Set Cash makes your wallet exactly this. "
+              "The game holds at most $20,000 in cash per character; shops refuse purchases above that.").exp();
+    std::string why;
+    const bool ok = wallet::supported(&why);
+    const char* tail = " The Cash row above updates at once; the game's own cash counter catches up after your next purchase or when you open "
+                       "a shop. You need at least $1 in your wallet first (the game deletes an empty wallet). Game build 1.0.2.1 only.";
+    ui::get(id)
+        .action("Add Cash", ok ? std::string("Adds the Cash Amount to your wallet.") + tail : "Not available: " + why + ".", [] { cashChange(false); });
+    if (ok) ui::get(id).exp(); else ui::get(id).na();
+    ui::get(id)
+        .action("Set Cash", ok ? std::string("Makes your wallet exactly the Cash Amount, up or down.") + tail : "Not available: " + why + ".",
+                [] { cashChange(true); });
+    if (ok) ui::get(id).exp(); else ui::get(id).na();
+    const char* buckTail = " BuckMe is your bank: shops charge purchases over $1,000 to it. The row above updates at once; the game's bank "
+                           "screens catch up when you open them. At most $999,999,999. Game build 1.0.2.1 only.";
+    ui::get(id)
+        .info("BuckMe", "Your bank balance as the game counts it (BuckMe plus any savings account), refreshed once a second. Shows n/a when "
+              "the game won't say.", buckText).exp()
+        .list("BuckMe Amount", &g_buckIdx, buckLabels(), "Pick an amount here first: Add BuckMe puts it in your bank.").exp()
+        .action("Add BuckMe", ok ? std::string("Adds the BuckMe Amount to your bank balance.") + buckTail : "Not available: " + why + ".",
+                [] { buckChange(false); });
+    if (ok) ui::get(id).exp(); else ui::get(id).na();
+    ui::get(id)
+        .action("Set BuckMe", "Not available yet: setting the bank balance to an exact amount doesn't work reliably, so it's switched off. "
+                "Use Add BuckMe.", [] {})
+        .na();
+    return id;
+}
+
+void storyRows(ui::Menu& m) {
+    m.action("Bring Other Protagonist", "Brings the other story character (Jason or Lucia, whoever you aren't playing) to stand in front of you.", [] {
+        Ped o = PLAYER::VI_GET_SECONDARY_PLAYER_PED();
+        if (!game::exists(o)) return util::notify("The other character is not available");
+        game::teleport(o, game::offset(game::me(), 0, 2.5f, 0));
+        util::notify("Brought the other character");
+    });
 }
 
 void tick(double now) {
