@@ -38,6 +38,7 @@ const Accent kAccents[] = {
     {"Sunset Drive", 0xFF8A3DFF, 0xFF3E7EFF},
     {"Miami Mint", 0x3CF5BEFF, 0x2EE6FFFF},
     {"Christmas (Limited)", 0xFF3B4EFF, 0x34D67AFF},  // holiday edition: red-green banner, snow, candy-cane title bar
+    {"Glass", 0xF5AC62FF, 0xFFD39AFF},                // Cookie Trainer's own look, the default: see glassDefaults()
 };
 
 // Everything a theme file (CookieTrainer\themes\*.ini) can set. X(variable, default, key in the theme file).
@@ -73,9 +74,11 @@ constexpr float CharW = 0.56f;  // average advance of Segoe UI Semibold, em
 }  // namespace th
 }  // namespace
 
-const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)"};
-const int kAccentCount = 6;
+// New built-in themes go at the end: settings.ini keeps a built-in theme by its number.
+const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)", "Glass"};
+const int kAccentCount = 7;
 const int kChristmasAccent = 5;
+const int kGlassAccent = 6;
 
 // ---- custom themes: CookieTrainer\themes\*.ini (see themes\README.txt) ----
 namespace {
@@ -87,8 +90,8 @@ FILETIME g_appliedTime{};
 double g_nextWatch = 0;
 uint32_t g_acc = 0, g_acc2 = 0;
 struct ThemeLook {
-    bool snow = false, candy = false, stripes = true, bannerLines = true, site = true, version = true,
-         pageTitles = true, selBar = true;
+    bool snow = false, candy = false, stripes = true, bannerLines = true, site = false, version = true,
+         pageTitles = true, selBar = true, glass = false;
     int logo = -1, banner = -1, background = -1, selection = -1, description = -1, footer = -1;
     float logoAspect = 1.f, logoScale = 1.f, bannerAlpha = 1.f, backgroundAlpha = 1.f, selectionAlpha = 1.f;
 };
@@ -142,6 +145,25 @@ bool fileTime(const std::wstring& p, FILETIME* t) {
     return true;
 }
 
+// The Glass look (the built-in Glass theme, and custom themes with base = Glass or glass = 1): one see-through
+// dark card with rounded corners and a soft shadow, a compact header, pill toggles, a rounded selection and the
+// description in a second card (drawMenuGlass). The colours and sizes here are the starting point a theme file
+// overrides, like the defaults in COOKIETRAINER_THEME_COLORS / _SIZES are for the other themes.
+void glassDefaults() {
+    g_look.glass = true;
+    g_look.stripes = false;
+    g_look.site = false;
+    th::BannerTop = 0x1C212BEE; th::BannerBottom = 0x161A22EA;
+    th::TitleBar = 0x12161DE6; th::CrumbBar = 0x12161DE6; th::Panel = 0x0E1116E0;
+    th::RowStripe = 0x00000000; th::DescBg = 0x0E1116E6; th::FooterBg = 0x0B0E12EC;
+    th::Track = 0xFFFFFF1C; th::Text = 0xE7EAF0FF; th::TextSel = 0xFFFFFFFF; th::TextDim = 0x9BA3B4FF;
+    th::TextMuted = 0x687083FF; th::Shadow = 0x00000080;
+    th::On = 0xF5AC62FF; th::Off = 0xFFFFFFB0; th::TrackOff = 0xFFFFFF22; th::Exp = 0xFFB547FF; th::NA = 0x7C8496FF;
+    th::BannerH = 0.060f; th::TitleH = 0.038f; th::CrumbH = 0.022f; th::RowH = 0.0360f; th::PadX = 0.0135f;
+    th::FooterRowH = 0.028f; th::TextTitle = 0.0205f; th::TextRow = 0.0175f; th::TextDesc = 0.0148f;
+    th::TextSmall = 0.0130f; th::TextFooter = 0.0122f;
+}
+
 // Build th:: and the accents for settings.accent: a built-in theme, or a file in themes\.
 void applyTheme() {
     const int idx = settings.accent;
@@ -157,6 +179,7 @@ void applyTheme() {
         const Accent& a = kAccents[std::max(0, idx)];
         g_acc = a.primary;
         g_acc2 = a.secondary;
+        if (idx == kGlassAccent) glassDefaults();
         return;
     }
     if (idx - kAccentCount >= int(g_custom.size())) {  // the file went away
@@ -183,6 +206,7 @@ void applyTheme() {
         th::BannerTop = 0x7A1426FF;
         th::BannerBottom = 0x0D2617FF;
     }
+    if (base == kGlassAccent || ini.geti("glass", 0)) glassDefaults();
     parseColor(ini.get("accent"), &g_acc);
     parseColor(ini.get("accent2"), &g_acc2);
 #define X(v, d, k) parseColor(ini.get(k), &th::v);
@@ -851,6 +875,47 @@ void hgrad(float x, float y, float w, float h, uint32_t l, uint32_t r) {
         rect(a / g_winW, y, (b - a) / g_winW, h, LerpColor(l, r, (i + 0.5f) / steps));
     }
 }
+// ---- Glass shapes: rounded bands built from one-pixel rows, so they take any colour a theme gives. Rows never
+// overlap (the cards are see-through: overlapping translucent rects would show as darker seams), and the edge pixel
+// of each rounded row gets the alpha of the part of it the curve covers.
+void rectPx(int x, int y, int w, int h, uint32_t c) { rect(float(x) / g_winW, float(y) / g_winH, float(w) / g_winW, float(h) / g_winH, c); }
+uint32_t Covered(uint32_t c, float cover) { return WithA(c, uint32_t(float(c & 0xFFu) * std::max(0.f, std::min(1.f, cover)) + 0.5f)); }
+void roundRect(float x, float y, float w, float h, uint32_t top, uint32_t bot, float rpx, bool roundTop = true, bool roundBottom = true) {
+    const int x0 = int(std::round(x * g_winW)), x1 = int(std::round((x + w) * g_winW));
+    const int y0 = int(std::round(y * g_winH)), y1 = int(std::round((y + h) * g_winH));
+    const int W = x1 - x0, H = y1 - y0;
+    if (W <= 0 || H <= 0) return;
+    const float r = std::max(0.f, std::min(rpx, float(std::min(W, H)) * 0.5f));
+    const int rr = int(std::ceil(r - 0.01f));
+    auto colAt = [&](int py) { return top == bot ? top : LerpColor(top, bot, (float(py) + 0.5f) / float(H)); };
+    auto row = [&](int py, float dy) {
+        const float inset = r - std::sqrt(std::max(0.f, r * r - dy * dy));
+        const int full = int(std::ceil(inset - 0.001f)), part = int(std::floor(inset));
+        const uint32_t c = colAt(py);
+        if (W - 2 * full > 0) rectPx(x0 + full, y0 + py, W - 2 * full, 1, c);
+        if (full > part) {
+            const uint32_t e = Covered(c, float(full) - inset);
+            rectPx(x0 + part, y0 + py, 1, 1, e);
+            rectPx(x1 - 1 - part, y0 + py, 1, 1, e);
+        }
+    };
+    const int a = roundTop ? rr : 0, b = roundBottom ? H - rr : H;
+    if (roundTop) for (int py = 0; py < std::min(rr, H); ++py) row(py, r - (float(py) + 0.5f));
+    if (b > a) {
+        if (top == bot) rectPx(x0, y0 + a, W, b - a, top);
+        else {
+            const int steps = gradSteps(colAt(a), colAt(b - 1), b - a, 32);
+            for (int i = 0; i < steps; ++i) {
+                const int p0 = a + (b - a) * i / steps, p1 = a + (b - a) * (i + 1) / steps;
+                rectPx(x0, y0 + p0, W, p1 - p0, colAt((p0 + p1) / 2));
+            }
+        }
+    }
+    if (roundBottom) for (int py = std::max(b, a); py < H; ++py) row(py, (float(py) + 0.5f) - (float(H) - r));
+}
+void roundRect(float x, float y, float w, float h, uint32_t c, float rpx) { roundRect(x, y, w, h, c, c, rpx); }
+void pill(float x, float y, float w, float h, uint32_t c) { roundRect(x, y, w, h, c, c, h * g_winH * 0.5f); }
+
 float estW(const std::string& s, float size) { return float(util::utf8Len(s)) * size * th::CharW * (g_winH / g_winW); }
 std::string fit(const std::string& s, float maxW, float size) {
     if (estW(s, size) <= maxW) return s;
@@ -1173,12 +1238,14 @@ float drawValue(const Item& it, float right, float rowY, float cy, bool sel) {
     return end;
 }
 
-std::string breadcrumb(float maxW) {
+std::string breadcrumb(float maxW, bool glass = false) {
+    const char* sep = glass ? "  \xE2\x80\xBA  " : "  >  ";  // glass: "›" (U+203A, in Segoe UI)
     std::vector<std::string> parts;
-    for (size_t i = 0; i < g_nav.size(); ++i) parts.push_back(i == 0 ? std::string("HOME") : util::upper(get(g_nav[i].menu).title));
+    for (size_t i = 0; i < g_nav.size(); ++i)
+        parts.push_back(i == 0 ? std::string(glass ? "Home" : "HOME") : glass ? get(g_nav[i].menu).title : util::upper(get(g_nav[i].menu).title));
     auto join = [&](size_t from) {
-        std::string s = from > 0 ? "... > " : "";
-        for (size_t i = from; i < parts.size(); ++i) s += (i > from ? "  >  " : "") + parts[i];
+        std::string s = from > 0 ? std::string("...") + sep : "";
+        for (size_t i = from; i < parts.size(); ++i) s += (i > from ? sep : "") + parts[i];
         return s;
     };
     size_t first = 0;
@@ -1228,6 +1295,325 @@ void snowCap(float x, float y, float w) {
 
 }  // namespace xmas
 
+// ---- Glass look (drawMenuGlass) -------------------------------------------------------------
+namespace glass {
+constexpr float kRadiusPx = 12.f;   // card corners (tools/make_glass_assets.py: RADIUS)
+constexpr float kShadowPx = 24.f;   // how far the shadow reaches outside a card (make_glass_assets.py: SHADOW)
+constexpr float kCornerPx = 24.f;   // how far a shadow corner piece reaches into the card (make_glass_assets.py: CORNER)
+constexpr float kGapPx = 8.f;       // between the menu card and the description card
+const char* const kShadowNames[8] = {"tl", "t", "tr", "l", "r", "bl", "b", "br"};
+int g_shadow[8] = {-2, -2, -2, -2, -2, -2, -2, -2};
+int g_knob = -2;
+
+int tex(int* slot, const std::string& rel) {
+    if (*slot == -2) *slot = loadTexture(rel);
+    return *slot;
+}
+// The soft shadow around a card: 8 pieces of data\ui\shadow_*.png (none under the card: it is see-through).
+// The corner pieces reach kCornerPx into the card, past its rounded corners; the edges stretch between them.
+void shadow(float x, float y, float w, float h) {
+    for (int i = 0; i < 8; ++i)
+        if (tex(&g_shadow[i], std::string("ui\\shadow_") + kShadowNames[i] + ".png") < 0) return;
+    const float sx = PX(kShadowPx), sy = PY(kShadowPx), cx = PX(kCornerPx), cy = PY(kCornerPx), o = g_alpha;
+    if (w <= cx * 2.f || h <= cy * 2.f) return;
+    x = SnapX(x); y = SnapY(y);
+    drawImage(g_shadow[0], x - sx, y - sy, sx + cx, sy + cy, o);
+    drawImage(g_shadow[1], x + cx, y - sy, w - cx * 2.f, sy, o);
+    drawImage(g_shadow[2], x + w - cx, y - sy, sx + cx, sy + cy, o);
+    drawImage(g_shadow[3], x - sx, y + cy, sx, h - cy * 2.f, o);
+    drawImage(g_shadow[4], x + w, y + cy, sx, h - cy * 2.f, o);
+    drawImage(g_shadow[5], x - sx, y + h - cy, sx + cx, sy + cy, o);
+    drawImage(g_shadow[6], x + cx, y + h, w - cx * 2.f, sy, o);
+    drawImage(g_shadow[7], x + w - cx, y + h - cy, sx + cx, sy + cy, o);
+}
+// A round knob dpx pixels across, centred on (cx, cy): data\ui\knob.png, or a square if it's missing.
+void knob(float cx, float cy, float dpx, float opacity) {
+    const float kw = PX(dpx), kh = PY(dpx);
+    if (tex(&g_knob, "ui\\knob.png") >= 0) drawImage(g_knob, SnapX(cx - kw * 0.5f), SnapY(cy - kh * 0.5f), kw, kh, opacity * g_alpha);
+    else rect(cx - kw * 0.5f, cy - kh * 0.5f, kw, kh, WithA(0xFFFFFFFF, uint32_t(255.f * opacity)));
+}
+// A light 1 px line along a card's top edge, inside its rounded corners: the "glass" catch light.
+void topEdge(float x, float y, float w) { rect(x + PX(kRadiusPx), y, w - PX(kRadiusPx * 2.f), PY(1), 0xFFFFFF26); }
+
+void badge(const char* txt, float right, float cy, uint32_t col) {
+    const float w = estW(txt, th::TextSmall) + PX(14), h = PY(17);
+    pill(right - w, cy - h * 0.5f, w, h, WithA(col, 0x2E));
+    text(txt, right - w * 0.5f, cy, th::TextSmall - 0.001f, col, 1);
+}
+
+// The right side of a row; returns where the label must end.
+float value(const Item& it, float right, float cy, bool sel) {
+    const uint32_t acc = accent();
+    float end = right;
+    if (it.badge == Badge::NA) {
+        badge("N/A", right, cy, th::NA);
+        return right - estW("N/A", th::TextSmall) - PX(24);
+    }
+    switch (it.type) {
+    case Type::Toggle: {
+        const bool on = *it.b;
+        const float tw = PX(34), thh = PY(18), tx = right - tw;
+        pill(tx, cy - thh * 0.5f, tw, thh, on ? th::On : th::TrackOff);
+        const float d = 14.f, kx = on ? tx + tw - PX(2.f + d * 0.5f) : tx + PX(2.f + d * 0.5f);
+        knob(kx, cy, d, on ? 1.f : 0.72f);
+        end = tx - PX(10);
+        break;
+    }
+    case Type::Int:
+    case Type::Float: {
+        const float t = fraction(it);
+        const std::string v = valueText(it);
+        const float vw = estW(v, th::TextRow);
+        float vx = right;
+        if (sel) {
+            text("\xE2\x80\xBA", right, cy, th::TextRow, t >= 0.9999f ? WithA(acc, 0x50) : acc, 2);  // ›
+            vx = right - PX(14);
+        }
+        text(v, vx, cy, th::TextRow, sel ? th::TextSel : th::Text, 2);
+        float lx = vx - vw - PX(8);
+        if (sel) {
+            text("\xE2\x80\xB9", lx, cy, th::TextRow, t <= 0.0001f ? WithA(acc, 0x50) : acc, 2);  // ‹
+            lx -= PX(14);
+        }
+        const float bw = PX(64), bx = lx - bw;
+        pill(bx, cy - PY(2), bw, PY(4), th::Track);
+        if (t > 0.f) pill(bx, cy - PY(2), std::max(PX(4), bw * t), PY(4), sel ? acc : WithA(acc, 0xB0));
+        knob(bx + bw * t, cy, 11.f, sel ? 1.f : 0.8f);
+        end = bx - PX(12);
+        break;
+    }
+    case Type::List: {
+        const std::string v = fit(valueText(it), th::ListBoxW, th::TextRow);
+        float vx = right;
+        if (sel) {
+            text("\xE2\x80\xBA", right, cy, th::TextRow, acc, 2);
+            vx = right - PX(14);
+        }
+        text(v, vx, cy, th::TextRow, sel ? th::TextSel : th::TextDim, 2);
+        end = vx - estW(v, th::TextRow) - PX(8);
+        if (sel) {
+            text("\xE2\x80\xB9", end, cy, th::TextRow, acc, 2);
+            end -= PX(14);
+        }
+        end -= PX(6);
+        break;
+    }
+    case Type::Link: {
+        text("\xE2\x80\xBA", right, cy, th::TextRow, sel ? acc : th::TextMuted, 2);
+        end = right - PX(16);
+        const std::string v = it.value ? it.value() : std::string();
+        if (!v.empty()) {
+            text(v, end, cy, th::TextSmall, th::TextMuted, 2);
+            end -= estW(v, th::TextSmall) + PX(8);
+        }
+        break;
+    }
+    case Type::Action:
+    case Type::Info: {
+        std::string v = it.value ? it.value() : std::string();
+        if (!v.empty()) {
+            v = fit(v, th::ListBoxW + PX(20), th::TextSmall);
+            text(v, right, cy, th::TextSmall, it.type == Type::Info ? th::TextDim : th::TextMuted, 2);
+            end = right - estW(v, th::TextSmall) - PX(8);
+        }
+        break;
+    }
+    }
+    if (it.badge == Badge::Exp) {
+        badge("EXP", end, cy, th::Exp);
+        end -= estW("EXP", th::TextSmall) + PX(22);
+    }
+    return end;
+}
+}  // namespace glass
+
+// The Glass look: the menu in one see-through card (header, title, breadcrumb, rows, key hints) with the description
+// in a second card under it. Same items, navigation, fade and highlight animation as drawMenu; only the drawing differs.
+void drawMenuGlass() {
+    const uint32_t acc = accent(), acc2 = accent2();
+    const uint32_t selc = th::Sel ? th::Sel : acc;
+    const float R = glass::kRadiusPx;
+    const float x = settings.x - (1.f - g_alpha) * 0.015f, w = settings.width;
+    float y = settings.y;
+    Frame& f = g_nav.back();
+    Menu& m = get(f.menu);
+    const int n = int(m.items.size());
+    const int vis = std::min(n, th::MaxVisible);
+    const float listH = float(std::max(vis, 1)) * th::RowH;
+    const bool scroll = n > th::MaxVisible;
+    const float footH = settings.showHints ? th::FooterRowH : PY(R);
+    const float cardH = th::BannerH + th::TitleH + th::CrumbH + listH + footH;
+    const float menuTop = y;
+
+    glass::shadow(x, y, w, cardH);
+    if (th::GlowPx > 0.f && (th::Glow & 0xFF)) {  // a theme's glow, as a soft rounded halo
+        for (int k = 3; k >= 1; --k) {
+            const float g = th::GlowPx * float(k) / 3.f;
+            roundRect(x - PX(g), y - PY(g), w + PX(g * 2.f), cardH + PY(g * 2.f), WithA(th::Glow, (th::Glow & 0xFF) / 6u), R + g);
+        }
+    }
+
+    // 1. Header: the wordmark, the version
+    roundRect(x, y, w, th::BannerH, th::BannerTop, th::BannerBottom, R, true, false);
+    if (g_look.banner >= 0) drawImage(g_look.banner, x, y, w, th::BannerH, g_alpha * g_look.bannerAlpha);
+    glass::topEdge(x, y, w);
+    const int logo = settings.showLogo ? (g_look.logo >= 0 ? g_look.logo : logoTex()) : -1;
+    const float logoAspect = g_look.logo >= 0 && g_look.logoAspect > 0.f ? g_look.logoAspect : g_logoAspect;
+    const float hcy = y + th::BannerH * 0.5f;
+    if (logo >= 0) {
+        float lh = th::BannerH * 0.52f * g_look.logoScale, lw = lh * logoAspect * (g_winH / g_winW);
+        if (lw > w * 0.70f) { lw = w * 0.70f; lh = lw / (logoAspect * (g_winH / g_winW)); }
+        drawImage(logo, SnapX(x + th::PadX), SnapY(hcy - lh * 0.5f), lw, lh, g_alpha);
+    } else {
+        text("Cookie Trainer", x + th::PadX, hcy, th::TextTitle * 1.15f, th::TextSel, 0);
+    }
+    if (g_look.version) text("v" COOKIETRAINER_VERSION_STRING, x + w - th::PadX, hcy, th::TextFooter, th::TextMuted, 2);
+    y += th::BannerH;
+    hgrad(x, y - PY(1), w * 0.5f, PY(1), WithA(acc, 0x00), WithA(acc, 0xA0));
+    hgrad(x + w * 0.5f, y - PY(1), w * 0.5f, PY(1), WithA(acc, 0xA0), WithA(acc2, 0x00));
+
+    // 2. Page title and the position chip
+    rect(x, y, w, th::TitleH, th::TitleBar);
+    const float tcy = y + th::TitleH * 0.55f;
+    const int tt = g_look.pageTitles ? titleTex(m) : -1;
+    const std::string count = util::fmt("%d / %d", n > 0 ? f.sel + 1 : 0, n);
+    const float chipW = estW(count, th::TextSmall) + PX(18), chipH = PY(20);
+    if (tt >= 0) {
+        const float h = th::TitleH * 0.62f, tw = h * th::TitleAspect * (g_winH / g_winW);
+        drawImage(tt, SnapX(x + th::PadX), SnapY(tcy - h * 0.5f), tw, h, g_alpha);
+    } else {
+        const std::string title = g_nav.size() == 1 ? std::string("Main Menu") : m.title;
+        const float room = w - th::PadX * 2.f - chipW - PX(10);
+        if (pd::ready()) {
+            const std::string up = util::upper(title);
+            float cap = th::TitleH * 0.46f;
+            const float tw = pd::width(up, cap);
+            if (tw > room) cap *= room / tw;
+            pd::draw(up, x + th::PadX, tcy, cap, pd::White, 1.f, 0);
+        } else {
+            text(fit(title, room, th::TextTitle), x + th::PadX, tcy, th::TextTitle, th::TextSel, 0);
+        }
+    }
+    pill(x + w - th::PadX - chipW, tcy - chipH * 0.5f, chipW, chipH, 0xFFFFFF12);
+    text(count, x + w - th::PadX - chipW * 0.5f, tcy, th::TextSmall, th::TextDim, 1);
+    y += th::TitleH;
+
+    // 3. Breadcrumb (+ search filter)
+    rect(x, y, w, th::CrumbH, th::CrumbBar);
+    const float ccy = y + th::CrumbH * 0.42f;
+    text(breadcrumb(w - th::PadX * 2.f - (m.filter.empty() ? 0.f : 0.08f), true), x + th::PadX, ccy, th::TextSmall, th::TextMuted, 0);
+    if (!m.filter.empty())
+        text("\"" + fit(m.filter, 0.07f, th::TextSmall) + "\"", x + w - th::PadX, ccy, th::TextSmall, acc2, 2);
+    y += th::CrumbH;
+
+    // 4. Rows
+    rect(x, y, w, listH, th::Panel);
+    if (g_look.background >= 0) drawImage(g_look.background, x, y, w, listH, g_alpha * g_look.backgroundAlpha);
+    rect(x + th::PadX, y, w - th::PadX * 2.f, PY(1), 0xFFFFFF0D);
+    const float inset = PX(6), scrollW = scroll ? PX(8) : 0.f;
+    if (n == 0) {
+        text(m.filter.empty() ? "Nothing here yet" : "No matches", x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
+    } else {
+        const float hy = y + g_hl * th::RowH;
+        const float sx = x + inset, sw = w - inset * 2.f - scrollW, sy = hy + PY(2), sh = th::RowH - PY(4);
+        if (g_look.selection >= 0) drawImage(g_look.selection, sx, sy, sw, sh, g_alpha * g_look.selectionAlpha);
+        else roundRect(sx, sy, sw, sh, WithA(selc, 0x30), WithA(selc, 0x22), 8.f);
+        if (g_look.selBar) pill(sx + PX(5), sy + PY(7), PX(3), sh - PY(14), selc);
+        const float right = x + w - th::PadX - scrollW;
+        for (int i = 0; i < vis; ++i) {
+            const int idx = f.top + i;
+            const Item& it = m.items[size_t(idx)];
+            const bool sel = idx == f.sel;
+            const float rowY = y + float(i) * th::RowH, cy = rowY + th::RowH * 0.5f;
+            if (!sel && (idx & 1) && g_look.stripes) rect(x, rowY, w, th::RowH, th::RowStripe);
+            const float lx = x + th::PadX + PX(6);
+            const float end = glass::value(it, right, cy, sel);
+            uint32_t col = it.badge == Badge::NA ? th::TextMuted : sel ? th::TextSel : th::Text;
+            if (it.type == Type::Info && !sel) col = th::TextDim;
+            text(fit(it.label, end - lx, th::TextRow), lx, cy, th::TextRow, col, 0);
+        }
+        if (scroll) {
+            const float tx = x + w - PX(9), ty = y + PY(6), tH = listH - PY(12);
+            const float thumbH = std::max(PY(18), tH * float(vis) / float(n));
+            const float thumbY = ty + (tH - thumbH) * float(f.top) / float(n - vis);
+            pill(tx, ty, PX(3), tH, 0xFFFFFF10);
+            pill(tx, thumbY, PX(3), thumbH, WithA(acc, 0xD0));
+        }
+    }
+    y += listH;
+
+    // 5. Key hints: one line, closing the card
+    const Item* cur = n > 0 ? &m.items[size_t(f.sel)] : nullptr;
+    roundRect(x, y, w, footH, th::FooterBg, th::FooterBg, R, false, true);
+    if (g_look.footer >= 0) drawImage(g_look.footer, x, y, w, footH, g_alpha);
+    rect(x + th::PadX, y, w - th::PadX * 2.f, PY(1), 0xFFFFFF10);
+    if (settings.showHints) {
+        const bool adj = cur && cur->adjustable(), page = !adj && n > th::MaxVisible;
+        const char* dot = " \xC2\xB7 ";  // ·
+        std::string h;
+        if (!g_usingPad) {
+            h = std::string("\xE2\x86\x91\xE2\x86\x93 Move") + dot;  // ↑↓
+            if (adj || page) h += std::string("\xE2\x86\x90\xE2\x86\x92 ") + (adj ? "Adjust" : "Page") + dot;  // ←→
+            h += std::string("Enter Select") + dot + "Bksp Back" + dot + keyName(hotkey(Hotkey::Menu)) + " Close";
+        } else {
+            h = std::string("D-pad Move") + dot;
+            if (adj || page) h += std::string("L/R ") + (adj ? "Adjust" : "Page") + dot;
+            h += std::string("A Select") + dot + "B Back" + dot + "RB+Left Close";
+        }
+        text(fit(h, w - th::PadX * 2.f, th::TextFooter), x + w * 0.5f, y + footH * 0.5f, th::TextFooter, th::TextMuted, 1);
+    }
+    y += footH;
+
+    // 6. Description card
+    std::string desc = cur ? cur->desc : std::string("Nothing here yet.");
+    if (cur && cur->badge == Badge::Exp)
+        desc += settings.experimental ? "  [EXP: built on natives not yet checked in game]" : "  [EXP: locked, see Menu Settings]";
+    if (jobs::busy()) desc = std::string("Working: ") + jobs::current() + "...   " + desc;
+    static std::string s_descKey;
+    static float s_descW = -1.f;
+    static std::vector<std::string> s_lines;
+    const float descW = w - th::PadX * 2.f - PX(10);
+    if (desc != s_descKey || descW != s_descW) {
+        s_lines = wrap(desc, descW, th::TextDesc, 3);
+        s_descKey = desc;
+        s_descW = descW;
+    }
+    if (!desc.empty()) {
+        y += PY(glass::kGapPx);
+        const float lineH = th::TextDesc * 1.40f;
+        const float descH = PY(18) + lineH * float(std::max<size_t>(s_lines.size(), 1));
+        glass::shadow(x, y, w, descH);
+        roundRect(x, y, w, descH, th::DescBg, R);
+        if (g_look.description >= 0) drawImage(g_look.description, x, y, w, descH, g_alpha);
+        glass::topEdge(x, y, w);
+        pill(x + th::PadX - PX(2), y + PY(11), PX(3), descH - PY(22), WithA(acc, 0xC0));
+        for (size_t i = 0; i < s_lines.size(); ++i)
+            text(s_lines[i], x + th::PadX + PX(8), y + PY(9) + lineH * (float(i) + 0.5f), th::TextDesc, th::TextDim, 0);
+        y += descH;
+    }
+    if (th::BorderPx > 0.f && (th::Border & 0xFF)) {  // a theme's frame: around the menu card only
+        const float bx = PX(th::BorderPx), by = PY(th::BorderPx);
+        rect(x + PX(R), menuTop - by, w - PX(R * 2.f), by, th::Border);
+        rect(x + PX(R), menuTop + cardH, w - PX(R * 2.f), by, th::Border);
+        rect(x - bx, menuTop + PY(R), bx, cardH - PY(R * 2.f), th::Border);
+        rect(x + w, menuTop + PY(R), bx, cardH - PY(R * 2.f), th::Border);
+    }
+
+    // 7. Text entry: a small card over the list
+    if (g_text.active) {
+        const float bw = w - PX(28), bh = PY(92), bx = x + PX(14), by = settings.y + th::BannerH + th::TitleH + PY(36);
+        glass::shadow(bx, by, bw, bh);
+        roundRect(bx, by, bw, bh, 0x161A22F8, R);
+        glass::topEdge(bx, by, bw);
+        text(g_text.prompt, bx + PX(14), by + PY(20), th::TextSmall, th::TextDim, 0);
+        roundRect(bx + PX(12), by + PY(34), bw - PX(24), PY(30), 0xFFFFFF12, 8.f);
+        rect(bx + PX(20), by + PY(63), bw - PX(40), PY(1), WithA(acc, 0xC0));
+        const bool caret = std::fmod(util::now(), 1.0) < 0.55;
+        text(fit(g_text.value, bw - PX(52), th::TextRow) + (caret ? "|" : " "), bx + PX(22), by + PY(49), th::TextRow, th::TextSel, 0);
+        text("Enter saves \xC2\xB7 Esc cancels", bx + bw - PX(14), by + PY(80), th::TextFooter, th::TextMuted, 2);
+    }
+}
+
 void drawMenu() {
     if (g_nav.empty()) return;
     ensureTheme();
@@ -1236,6 +1622,11 @@ void drawMenu() {
     const uint32_t selc = th::Sel ? th::Sel : acc;
     const float ease = 1.f - (1.f - g_fade) * (1.f - g_fade);
     g_alpha = ease;
+    if (g_look.glass) {
+        drawMenuGlass();
+        g_alpha = 1.f;
+        return;
+    }
     const float x = settings.x - (1.f - ease) * 0.015f, w = settings.width;
     float y = settings.y;
     Frame& f = g_nav.back();

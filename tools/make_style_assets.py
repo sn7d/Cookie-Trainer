@@ -1,0 +1,163 @@
+"""Builds the images of Cookie Trainer's own themes (pip install pillow; run from anywhere).
+
+The overlay draws only flat rectangles, Segoe UI text and images, and it can't tint an image, so everything a theme
+needs in another font or shape is a PNG in the colour it is drawn in:
+
+  data/banner.png                 the "Cookie Trainer" wordmark the classic themes show in their banner
+  data/display/                   page titles in Poppins Bold (tools/fonts, SIL OFL 1.1), one PNG per character:
+                                  c_ chocolate (Cookie Box), i_ ink (Receipt), y_ yellow (Tabloid); capitals, digits and
+                                  punctuation only (titles are drawn in capitals). metrics.txt: as data/pricedown/.
+  data/styles/box_wordmark.png    Cookie Box: the cookie and "COOKIE / TRAINER" for its caramel header
+  data/styles/receipt_wordmark.png, receipt_edge_top.png, receipt_edge_bottom.png
+                                  Receipt: the store name, and the torn paper edges (tiled along the top and bottom)
+  data/styles/tabloid_masthead.png
+                                  Tabloid: "COOKIE / TRAINER" for the pink masthead
+
+The colours here must match the theme defaults in src/ui.cpp (styleDefaults).
+"""
+import os
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONTS = os.path.join(ROOT, "tools", "fonts")
+STYLES = os.path.join(ROOT, "data", "styles")
+DISPLAY = os.path.join(ROOT, "data", "display")
+BOLD = os.path.join(FONTS, "Poppins-Bold.ttf")
+SEMI = os.path.join(FONTS, "Poppins-SemiBold.ttf")
+SS = 4
+
+CHOC, CREAM, CARAMEL = (52, 30, 18), (255, 243, 224), (240, 150, 62)
+INK, PAPER = (40, 38, 46), (250, 248, 240)
+BLACK, WHITE, PINK, YELLOW = (14, 12, 18), (255, 255, 255), (255, 46, 136), (255, 230, 0)
+
+
+def cookie(size):
+    """A small cookie: a caramel disc with a darker rim, chocolate chips and a bite out of it."""
+    n = size * SS
+    img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, n - 1, n - 1], fill=CHOC)
+    d.ellipse([n * 0.05, n * 0.05, n * 0.95, n * 0.95], fill=(196, 122, 58, 255))
+    d.ellipse([n * 0.10, n * 0.08, n * 0.90, n * 0.86], fill=(232, 160, 88, 255))
+    for cx, cy, r in [(0.34, 0.30, 0.085), (0.66, 0.36, 0.07), (0.50, 0.58, 0.09), (0.28, 0.66, 0.065), (0.72, 0.68, 0.075)]:
+        d.ellipse([n * (cx - r), n * (cy - r), n * (cx + r), n * (cy + r)], fill=CHOC + (255,))
+    bite = Image.new("L", (n, n), 255)
+    bd = ImageDraw.Draw(bite)
+    for bx, by, br in [(0.95, 0.12, 0.17), (0.82, 0.02, 0.12), (1.02, 0.30, 0.11)]:
+        bd.ellipse([n * (bx - br), n * (by - br), n * (bx + br), n * (by + br)], fill=0)
+    img.putalpha(Image.composite(img.getchannel("A"), Image.new("L", (n, n), 0), bite))
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def save(img, *path):
+    img.save(os.path.join(*path), optimize=True)
+
+
+def banner():
+    """The classic themes' banner: cookie + "Cookie Trainer" on one line, with a soft shadow."""
+    h = 240
+    bold, semi = ImageFont.truetype(BOLD, 132), ImageFont.truetype(SEMI, 132)
+    w1, w2 = bold.getlength("Cookie"), semi.getlength(" Trainer")
+    icon, gap = 150, 34
+    w = int(icon + gap + w1 + w2 + 24)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sh)
+    base = h // 2 + 42
+    sd.ellipse([6, (h - icon) // 2 + 8, 6 + icon, (h + icon) // 2 + 8], fill=(0, 0, 0, 120))
+    sd.text((icon + gap, base + 6), "Cookie", font=bold, fill=(0, 0, 0, 140), anchor="ls")
+    sd.text((icon + gap + w1, base + 6), " Trainer", font=semi, fill=(0, 0, 0, 140), anchor="ls")
+    img.alpha_composite(sh.filter(ImageFilter.GaussianBlur(7)))
+    img.alpha_composite(cookie(icon), (6, (h - icon) // 2))
+    d = ImageDraw.Draw(img)
+    d.text((icon + gap, base), "Cookie", font=bold, fill=(255, 250, 244, 255), anchor="ls")
+    d.text((icon + gap + w1, base), " Trainer", font=semi, fill=(245, 172, 98, 255), anchor="ls")
+    save(img.crop(img.getbbox()), ROOT, "data", "banner.png")
+
+
+def box_wordmark():
+    """Cookie Box: the cookie, then COOKIE (chocolate) over TRAINER (cream with a chocolate outline)."""
+    f = ImageFont.truetype(BOLD, 120)
+    icon = 250
+    w1, w2 = f.getlength("COOKIE"), f.getlength("TRAINER")
+    w = int(icon + 40 + max(w1, w2) + 30)
+    h = 280
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    img.alpha_composite(cookie(icon), (0, (h - icon) // 2))
+    d = ImageDraw.Draw(img)
+    tx = icon + 40
+    d.text((tx, 128), "COOKIE", font=f, fill=CHOC + (255,), anchor="ls")
+    d.text((tx, 252), "TRAINER", font=f, fill=CREAM + (255,), anchor="ls", stroke_width=9, stroke_fill=CHOC + (255,))
+    save(img.crop(img.getbbox()), STYLES, "box_wordmark.png")
+
+
+def receipt():
+    f = ImageFont.truetype(BOLD, 110)
+    w = int(f.getlength("COOKIE TRAINER")) + 20
+    img = Image.new("RGBA", (w, 150), (0, 0, 0, 0))
+    ImageDraw.Draw(img).text((10, 120), "COOKIE TRAINER", font=f, fill=INK + (255,), anchor="ls")
+    save(img.crop(img.getbbox()), STYLES, "receipt_wordmark.png")
+    # torn edges: 8 teeth, 14 px wide and 7 px deep, drawn at 1080p size
+    tw, td, n = 14, 7, 8
+    for name, down in (("top", False), ("bottom", True)):
+        big = Image.new("RGBA", (tw * n * SS, td * SS), (0, 0, 0, 0))
+        d = ImageDraw.Draw(big)
+        for i in range(n):
+            x0 = i * tw * SS
+            if down:   # the bottom edge: paper hangs down in teeth
+                d.polygon([(x0, 0), (x0 + tw * SS, 0), (x0 + tw * SS // 2, td * SS)], fill=PAPER + (255,))
+            else:      # the top edge: teeth point up
+                d.polygon([(x0, td * SS), (x0 + tw * SS // 2, 0), (x0 + tw * SS, td * SS)], fill=PAPER + (255,))
+        save(big.resize((tw * n, td), Image.LANCZOS), STYLES, f"receipt_edge_{name}.png")
+
+
+def tabloid():
+    f1, f2 = ImageFont.truetype(BOLD, 190), ImageFont.truetype(BOLD, 96)
+    w = int(max(f1.getlength("COOKIE"), f2.getlength("TRAINER"))) + 20
+    img = Image.new("RGBA", (w, 330), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.text((6, 170), "COOKIE", font=f1, fill=WHITE + (255,), anchor="ls")
+    d.text((10, 290), "TRAINER", font=f2, fill=BLACK + (255,), anchor="ls")
+    save(img.crop(img.getbbox()), STYLES, "tabloid_masthead.png")
+
+
+def display_font():
+    """Page titles: Poppins Bold capitals, flat (no outline), one PNG per character and colour."""
+    size = 96
+    font = ImageFont.truetype(BOLD, size)
+    sets = {"c": CHOC, "i": INK, "y": YELLOW}
+    pad = 4
+    ascent, descent = font.getmetrics()
+    height = ascent + descent + pad * 2
+    baseline = pad + ascent
+    cap_px = -font.getbbox("H", anchor="ls")[1]
+    chars = [chr(c) for c in range(33, 127) if not ("a" <= chr(c) <= "z")]
+    lines = [f"font {cap_px} {pad} {height} {baseline}", f"c 32 {font.getlength(' '):.2f} 0"]
+    for ch in chars:
+        adv = font.getlength(ch)
+        box = font.getbbox(ch, anchor="ls")
+        width = int(max(adv, box[2]) + pad * 2 + 1)
+        lines.append(f"c {ord(ch)} {adv:.2f} {width}")
+        for name, fill in sets.items():
+            img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+            ImageDraw.Draw(img).text((pad, baseline), ch, font=font, anchor="ls", fill=fill + (255,))
+            save(img, DISPLAY, f"{name}_{ord(ch):03d}.png")
+    alnum = [c for c in chars if c.isalnum()]
+    for a in alnum:
+        for b in alnum:
+            k = font.getlength(a + b) - font.getlength(a) - font.getlength(b)
+            if abs(k) >= 0.5:
+                lines.append(f"k {ord(a)} {ord(b)} {k:.2f}")
+    with open(os.path.join(DISPLAY, "metrics.txt"), "w", encoding="ascii") as f:
+        f.write("\n".join(lines) + "\n")
+
+
+if __name__ == "__main__":
+    os.makedirs(STYLES, exist_ok=True)
+    os.makedirs(DISPLAY, exist_ok=True)
+    banner()
+    box_wordmark()
+    receipt()
+    tabloid()
+    display_font()
+    print("written: data/banner.png, data/styles/, data/display/")

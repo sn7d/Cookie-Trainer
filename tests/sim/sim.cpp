@@ -104,7 +104,7 @@ static bool g_removeWorks = true;
 static int g_removeCalls = 0;
 static const uint32_t kIntegratedTracker = 0x3A402C7Eu;
 namespace wardrobe { void testWear(uint32_t id); void testRemove(uint32_t id); }
-namespace ui { extern const int kChristmasAccent; int themeCount(); }  // ui.cpp (the holiday theme)
+namespace ui { extern const int kGlassAccent; int themeCount(); }  // ui.cpp (Glass, the default theme)
 namespace simcat {  // the wardrobe catalog, to pick real pieces by category
 struct CatCategory { const char* name; int group; };
 struct CatItem { uint32_t id; uint16_t cat; uint16_t name, variant; uint8_t gender; };
@@ -452,11 +452,12 @@ static bool selectRow(const std::string& label, int maxSteps = 400) {
     for (int i = 0; i < maxSteps; ++i) {
         std::string tmp = g_root + "_probe.txt";
         g_drawOut = fopen(tmp.c_str(), "w"); frame(); fclose(g_drawOut); g_drawOut = nullptr;
-        // the selected row is drawn in pure white (0xFFFFFFFF) at row text size 0.018
+        // the selected row is drawn in pure white (0xFFFFFFFF), left-aligned, at the row text size (0.018 in the classic
+        // themes, 0.0175 in Glass)
         FILE* f = fopen(tmp.c_str(), "r"); char line[2048]; bool found = false;
         while (fgets(line, sizeof line, f)) {
             float x, y, sz; unsigned col; int al; char txt[1024] = {0};
-            if (sscanf(line, "T %f %f %f %x %d %1023[^\n]", &x, &y, &sz, &col, &al, txt) == 6 && std::fabs(sz - 0.018f) < 1e-4 && col == 0xFFFFFFFFu && al == 0)
+            if (sscanf(line, "T %f %f %f %x %d %1023[^\n]", &x, &y, &sz, &col, &al, txt) == 6 && sz > 0.0170f && sz < 0.0185f && col == 0xFFFFFFFFu && al == 0)
                 if (std::string(txt).rfind(label, 0) == 0) found = true;
         }
         fclose(f);
@@ -773,7 +774,9 @@ int main() {
     printf("== search\n");
     tap(VK_BACK); frames(3);
     CHECK(open("Search All Vehicles"), "opened vehicle search");
-    tap(VK_RETURN); type("dom"); tap(VK_RETURN); frames(3);
+    tap(VK_RETURN); type("dom"); frames(1);
+    shot("13_text_entry");  // the prompt, while typing
+    tap(VK_RETURN); frames(3);
     shot("04_search");
     CHECK(selectRow("Dominator", 20), "search \"dom\" lists the Dominators");
 
@@ -1105,10 +1108,10 @@ int main() {
     tap(VK_F7); frames(5);
     CHECK(open("Menu Settings"), "opened Menu Settings");
     CHECK(selectRow("Accent Color"), "found Accent Color"); tap(VK_RIGHT); frames(2);
-    // The 2026 holiday edition starts in the Christmas theme, so one step right is the theme after it.
+    // Glass is the default theme, so one step right is the theme after it.
     FILE* sf = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int acc = -1;
     if (sf) { while (fgets(buf, sizeof buf, sf)) if (strncmp(buf, "accent=", 7) == 0) acc = atoi(buf + 7); fclose(sf); }
-    CHECK(acc == (ui::kChristmasAccent + 1) % ui::themeCount(), "settings.ini has the accent one step after Christmas (%d)", acc);
+    CHECK(acc == (ui::kGlassAccent + 1) % ui::themeCount(), "settings.ini has the theme one step after Glass (%d)", acc);
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
 

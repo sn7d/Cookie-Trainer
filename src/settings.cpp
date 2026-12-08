@@ -51,8 +51,6 @@ void load() {
     ui::reloadThemes();
     s.accent = std::max(0, std::min(ui::themeCount() - 1, ini.geti("accent", s.accent)));
     if (int t = ui::themeByFile(ini.get("theme_file")); t >= 0) s.accent = t;  // custom themes are kept by file name
-    // The 2026 holiday edition starts in the Christmas theme once; a theme picked after that is kept.
-    if (!ini.geti("holiday_2026", 0)) s.accent = ui::kChristmasAccent;
     s.showLogo = ini.geti("show_logo", s.showLogo) != 0;
     s.snow = ini.geti("snow", s.snow) != 0;
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
@@ -91,7 +89,6 @@ void save() {
     ini.setf("menu_width", s.width);
     ini.seti("accent", s.accent);
     ini.set("theme_file", ui::themeFile(s.accent));
-    ini.seti("holiday_2026", 1);
     ini.seti("show_logo", s.showLogo);
     ini.seti("snow", s.snow);
     ini.seti("show_hints", s.showHints);
@@ -119,7 +116,8 @@ int buildMenu() {
         .real("Position X", &s.x, 0.0f, 0.75f, 0.005f, "%.3f", "Horizontal position (0 = left edge). Saved automatically.", persist)
         .real("Position Y", &s.y, 0.0f, 0.40f, 0.005f, "%.3f", "Vertical position (0 = top edge).", persist)
         .real("Menu Width", &s.width, 0.20f, 0.34f, 0.005f, "%.3f", "Width as a fraction of the screen.", persist)
-        .list("Accent Color", &s.accent, accents, "Neon accent for the selection bar, sliders and gradients. Christmas (Limited) adds a red and green banner, falling snow and a candy-cane title bar. "
+        .list("Accent Color", &s.accent, accents, "The menu's theme. Glass (the default) is Cookie Trainer's own look: a see-through card with rounded corners. "
+              "The others are the classic neon accents; Christmas (Limited) adds a red and green banner, falling snow and a candy-cane title bar. "
               "Custom themes: drop a .ini file in CookieTrainer\\themes and it's listed here (see themes\\README.txt). "
               "A theme file you're editing is re-read as soon as you save it.", persist)
         .action("Reload Themes", "Re-scan CookieTrainer\\themes for theme files (also done every time the menu opens).", [] {

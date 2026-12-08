@@ -213,14 +213,14 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
-    int accent = 5;             // Christmas (Limited), the holiday default
+    int accent = 6;             // Glass (kGlassAccent), the default look
     bool showLogo = true;
     bool snow = true;           // Christmas (and themes with snow=1): falling snow in the banner
     float textNudge = 0.0f;
     bool experimental = true;   // allow features built on unverified natives
     bool cleanMode = false;     // clean recording: hide all Cookie Trainer drawing and notifications
     bool showHints = true;      // footer key hints
-    bool pricedown = true;      // page titles in Pricedown (CookieTrainer\pricedown letter images)
+    bool pricedown = false;     // page titles in Pricedown (CookieTrainer\pricedown letter images); off by default
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
 extern Settings settings;
@@ -254,6 +254,7 @@ int reloadThemes();                       // re-scan themes\ (also done whenever
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
+extern const int kGlassAccent;   // Glass: Cookie Trainer's own look, the default
 }  // namespace ui
 
 // ============================================================================================
