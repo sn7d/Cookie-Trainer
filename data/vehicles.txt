@@ -1,4 +1,4 @@
-# Kerosene vehicle list: category|model name  (64-bit key = low 64 bits of MurmurHash3_x64_128(seed 0) of the
+# Cookie Trainer vehicle list: category|model name  (64-bit key = low 64 bits of MurmurHash3_x64_128(seed 0) of the
 # lower-case name, computed by the plugin). All 327 vehicle models of GTA VI 1.0.2.1, in the game's own categories:
 # the archive each model's body sits in (levels/americas/vehicles/vehicles_<category>.rpf), read from the game files
 # with research/vehicles/extract_vehicle_data.cmd (tools/extract_models.py). Helicopters and planes share one archive.

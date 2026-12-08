@@ -1,4 +1,4 @@
-// Kerosene - First Person: the game's own first-person view, which GTA VI ships but doesn't offer.
+// Cookie Trainer - First Person: the game's own first-person view, which GTA VI ships but doesn't offer.
 //
 // How (game build 1.0.2.1 only; research\camera\NOTES.md has the disassembly):
 //   The game keeps the on-foot view mode in a camera component (vtable RVA 0x65B7D70, 0x100 bytes, made by a
@@ -7,11 +7,11 @@
 //     +0x98 current mode (0 third person, 2 first person)  +0x9C previous  +0xA4 one-shot override (-1 none)
 //     +0xA8 requested mode
 //   and when the effective request (the override, else +0xA8) differs from the current mode it runs the game's
-//   own switching logic (head hiding, aim, controls). Kerosene sets +0xA8 to 2 every frame while First Person is
+//   own switching logic (head hiding, aim, controls). Cookie Trainer sets +0xA8 to 2 every frame while First Person is
 //   on. The game's own value is -1 (no request), and -1 never switches back, so Off requests 0 (third person),
 //   waits for the switch, then puts the game's value back. That's the whole feature; ChuangHoward902/first-person-native
 //   (MIT) found the fields and the call.
-//   To find the component, Kerosene redirects that one call (its 4-byte target) to a 21-byte stub that stores rcx
+//   To find the component, Cookie Trainer redirects that one call (its 4-byte target) to a 21-byte stub that stores rcx
 //   and jumps on to the switch; as soon as the component is caught, the original target goes back. The stub sits
 //   in its own page near the game and is never freed, so a game thread inside it can never fall into freed memory.
 //   The component is checked by its vtable every frame and caught again if the game replaces it (new character,
@@ -22,7 +22,7 @@
 //     checked first; a call site another mod already changed (first-person-native, say) is left alone;
 //   - every read and write of game memory is under SEH; a fault turns the feature off for the session;
 //   - Off, Unload and a hot reload put the request back and the call site back.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <cstring>
 
@@ -87,7 +87,7 @@ bool check() {
         g_why = "the game image can't be read";
         return false;
     }
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) {
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) {
         g_why = util::fmt("needs game build 1.0.2.1 (this one is %08X)", stamp);
         return false;
     }
@@ -222,7 +222,7 @@ void adopt(uint64_t c) {
 
 // The component, caught and checked; 0 while it's being caught. While First Person is on, the call is
 // redirected for one camera frame every 3 s to confirm the game still passes the same component, so a new
-// character, a death or a loaded save never leaves Kerosene writing to an old one.
+// character, a death or a loaded save never leaves Cookie Trainer writing to an old one.
 uint64_t component(double now) {
     if (g_comp && !isComponent(g_comp)) {
         util::log("firstperson: component %llX gone, catching again", (unsigned long long)g_comp);
@@ -288,7 +288,7 @@ void saveSettings() {
     util::Ini ini;
     ini.load(util::dataDir() + L"settings.ini");
     ini.seti("first_person_vehicles", g_inVehicles ? 1 : 0);
-    ini.save(util::dataDir() + L"settings.ini", "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n");
+    ini.save(util::dataDir() + L"settings.ini", "# Cookie Trainer settings (written by the menu; safe to edit while the game is closed)\n");
 }
 
 // Why First Person shouldn't be forced right now ("" = go ahead).

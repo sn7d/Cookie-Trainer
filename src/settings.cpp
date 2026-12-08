@@ -1,5 +1,5 @@
-// Kerosene - Menu settings, diagnostics, about. Settings live in Kerosene\settings.ini.
-#include "kerosene.h"
+// Cookie Trainer - Menu settings, diagnostics, about. Settings live in CookieTrainer\settings.ini.
+#include "cookietrainer.h"
 
 extern bool g_unloaded;  // main.cpp
 
@@ -64,7 +64,7 @@ void load() {
         const std::string v = util::lower(util::trim(ini.get(ui::hotkeyIniKey(h), "auto")));
         s.keys[i] = (v.empty() || v == "auto") ? 0 : ui::keyFromName(v);
         if (!s.keys[i] && !v.empty() && v != "auto")
-            util::log("settings: %s = %s is not a key Kerosene can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
+            util::log("settings: %s = %s is not a key Cookie Trainer can use; using %s", ui::hotkeyIniKey(h), v.c_str(),
                       ui::keyName(ui::autoHotkey(h)).c_str());
     }
     // A key the emulator uses would do both (F7 is larp's first-person view since larp 4.3: issue #5): back to
@@ -100,7 +100,7 @@ void save() {
     ini.seti("experimental", s.experimental);
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
-    ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
+    ini.save(path(), "# Cookie Trainer settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
                      "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9/F11/F5; F6/F10/F9/F11/F5 under darner;\n"
                      "# F5/F8/F4/F11/F12 under larp). Not the emulator's own keys: darner F1-F3/F7/F8, larp F6/F7/F9/F10 (and F2).\n");
@@ -120,13 +120,13 @@ int buildMenu() {
         .real("Position Y", &s.y, 0.0f, 0.40f, 0.005f, "%.3f", "Vertical position (0 = top edge).", persist)
         .real("Menu Width", &s.width, 0.20f, 0.34f, 0.005f, "%.3f", "Width as a fraction of the screen.", persist)
         .list("Accent Color", &s.accent, accents, "Neon accent for the selection bar, sliders and gradients. Christmas (Limited) adds a red and green banner, falling snow and a candy-cane title bar. "
-              "Custom themes: drop a .ini file in Kerosene\\themes and it's listed here (see themes\\README.txt). "
+              "Custom themes: drop a .ini file in CookieTrainer\\themes and it's listed here (see themes\\README.txt). "
               "A theme file you're editing is re-read as soon as you save it.", persist)
-        .action("Reload Themes", "Re-scan Kerosene\\themes for theme files (also done every time the menu opens).", [] {
+        .action("Reload Themes", "Re-scan CookieTrainer\\themes for theme files (also done every time the menu opens).", [] {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");
         })
-        .toggle("Show Logo Banner", &s.showLogo, "The Kerosene banner (Kerosene\\banner.png) in the header, or the drawn wordmark.", persist)
+        .toggle("Show Logo Banner", &s.showLogo, "The Cookie Trainer banner (CookieTrainer\\banner.png) in the header, or the drawn wordmark.", persist)
         .toggle("Snow", &s.snow, "Falling snow in the banner on the Christmas theme (and custom themes with snow=1). Off: the menu is completely still while you aren't moving through it.", persist)
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
         .toggle("Pricedown Headings", &s.pricedown, "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.", persist)
@@ -134,16 +134,16 @@ int buildMenu() {
         .toggle("Experimental Options", &s.experimental,
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
-                "For OBS: while the menu is closed, Kerosene draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
+                "For OBS: while the menu is closed, Cookie Trainer draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording, Ghost Observer, Noclip and First Person. Press one, then the new key.")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
-        .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the Kerosene folder.", [] {
+        .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the CookieTrainer folder.", [] {
             models::load();
             bookmarks::load();
             locations::load();
             util::notify("Data files reloaded");
         })
-        .action("Turn Everything Off", "Switch off every Kerosene effect: player, world, visuals, NPC, freecam, noclip.", [] {
+        .action("Turn Everything Off", "Switch off every Cookie Trainer effect: player, world, visuals, NPC, freecam, noclip.", [] {
             freecam::ghost(false);
             freecam::setActive(false);
             noclip::off();
@@ -152,7 +152,7 @@ int buildMenu() {
             world::reset();
             visuals::reset();
             npc::reset();
-            util::notify("All Kerosene effects off");
+            util::notify("All Cookie Trainer effects off");
         })
         .action("Reset UI", "Default position, size and colours.", [] {
             ui::Settings keep = ui::settings;
@@ -162,7 +162,7 @@ int buildMenu() {
             save();
             util::notify("Menu UI reset");
         })
-        .action("Unload Kerosene", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
+        .action("Unload Cookie Trainer", "Turns everything off and ignores the menu key until the game restarts (or ViceHook's Insert reload).", [] {
             freecam::ghost(false);
             freecam::setActive(false);
             noclip::off();
@@ -173,7 +173,7 @@ int buildMenu() {
             npc::reset();
             ui::close();
             g_unloaded = true;
-            util::notify("Kerosene unloaded");
+            util::notify("Cookie Trainer unloaded");
         })
         .link("About", about, "Version, credits and licences.");
 
@@ -243,17 +243,17 @@ int buildMenu() {
     };
 
     ui::get(diag).rebuild = [](ui::Menu& m) {
-        m.info("Kerosene", "Plugin version.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
-            .info("Game Build", "Kerosene was built and checked against " KEROSENE_GAME_BUILD_STR ".", [] {
+        m.info("Cookie Trainer", "Plugin version.", [] { return std::string("v" COOKIETRAINER_VERSION_STRING); })
+            .info("Game Build", "Cookie Trainer was built and checked against " COOKIETRAINER_GAME_BUILD_STR ".", [] {
                 uint32_t v = getGameVersion();
-                return v == KEROSENE_GAME_BUILD ? std::string(KEROSENE_GAME_BUILD_STR " (OK)") : util::fmt("%u (untested)", v);
+                return v == COOKIETRAINER_GAME_BUILD ? std::string(COOKIETRAINER_GAME_BUILD_STR " (OK)") : util::fmt("%u (untested)", v);
             })
             .info("ViceHook", "Hook version.", [] {
                 uint32_t v = getHookVersion();
                 return util::fmt("%u.%u.%u", (v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF);
             })
-            .info("One Copy Check", "Only one copy of Kerosene runs a game: any other copy in the mods folder waits (or, if it's older "
-                  "than 0.9.1, is stopped and named in a notification), so nothing happens twice.", [] { return instance::status(); })
+            .info("One Copy Check", "Only one copy of Cookie Trainer runs a game: any other copy in the mods folder waits (or, if it's Kerosene or "
+                  "a copy older than Kerosene 0.9.1, is stopped and named in a notification), so nothing happens twice.", [] { return instance::status(); })
             .info("Vehicle Models", "Accepted by the game / checked / listed.", [] {
                 return util::fmt("%d / %d / %zu", models::accepted(models::VEHICLES), models::checked(models::VEHICLES), models::list(models::VEHICLES).size());
             })
@@ -276,12 +276,15 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Kerosene", "A story-mode menu for GTA VI under VIctory, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
-        .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
+        .info("Cookie Trainer", "A story-mode menu for GTA VI under VIctory, built on the ViceHook SDK.", [] { return std::string("v" COOKIETRAINER_VERSION_STRING); })
+        .info("Based On", "Based on Kerosene by ACDevkit (MIT): github.com/ACDevkit/Kerosene. Cookie Trainer keeps Kerosene's "
+              "game code and adds its own look and features. Thank you to ACDevkit and the Kerosene contributors.",
+              [] { return std::string(COOKIETRAINER_BASED_ON); })
+        .info("Target", "", [] { return std::string(COOKIETRAINER_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
         .info("Model Names", "Public GTA VI name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
-        .info("Offline Only", "Story mode only. Kerosene never touches online play.");
+        .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;
 }
 

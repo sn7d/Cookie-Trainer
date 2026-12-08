@@ -1,5 +1,7 @@
 # Known limits (alpha)
 
+> Version numbers below 1.0.0 in this file are [Kerosene](https://github.com/ACDevkit/Kerosene) releases: Cookie Trainer is built from Kerosene 0.9.2-alpha.
+
 These need a native function GTA VI 1.0.2.1 doesn't have, or one nobody has found yet. The rows are in the menu,
 marked **N/A**, and say what to use instead.
 
@@ -8,7 +10,7 @@ marked **N/A**, and say what to use instead.
 - Ped clothing components (outfit variants work for any ped).
 - Playing a single animation clip (1,424 scenario animations work).
 - Aborting a mission or skipping a checkpoint directly (Force Mission Fail runs the game's own fail screen).
-- Hiding the game's own HUD (Clean Recording Mode hides everything Kerosene draws).
+- Hiding the game's own HUD (Clean Recording Mode hides everything Cookie Trainer draws).
 - Wardrobe: since 0.9.2 pieces come off and go on in place (build 1.0.2.1; other builds still respawn the character,
   which can move you to the story character's safe house). A hairstyle, hair colour, tattoo, makeup or nails can't be
   taken off on screen (the game keeps them): the menu says so; put another on instead. Take Off Everything (0.9.2, EXP)
@@ -23,7 +25,7 @@ marked **N/A**, and say what to use instead.
   need at least $1 in your wallet first (the game removes an empty cash item). Add BuckMe raises your BuckMe bank account (up to $999,999,999) the same way; Set BuckMe is greyed out because it doesn't work reliably yet. See `research\cash\NOTES.md`.
 - larp only: larp itself can stop with "GPU device removed" after a while (its own GPU work fails). The fix is
   the NVIDIA driver setting 0x001abc0f (GIMZZY's play.cmd offers to set it; for plain larp the CNF announcement has the NVIDIA Profile Inspector steps). See `research\larp\NOTES.md`.
-- World: Clear Area clears with Kerosene's own deletion and works; its **Spare Story Missions** check (by the game's
+- World: Clear Area clears with Cookie Trainer's own deletion and works; its **Spare Story Missions** check (by the game's
   population type) and the game's own `CLEAR_AREA` flags aren't confirmed in game yet, and Traffic / Pedestrian Density,
   Peds Flee, No Random Police and Gravity are EXP (never checked in game). Density changes how many *new* cars and
   people appear; Clear Area removes what's already there.
@@ -33,7 +35,7 @@ marked **N/A**, and say what to use instead.
 - Revealing the map (World > Reveal Map): the fog reveal native needs a fog-map hash and none tried works; the game
   clears the fog itself, so its scripts don't show the hash. See `research\map\NOTES.md`.
 - Full screen: ViceHook draws the menu in its own see-through window over the game. Exclusive full screen hides such
-  windows, so use borderless / windowed full screen (Alt+Enter on larp, tested on 1.2.4). Kerosene reads the pad
+  windows, so use borderless / windowed full screen (Alt+Enter on larp, tested on 1.2.4). Cookie Trainer reads the pad
   directly as well (0.9.2, checked in game), so the pad works the menu even when ViceHook's focus check fails; the
   drawing itself is ViceHook's. ViceHook.log explains a hidden menu ("menu open but ViceHook's overlay isn't showing").
 - Weather (0.9.2): set the game's own persistent way (read from its code) and checked in game. Mission weathers
@@ -42,19 +44,19 @@ marked **N/A**, and say what to use instead.
   turn white. The snow level is one value in the game's memory, written only on 1.0.2.1 after a check. Falling rain
   doesn't draw under the PC layer we test on (larp):
   the game's own Heavy Rain and Thunderstorm weathers darken the sky and bring wind, thunder and rain sound, but no
-  drops, with or without Kerosene. Kerosene sets everything the game uses for rain (the weather and its rain module);
+  drops, with or without Cookie Trainer. Cookie Trainer sets everything the game uses for rain (the weather and its rain module);
   the drops are the GPU particle pass, which is the layer's to fix. Rain (EXP) uses the script timecycle slot, so a
   mission that sets its own timecycle look takes turns with it.
 - Bodyguards: police outfits can't be bodyguards. In this game a police model won't fight police and goes after you
-  when the police come for you, whatever Kerosene sets (its group, law flags, combat profile), so the SWAT types are gone
+  when the police come for you, whatever Cookie Trainer sets (its group, law flags, combat profile), so the SWAT types are gone
   and a cop can't be recruited (0.9.1). See `research\bodyguards\POLICE.md`.
-- No Trackers (0.9.2, checked in game): a tracker is a part from the car's factory preset. Kerosene takes it off with
+- No Trackers (0.9.2, checked in game): a tracker is a part from the car's factory preset. Cookie Trainer takes it off with
   the game's own remove-part native. If a build ignores that call from a plugin, a plain spawn is put on a tracker-free preset (its paint and trim can differ from what the game picked), but a police
   version keeps its police preset and so its tracker (you're told), and so do the 16 models whose every preset has one
   (Astron, Cavalcade, Dubsta, Hermes, Spritz, Gresley XT, Ripley, Riot, the military ones, Ambulance, Fire Truck, Dibnah).
 - Vehicle Spawner > Placement > On the Road is EXP: the game's road nodes (GET_CLOSEST_VEHICLE_NODE_WITH_HEADING) aren't
   checked in game yet; Beside You is the default. `lab vplace` shows what a spawn would do.
-- larp only: larp has its own first-person view (F7, and its F10 menu). While it's on, Kerosene's First Person can't
+- larp only: larp has its own first-person view (F7, and its F10 menu). While it's on, Cookie Trainer's First Person can't
   turn it off: use one of the two.
 - Ped relationship groups (who likes or hates you) and wanted-level tuning: not in the menu yet. Their natives
   aren't verified in GTA VI and the game's own scripts don't call them. See `research\relationships\NOTES.md`.

@@ -75,7 +75,7 @@ Not done: bank and stash buckets (their hashes are VISE's, not tried), the HUD r
 
 ## In game, 2026-12-05 16:00-16:12 (larp)
 - `wallet add N` and `wallet set N` work: the inventory natives, the game's cash getter and the Player > Cash row all follow
-  (7,666 -> 8,666 -> ... -> 50,000 -> 500,000). Kerosene first allowed up to 2,000,000,000 (KillianG's cap); see the wallet limit below.
+  (7,666 -> 8,666 -> ... -> 50,000 -> 500,000). Cookie Trainer first allowed up to 2,000,000,000 (KillianG's cap); see the wallet limit below.
 - The on-screen cash display shows the new amount after a shop or purchase. No refresh trigger is known: the HUD "wallet
   updated" message (0x00B7CA60) is posted and the counter still waits. `item 0x7C407083 100` (VI_GIVE_ITEM_TO_PED_ASYNC)
   reports ok but adds nothing (cash stayed 500,000), so cash isn't given that way.
@@ -85,7 +85,7 @@ Not done: bank and stash buckets (their hashes are VISE's, not tried), the HUD r
   handler 0x00B7C840 (arguments unknown; needs disassembly), then call that after a change.
 - Empty wallet (2026-12-05 16:30): at $0, `wallet add` and `wallet set` did nothing; with any money back in the wallet they worked
   again. The likely cause is that the game removes the cash item when it reaches 0, so there is nothing to change (the log's
-  reason line was not captured). Kerosene now refuses to set below $1 and says "get some money any normal way first" when it
+  reason line was not captured). Cookie Trainer now refuses to set below $1 and says "get some money any normal way first" when it
   finds no cash item. Purchases after an edit were reported as failing once during the session, after the pointless
   `item 0x7C407083 100` give; with money in the wallet again the user reported everything working. Not reproduced since.
 
@@ -95,7 +95,7 @@ Not done: bank and stash buckets (their hashes are VISE's, not tried), the HUD r
   wallet breaks the shop code. Public guides agree (allthings.how, PC Gamer, gamebrief.net, gfinity): cash buys up to about
   $1,000 in stores, anything bigger is charged to BuckMe (the bank account); a lost wallet is lost on Wasted / Busted; the
   BuckMe checking limit starts at $15,000 and rises by chapter ($100k, $500k, $2M).
-- So Kerosene's wallet cap is 20,000 (`wallet::kWalletCap`); Add Cash cuts at it and says so. Earlier "purchases fail" reports at
+- So Cookie Trainer's wallet cap is 20,000 (`wallet::kWalletCap`); Add Cash cuts at it and says so. Earlier "purchases fail" reports at
   500,000 were this, not the `item` give.
 - BuckMe is one of the other two buckets (VISE: Bank 0x545AA73A, Stash 0xA1768710; KillianG calls the 0x00B7C990 getter "what the HUD
   calls the bank"). `wallet bank add N` / `wallet stash add N` (lab) write item+0x18 of that bucket's cash item (the same walk,
@@ -109,7 +109,7 @@ Not done: bank and stash buckets (their hashes are VISE's, not tried), the HUD r
 - `wallet bank set N` changes only the first stack, so the game's bank total differs from N by whatever the second stack holds.
   That is expected, and why the Player > BuckMe row reads the first stack, not the getter.
 - `wallet stash add 5000` did nothing: the Stash bucket has no cash item in this save ("no cash item"), so there is nothing to write.
-- Kerosene (0.9.0): Player > BuckMe (info), BuckMe Amount, Add BuckMe, Set BuckMe, all EXP, same checks as cash, capped at 999,999,999
+- Cookie Trainer (0.9.0): Player > BuckMe (info), BuckMe Amount, Add BuckMe, Set BuckMe, all EXP, same checks as cash, capped at 999,999,999
   (`wallet::kBuckMeCap`, VISE's figure). The lab log now lists every stack of the container: `wallet: bank add 5000: 2 item(s) [37315,1500000], ...`.
 - Not tested: whether the game's bank screens, ATMs and shops accept a BuckMe above the account's tier limit; test with `wallet bank set 999999999`
   then a big purchase, then `wallet bank set 100000` if anything misbehaves.

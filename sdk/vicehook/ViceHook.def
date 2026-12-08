@@ -1,4 +1,4 @@
-; ViceHook exports (upstream 0.3.2, plus getPadState from the larp-support branch), for building Kerosene without a ViceHook build of your own.
+; ViceHook exports (upstream 0.3.2, plus getPadState from the larp-support branch), for building Cookie Trainer without a ViceHook build of your own.
 ; build.bat turns this into ViceHook.lib with MSVC's lib.exe.
 LIBRARY ViceHook.dll
 EXPORTS

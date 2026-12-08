@@ -1,5 +1,5 @@
 #pragma once
-// Minimal Win32 shim so Kerosene's source compiles and runs on Linux for simulation.
+// Minimal Win32 shim so Cookie Trainer's source compiles and runs on Linux for simulation.
 #include <cstdint>
 #include <cstring>
 #include <cwchar>
@@ -81,6 +81,10 @@ inline BOOL CreateDirectoryW(const wchar_t* p, void*){ return mkdir(simPath(p).c
 inline FILE* _wfopen(const wchar_t* p, const wchar_t* m){ char mm[8]={0}; for(int i=0;m[i]&&i<7;i++) mm[i]=(char)m[i]; return fopen(simPath(p).c_str(),mm); }
 inline BOOL MoveFileExW(const wchar_t* a, const wchar_t* b, DWORD){ return rename(simPath(a).c_str(),simPath(b).c_str())==0; }
 inline BOOL MoveFileW(const wchar_t* a, const wchar_t* b){ return rename(simPath(a).c_str(),simPath(b).c_str())==0; }
+inline BOOL CopyFileW(const wchar_t* a, const wchar_t* b, BOOL failIfExists){
+    struct stat st; if(failIfExists && stat(simPath(b).c_str(),&st)==0) return 0;
+    FILE* i=fopen(simPath(a).c_str(),"rb"); if(!i) return 0; FILE* o=fopen(simPath(b).c_str(),"wb"); if(!o){ fclose(i); return 0; }
+    char buf[4096]; size_t n; while((n=fread(buf,1,sizeof buf,i))>0) fwrite(buf,1,n,o); fclose(i); fclose(o); return 1; }
 inline BOOL DeleteFileW(const wchar_t* p){ return unlink(simPath(p).c_str())==0; }
 inline int WideCharToMultiByte(unsigned, DWORD, const wchar_t* w, int n, char* out, int, const char*, BOOL*){ if(out) for(int i=0;i<n;i++) out[i]=(char)w[i]; return n; }
 inline int MultiByteToWideChar(unsigned, DWORD, const char* s, int n, wchar_t* out, int){ if(out) for(int i=0;i<n;i++) out[i]=(unsigned char)s[i]; return n; }

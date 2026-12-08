@@ -1,4 +1,4 @@
-# Kerosene locations: Teleport > Locations reads this file.
+# Cookie Trainer locations: Teleport > Locations reads this file.
 # id | x | y | z (0: find the ground) | region | district | category | flags | name | area
 # Positions: "GTA VI Landmarks Data" (CC BY 4.0) by gtadb.org and contributors, https://map.gtadb.org
 #   (changes: reformatted, regions and categories added, only places with a position kept).

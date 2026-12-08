@@ -1,4 +1,4 @@
-// Kerosene - every game build Kerosene has numbers for. A new build: copy the newest bNNN.h, fix the
+// Cookie Trainer - every game build Cookie Trainer has numbers for. A new build: copy the newest bNNN.h, fix the
 // numbers that changed, and add one line to all() below.
 #pragma once
 #include <vector>

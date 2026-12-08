@@ -1,4 +1,4 @@
-KEROSENE CUSTOM THEMES
+COOKIE TRAINER CUSTOM THEMES
 ======================
 
 Put a theme file (anything.ini) in this folder, open the menu, and pick it in
@@ -44,7 +44,7 @@ SIZES  (fractions of the screen, like the defaults below)
   glow_size = 0               glow size in pixels
 
 IMAGES  (PNG)
-  logo_image                  replaces the Kerosene logo in the banner (logo_scale = 1.0 sizes it)
+  logo_image                  replaces the Cookie Trainer logo in the banner (logo_scale = 1.0 sizes it)
   banner_image                stretched over the banner      (banner_image_opacity = 0-1)
   background_image            stretched behind the rows      (background_image_opacity = 0-1)
   selection_image             replaces the selected-row highlight (selection_image_opacity = 0-1)
@@ -55,7 +55,7 @@ ON / OFF  (1 or 0)
   snow, candy_cane            the Christmas effects (Menu Settings > Snow turns snow off everywhere)
   row_stripes = 1             every-other-row shading
   banner_lines = 1            the accent lines across the bottom of the banner
-  show_site = 1               "kerosene.gg" in the banner
+  show_site = 1               "cookie trainer" in the banner
   show_version = 1            version in the banner
   page_title_images = 1       the stylised page-title images (0: plain text titles)
   selection_bar = 1           the accent bar on the left of the selected row

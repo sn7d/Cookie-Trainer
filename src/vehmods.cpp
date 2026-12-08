@@ -1,4 +1,4 @@
-// Kerosene - vehicle parts, read through the game's own code (research; used by the lab command `vmod`).
+// Cookie Trainer - vehicle parts, read through the game's own code (research; used by the lab command `vmod`).
 //
 // Why: the natives that fit / remove / read a vehicle's mod items (0xF8D9..., 0xBAF4..., 0x5F92...) ran from a plugin
 // but changed nothing in the 2026-12-04 tests (research\paint\NOTES.md). Their stubs resolve the car and its
@@ -7,7 +7,7 @@
 // shows the game's own functions that resolve the car, find its mod component and read a slot. Calling those
 // (read only) says which case it is. Same build only (PE timestamp 1794606036), every call under SEH, nothing
 // written, and nothing runs unless the lab file asks.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <cstring>
 
@@ -57,7 +57,7 @@ bool check() {
     if (!g_base || !peek(g_base + 0x3C, &pe, 4) || pe < 0x40 || pe > 0x1000 || !peek(g_base + pe + 8, &stamp, 4) ||
         !peek(g_base + pe + 0x18 + 0x38, &size, 4))
         return false;
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) return false;
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) return false;
     for (uint64_t rva : {kEntityResolveRva, kVehicleResolveRva, kModCompRva, kModCompC1ERva, kPartGetRva})
         if (!executable(rva)) return false;
     g_state = 1;

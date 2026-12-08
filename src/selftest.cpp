@@ -1,7 +1,7 @@
-// Kerosene - in-game self test. Runs once per load, ~8 s after it, while Kerosene\selftest.run exists.
+// Cookie Trainer - in-game self test. Runs once per load, ~8 s after it, while CookieTrainer\selftest.run exists.
 // Spawns test entities near the player, checks them with the game's own getters, logs PASS / FAIL lines
 // ("selftest:") to ViceHook.log, and deletes everything it made.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace selftest {
 namespace {
@@ -24,7 +24,7 @@ uint64_t pickPedModel() {
 void run() {
     g_pass = g_fail = 0;
     Ped me = game::me();
-    util::log("selftest: start (v%s)", KEROSENE_VERSION_STRING);
+    util::log("selftest: start (v%s)", COOKIETRAINER_VERSION_STRING);
 
     // ---- vehicle ----
     uint64_t vkey = util::modelKey("banshee");
@@ -164,7 +164,7 @@ void run() {
     if (okB) check("delete ped B", game::deleteEntity(b));
 
     util::log("selftest: done, %d passed, %d failed", g_pass, g_fail);
-    util::notify("Kerosene self test: %d passed, %d failed (ViceHook.log)", g_pass, g_fail);
+    util::notify("Cookie Trainer self test: %d passed, %d failed (ViceHook.log)", g_pass, g_fail);
     MoveFileExW((util::dataDir() + L"selftest.run").c_str(), (util::dataDir() + L"selftest.done").c_str(), MOVEFILE_REPLACE_EXISTING);
 }
 }  // namespace

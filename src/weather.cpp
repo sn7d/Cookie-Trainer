@@ -1,4 +1,4 @@
-// Kerosene - Weather (0.9.2 rewrite): every weather type of the game, set at once and kept; rain, wind, snow (EXP),
+// Cookie Trainer - Weather (0.9.2 rewrite): every weather type of the game, set at once and kept; rain, wind, snow (EXP),
 // lightning.
 //
 // How the game takes SET_WEATHER_TYPE (0x01F6A4A5A6E8B0E5, 7 cells), read from its handler in 1.0.2.1
@@ -10,7 +10,7 @@
 //   - now && persist: forced now and persistent: the previous and next weather are both set to it and the weather
 //     cycle stops while it's persistent; flags bit 1 also switches the clouds over at once;
 //   - now && !persist: a jump to where that weather sits in the current weather cycle, which then carries on. A
-//     weather that isn't in the cycle (every AM_ weather of the main list) is ignored. This is what Kerosene passed
+//     weather that isn't in the cycle (every AM_ weather of the main list) is ignored. This is what Cookie Trainer passed
 //     up to 0.9.1 (TRUE, FALSE, TRUE, 0): why the weather "didn't apply", or changed back soon after;
 //   - !now && persist: kept for the next change only.
 // CLEAR_WEATHER_TYPE_PERSIST hands it back to the cycle. _SET_WEATHER_TYPE_FROZEN(TRUE) makes the game skip its
@@ -21,7 +21,7 @@
 // so Rain applies those modules as the script timecycle modifier (SET_TRANSITION_TIMECYCLE_MODIFIER(hash, seconds)).
 // The same GPU drops can be hail (W_MOD_misc_Hail), white pellets: Snow is that on a precipitating weather, plus the
 // game's snow level (below). One script modifier at a time, so Rain and Snow take turns.
-#include "kerosene.h"
+#include "cookietrainer.h"
 #include "version.h"
 
 namespace weather {
@@ -69,7 +69,7 @@ int g_beforeSnow = -1;    // the weather before Snow took over
 bool g_keep = false;      // Keep This Weather
 uint32_t g_hash = 0;      // what we asked for
 uint32_t g_seen = 0;      // the type the game reports for it
-uint32_t g_gameHash = 0;  // the game's own weather when Kerosene first took over (it's in the cycle)
+uint32_t g_gameHash = 0;  // the game's own weather when Cookie Trainer first took over (it's in the cycle)
 double g_check = 0;
 int g_reapplied = 0;
 
@@ -129,7 +129,7 @@ void tcClear() {
 // ---- the snow level ----
 // Worked out every frame in 0x1F6D020 as `override >= 0 ? override : blend(prev.Snow, next.Snow)`, the override being
 // a float at 0xAB46408 that the game starts at -0.01 and never changes, and no native sets. It puts snow on cars and
-// specks on grass. Kerosene writes it only on 1.0.2.1, after checking the code that reads it.
+// specks on grass. Cookie Trainer writes it only on 1.0.2.1, after checking the code that reads it.
 constexpr uint32_t kSnowReaderRva = 0x01F6D020;   // sub rsp,28h; vmovss xmm0,[rip+08BD93DCh] (-> 0xAB46408)
 constexpr uint32_t kSnowOverrideRva = 0x0AB46408;
 const uint8_t kSnowReader[] = {0x48, 0x83, 0xEC, 0x28, 0xC5, 0xFA, 0x10, 0x05, 0xDC, 0x93, 0xBD, 0x08};
@@ -153,7 +153,7 @@ bool snowOk() {
     memcpy(&pe, base + 0x3C, 4);
     if (pe < 0x40 || pe > 0x1000) return false;
     memcpy(&stamp, base + pe + 8, 4);
-    if (stamp != KEROSENE_GAME_BUILD) { util::log("weather: snow level off: game build %u isn't 1.0.2.1", stamp); return false; }
+    if (stamp != COOKIETRAINER_GAME_BUILD) { util::log("weather: snow level off: game build %u isn't 1.0.2.1", stamp); return false; }
     if (!VirtualQuery(base + kSnowReaderRva, &mi, sizeof mi) || mi.State != MEM_COMMIT ||
         memcmp(base + kSnowReaderRva, kSnowReader, sizeof kSnowReader) != 0) {
         util::log("weather: snow level off: the snow code isn't where 1.0.2.1 has it");
@@ -235,7 +235,7 @@ void releaseWeather() {
     MISC::CLEAR_WEATHER_TYPE_PERSIST();
     // A forced weather that isn't in the cycle stays persistent after the clear (the cycle stays stopped). Setting a
     // weather that is in the cycle the cycle's way (now, not persistent) ends it: the game's own weather from before
-    // Kerosene took over, or else the one the clear moved to.
+    // Cookie Trainer took over, or else the one the clear moved to.
     for (uint32_t h : {g_gameHash, MISC::GET_NEXT_WEATHER_TYPE_HASH_NAME()}) {
         if (!forcedPersist()) break;
         if (h && game::nativeOk(kSetWeather)) vh::invoke<void>(kSetWeather, h, 1, 0, 0, 0.0f, 0, 0);

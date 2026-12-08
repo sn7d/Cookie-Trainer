@@ -1,4 +1,4 @@
-# Kerosene ped list: category|model name. Built from the ped wardrobe kit names in the public
+# Cookie Trainer ped list: category|model name. Built from the ped wardrobe kit names in the public
 # GTA VI name list; not every kit is a spawnable model, so the plugin checks each one in game
 # (IS_MODEL_A_PED with the full 64-bit key) and hides the ones the game rejects.
 # player_story000_00 is the protagonist model (its key 0x6B13B6B43F959856 is confirmed in game).

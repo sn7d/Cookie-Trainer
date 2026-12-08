@@ -1,4 +1,4 @@
-// Kerosene - shared declarations for modules that still use the hook directly (core.h + the hook + game).
+// Cookie Trainer - shared declarations for modules that still use the hook directly (core.h + the hook + game).
 //
 // Layout
 //   util.cpp       strings, hashing (joaat, 64-bit model keys), paths, ini files, logging, notifications
@@ -79,13 +79,13 @@ bool restoreOriginal();                       // waits: back to your story chara
 // If you are that character, control, position and seat come back to the new ped.
 // Waits: worker fiber only.
 bool rebuildStoryCharacter(uint32_t charHash);
-bool transformed();                           // you're controlling a ped Kerosene made
+bool transformed();                           // you're controlling a ped Cookie Trainer made
 Ped basePed();                                // your story character, even while you're another ped
 uint32_t originalCharacter();                 // its persistent-character hash when known (0 if not)
 void transformTick(double now);               // UI fiber, every frame: visibility, hidden original, death
 
 bool deleteEntity(Entity& e);                 // mission entity + DELETE_*; true if it is gone
-bool spawnedByKerosene(const Entity& e);      // made by createPed / createVehicle this session (World's Clear Area clears these)
+bool spawnedByCookieTrainer(const Entity& e);      // made by createPed / createVehicle this session (World's Clear Area clears these)
 bool createVehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out);  // worker fiber only (waits)
 bool createPed(uint64_t key, Vector3 pos, float heading, Ped* out);          // worker fiber only (waits)
 bool groundZ(Vector3 at, float* z);
@@ -132,7 +132,7 @@ void reset();
 namespace wallet {
 enum class Result { Ok, Unsupported, NoPlayer, NotReady, NoCashItem, Invalid, AtLimit, Faulted };
 enum class Bucket { Wallet, Bank, Stash };  // the game's three money containers; BuckMe is one of Bank / Stash (research\cash\NOTES.md)
-constexpr int64_t kBuckMeCap = 999999999;  // the most Kerosene puts in BuckMe (VISE's cap; the game's own account limits only apply to deposits)
+constexpr int64_t kBuckMeCap = 999999999;  // the most Cookie Trainer puts in BuckMe (VISE's cap; the game's own account limits only apply to deposits)
 constexpr int64_t kWalletCap = 20000;       // pocket cash is capped by the game at $20,000 per character; above it, shops reject purchases
 const char* text(Result r);
 bool supported(std::string* why = nullptr);
@@ -171,7 +171,7 @@ std::string encode(const Setup& s);                 // vehicles.txt's 4th column
 Setup decode(const std::string& text);
 }  // namespace vpresets
 // No trackers on spawned vehicles (trackers.cpp, 0.9.2): a tracker is a part from the car's factory preset. Every
-// vehicle Kerosene makes is watched: the tracker is taken off with the game's own remove-part native and checked; a
+// vehicle Cookie Trainer makes is watched: the tracker is taken off with the game's own remove-part native and checked; a
 // plain spawn that keeps it is put on one of its model's tracker-free presets. Non-blocking: UI fiber (vehicles::tick).
 namespace vtrackers {
 struct Look { bool known = false, fromItems = false; uint32_t item = 0; };  // known: the slot could be read (or a tracker was seen); item: 0 none
@@ -355,7 +355,7 @@ StripResult strip(const Ped& p, bool bodyKnown = false);              // worker 
 std::string name(uint32_t category);          // "tshirts", or the hash
 std::string list(const std::vector<uint32_t>& categories);
 }  // namespace metaped
-// One Kerosene per game (instance.cpp): copies of Kerosene in the same game elect one that runs; the others wait.
+// One Cookie Trainer per game (instance.cpp): copies of Cookie Trainer in the same game elect one that runs; the others wait.
 namespace instance {
 bool waitForTurn();          // UI fiber, before anything else: returns once this copy runs the game (WAITs meanwhile)
 bool heartbeat(double now);  // UI fiber, every frame: false when another copy took the game over (then wait again)
@@ -363,7 +363,7 @@ bool owner();                // this copy runs the game
 void release();              // DllMain detach: give the game back
 std::string status();        // Diagnostics
 }  // namespace instance
-// Entity creation: Kerosene's own path (finds the game's TLS slot itself), then ViceHook's spawn* as fallback.
+// Entity creation: Cookie Trainer's own path (finds the game's TLS slot itself), then ViceHook's spawn* as fallback.
 namespace vspawn {
 bool vehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out, std::string* why);
 bool ped(uint64_t key, Vector3 pos, float heading, Ped* out, std::string* why);

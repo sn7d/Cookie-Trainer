@@ -1,5 +1,5 @@
-// Kerosene - utilities: strings, hashing, paths, ini files, logging.
-#include "kerosene.h"
+// Cookie Trainer - utilities: strings, hashing, paths, ini files, logging.
+#include "cookietrainer.h"
 #include <xinput.h>
 
 #include <algorithm>
@@ -24,7 +24,7 @@ void log(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
-    logLine((std::string("[Kerosene] ") + buf).c_str());
+    logLine((std::string("[CookieTrainer] ") + buf).c_str());
 }
 
 void notify(const char* f, ...) {
@@ -33,7 +33,7 @@ void notify(const char* f, ...) {
     va_start(ap, f);
     vsnprintf(buf, sizeof(buf), f, ap);
     va_end(ap);
-    logLine((std::string("[Kerosene] ") + buf).c_str());
+    logLine((std::string("[CookieTrainer] ") + buf).c_str());
     if (!ui::settings.cleanMode) showNotification(buf);
 }
 
@@ -205,14 +205,38 @@ std::wstring moduleDir() {
 std::wstring dataDir() {
     static std::wstring dir;
     if (dir.empty()) {
-        dir = moduleDir() + L"Kerosene\\";
-        // Before the Kerosene rename the folder was ViceVI: move it so settings, bookmarks and outfits carry over.
+        dir = moduleDir() + L"CookieTrainer\\";
+        // Before the Kerosene rename (Kerosene 0.8) the folder was ViceVI: move it so settings, bookmarks and outfits carry over.
         const std::wstring old = moduleDir() + L"ViceVI";
         if (GetFileAttributesW(dir.c_str()) == INVALID_FILE_ATTRIBUTES && GetFileAttributesW(old.c_str()) != INVALID_FILE_ATTRIBUTES)
             MoveFileW(old.c_str(), dir.substr(0, dir.size() - 1).c_str());
         CreateDirectoryW(dir.c_str(), nullptr);
     }
     return dir;
+}
+
+int migrateFromKerosene() {
+    const std::wstring dir = dataDir(), old = moduleDir() + L"Kerosene\\";
+    // Only before Cookie Trainer has written settings of its own, so a later start never mixes the two.
+    if (fileExists(dir + L"settings.ini") || GetFileAttributesW(old.c_str()) == INVALID_FILE_ATTRIBUTES) return 0;
+    int copied = 0;
+    for (const wchar_t* f : {L"settings.ini", L"bookmarks.txt", L"loadouts.txt", L"outfits.ini", L"vehicles_captured.txt",
+                             L"locations_fixes.txt", L"minimap_blips.txt"})
+        if (fileExists(old + f) && CopyFileW((old + f).c_str(), (dir + f).c_str(), TRUE)) ++copied;
+    // Your own themes (the example theme ships with Cookie Trainer too, so it's already there and isn't copied over).
+    CreateDirectoryW((dir + L"themes").c_str(), nullptr);
+    WIN32_FIND_DATAW fd;
+    HANDLE h = FindFirstFileW((old + L"themes\\*.ini").c_str(), &fd);
+    if (h != INVALID_HANDLE_VALUE) {
+        do {
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) continue;
+            const std::wstring n = fd.cFileName;
+            if (CopyFileW((old + L"themes\\" + n).c_str(), (dir + L"themes\\" + n).c_str(), TRUE)) ++copied;
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
+    if (copied) log("migrated %d file(s) from the Kerosene folder (settings, bookmarks, outfits...); Kerosene's folder is unchanged", copied);
+    return copied;
 }
 
 std::vector<std::string> readLines(const std::wstring& path) {

@@ -1,4 +1,4 @@
-// Kerosene - Visuals: ESP for peds and vehicles, waypoint marker, crosshair, radar and an info panel, drawn on
+// Cookie Trainer - Visuals: ESP for peds and vehicles, waypoint marker, crosshair, radar and an info panel, drawn on
 // ViceHook's overlay. On the engine (core.h + engine.h only, no hook code; see ENGINE.md).
 //
 // Everything is built on calls already proven in game: GET_SCREEN_COORD_FROM_WORLD_COORD (NPC Inspector marker),
@@ -11,7 +11,7 @@
 // through the peds' own nearby lists (see discover()); each frame only re-reads positions and projects them.
 //
 // Recording: ViceHook draws in its own window on top of the game, so a recording of the game's own picture
-// (OBS Game Capture) never contains Kerosene. Clean Recording Mode hides it all for display capture as before;
+// (OBS Game Capture) never contains Cookie Trainer. Clean Recording Mode hides it all for display capture as before;
 // Hide From Capture (EXP, ui::hideFromCapture) keeps it on your screen and out of captures and screenshots.
 // "Show In Clean Mode" keeps the visuals drawn in clean mode (for use together with Hide From Capture).
 //
@@ -116,7 +116,7 @@ const char* const kUnitNames[] = {"mph", "km/h"};
 // data/ui/loose/map/data/blip_data.zmt and main_colortable.zmt (research/map/BLIPS.md): a style sets the colour,
 // size and default icon; the icon replaces the style's own.
 // Not blip_style_cop or blip_style_enemy: their data puts them under the game's own police / threat rules (the
-// blip_law category, and timed components that fade them), so Kerosene's cop blips stayed hidden and hostile ones
+// blip_law category, and timed components that fade them), so Cookie Trainer's cop blips stayed hidden and hostile ones
 // flashed up and faded (2026-12-05). Every style listed here was seen drawing in game (lab style grid): Cop
 // Persistent is the same dark blue without the rules, Heat Vehicle a dark red that stays. (The unnamed red parent
 // of Enemy, 0x6026a382, made blips that exist but never draw, so it isn't offered.) (A free colour isn't offered: _BLIP_OVERRIDE_COLOUR
@@ -229,7 +229,7 @@ void save() {
     ini.load(iniPath());  // keep everything else in settings.ini
     for (const BoolKey& b : boolKeys()) ini.seti(b.key, *b.v ? 1 : 0);
     for (const IntKey& i : intKeys()) ini.seti(i.key, *i.v);
-    ini.save(iniPath(), "Kerosene settings");
+    ini.save(iniPath(), "Cookie Trainer settings");
 }
 
 // ---- scan (4 times a second) ------------------------------------------------------------------
@@ -708,12 +708,12 @@ void drawRadar(Vec3 me) {
 }
 
 // ---- game minimap blips ------------------------------------------------------------------------
-// One game blip per ped / vehicle that passes the filters, pinned to it so the game moves it. g_mm is what Kerosene
+// One game blip per ped / vehicle that passes the filters, pinned to it so the game moves it. g_mm is what Cookie Trainer
 // has on the map. Everything here is bounded: at most kMaxMm blips (40 peds + 30 vehicles), kMmMakePerSync new ones
 // per scan, 256 remembered refusals, and the buffers are kept between scans (no allocation once warmed up).
 struct MapBlip { Handle h; int blip = 0; uint64_t look = 0; bool pinned = true, follow = false; };
 // Peds and vehicles the game won't keep a pinned blip on (police the wanted system manages, for one): theirs is a
-// point blip Kerosene moves every frame instead. Kept while they exist (at most 128).
+// point blip Cookie Trainer moves every frame instead. Kept while they exist (at most 128).
 std::vector<Handle> g_mmNoPin;
 bool noPin(const Handle& h) {
     for (const Handle& x : g_mmNoPin)
@@ -771,7 +771,7 @@ void want(const Handle& h, int kind, int vehCat = CARS) {
     g_mmWant.push_back(w);
 }
 
-// Kerosene's blips, written down so a hot reload (ViceHook's Insert) can take away what the unloaded copy left.
+// Cookie Trainer's blips, written down so a hot reload (ViceHook's Insert) can take away what the unloaded copy left.
 std::wstring mmFile() { return util::dataDir() + L"minimap_blips.txt"; }
 void mmWrite() {
     std::string t = util::fmt("%lu\n", (unsigned long)GetCurrentProcessId());
@@ -830,7 +830,7 @@ int vehicleKind(const VehEntry& e, const Handle& me, double now) {
     return g_kindMemo.back().kind;
 }
 int vehicleKindNow(const VehEntry& e, const Handle& me) {
-    // Wrecked only when both agree: IS_ENTITY_DEAD alone isn't proven on vehicles in GTA VI (Kerosene used it on peds
+    // Wrecked only when both agree: IS_ENTITY_DEAD alone isn't proven on vehicles in GTA VI (Cookie Trainer used it on peds
     // only), and health is what the Vehicle ESP's health bar reads.
     if (ent::isDead(e.h) && ent::health(e.h) <= 0) return MK_WRECK;
     const Handle driver = engine::vehicle::pedInSeat(e.h, -1);
@@ -905,7 +905,7 @@ void mmSync(double now) {
     };
 
     // Take away what's no longer wanted, looks different now, or the game removed. A pinned blip the game removed
-    // while its ped is still there is made again this scan as a point blip Kerosene moves (no gap on the map).
+    // while its ped is still there is made again this scan as a point blip Cookie Trainer moves (no gap on the map).
     for (size_t i = 0; i < g_mm.size();) {
         MapBlip& m = g_mm[i];
         const Want* w = findWant(m.h);
@@ -945,7 +945,7 @@ void mmSync(double now) {
                 engine::blips::setIcon(b, w.icon);
                 if (S.mmSize != 100) engine::blips::setScale(b, float(S.mmSize) / 100.f);
             }
-            markNoPin(w.h);  // the game won't pin to this one: a point blip Kerosene moves
+            markNoPin(w.h);  // the game won't pin to this one: a point blip Cookie Trainer moves
             pinned = false;
         }
         if (w.pulse) engine::blips::addModifier(b, kPulse);
@@ -966,7 +966,7 @@ void mmSync(double now) {
                 if (counts[k]) t += util::fmt("%s%s %d", t.empty() ? "" : ", ", kMmKinds[k].title, counts[k]);
             int moved = 0;
             for (const MapBlip& m : g_mm) moved += !m.pinned;
-            util::log("visuals: minimap blips: %s (%d on the map, %d moved by Kerosene)", t.empty() ? "none wanted" : t.c_str(),
+            util::log("visuals: minimap blips: %s (%d on the map, %d moved by Cookie Trainer)", t.empty() ? "none wanted" : t.c_str(),
                       int(g_mm.size()), moved);
             nextLog = now + 5.0;
         }
@@ -1236,7 +1236,7 @@ int buildMenu() {
         });
     }
     ui::get(lookM).integer("Blip Size", &S.mmSize, 50, 200, 10, "%d%%",
-                           "Size of all of Kerosene's blips (SET_BLIP_SCALE; not yet tested in game). 100% is each style's own size.",
+                           "Size of all of Cookie Trainer's blips (SET_BLIP_SCALE; not yet tested in game). 100% is each style's own size.",
                            refreshed).exp();
 
     const int mmM = ui::create("Game Minimap Blips");
@@ -1254,13 +1254,13 @@ int buildMenu() {
         .integer("Max Ped Blips", &S.mmMaxPeds, 1, 40, 1, "%d", "The nearest this many peds get a blip.", sv)
         .integer("Max Vehicle Blips", &S.mmMaxVehs, 1, 30, 1, "%d", "The nearest this many vehicles get a blip.", sv)
         .link("Blip Look", lookM, "Style (colour) and icon for people, police, hostile, bodyguards, dead, and each kind of vehicle.")
-        .info("Blips On The Map", "How many blips Kerosene has on the game's map now.",
+        .info("Blips On The Map", "How many blips Cookie Trainer has on the game's map now.",
               [] { return S.mm ? util::fmt("%d", int(g_mm.size())) : std::string("Off"); })
-        .action("Refresh Blips", "Takes Kerosene's blips off the map; they come back on the next scan.", [] { mmClear(); });
+        .action("Refresh Blips", "Takes Cookie Trainer's blips off the map; they come back on the next scan.", [] { mmClear(); });
 
     const int radarOvM = ui::create("Overlay Radar");
     ui::get(radarOvM)
-        .toggle("Show Overlay Radar", &S.radar, "Kerosene's own square radar with the peds, vehicles and waypoint around you.", sv)
+        .toggle("Show Overlay Radar", &S.radar, "Cookie Trainer's own square radar with the peds, vehicles and waypoint around you.", sv)
         .list("Position", &S.radarPlace, names(kCornerNames, 4), "Which corner it sits in.", sv)
         .list("Size", &S.radarSize, names(kRadarSizeNames, 3), "How big it is.", sv)
         .list("Range", &S.radarRange, names(kRangeNames, 4), "Distance from the centre to the edge.", sv)
@@ -1273,7 +1273,7 @@ int buildMenu() {
     ui::get(radarM)
         .toggle("Game Minimap Blips", &S.mm, "The peds and vehicles around you as blips on the game's own minimap and pause map.", sv).exp()
         .link("Game Minimap Settings", mmM, "What gets a blip, how far, how many, and how they look.")
-        .toggle("Overlay Radar", &S.radar, "Kerosene's own square radar, drawn over the game.", sv)
+        .toggle("Overlay Radar", &S.radar, "Cookie Trainer's own square radar, drawn over the game.", sv)
         .link("Overlay Radar Settings", radarOvM, "Position, size, range, rotation and what it shows.");
 
     const int infoM = ui::create("Info Panel");
@@ -1314,7 +1314,7 @@ int buildMenu() {
     ui::get(recM)
         .toggle("Hide From Capture", &S.hideCapture,
                 "You still see the menu and visuals, but screen recordings, display capture (OBS), screenshots and screen "
-                "sharing don't. Windows 10 2004 or later. OBS Game Capture never records Kerosene anyway: it draws in its own window.",
+                "sharing don't. Windows 10 2004 or later. OBS Game Capture never records Cookie Trainer anyway: it draws in its own window.",
                 [] { ui::hideFromCapture(S.hideCapture); save(); })
         .exp()
         .val([] {
@@ -1324,7 +1324,7 @@ int buildMenu() {
         })
         .toggle("Show In Clean Mode", &S.showInClean,
                 "Keep drawing the visuals while Clean Recording Mode is on. Use it with Hide From Capture, or they will be recorded.", sv)
-        .info("Clean Recording Mode", "Hides everything Kerosene draws (menu closed). Switch it with its hotkey or in Menu Settings.",
+        .info("Clean Recording Mode", "Hides everything Cookie Trainer draws (menu closed). Switch it with its hotkey or in Menu Settings.",
               [] { return std::string(ui::settings.cleanMode ? "On" : "Off") + "  (" + ui::keyName(ui::hotkey(ui::Hotkey::CleanMode)) + ")"; });
 
     const int id = ui::create("Visuals");
@@ -1333,7 +1333,7 @@ int buildMenu() {
         .link("Vehicle ESP", vehM, "Boxes, names and distance over the vehicles you choose.")
         .link("Waypoint Marker", wpM, "Your map waypoint in the world, with distance.")
         .link("Crosshair", chM, "Your own crosshair: style, size, gap, colour.")
-        .link("Radar", radarM, "Peds and vehicles on the game's own minimap as blips, and Kerosene's overlay radar.")
+        .link("Radar", radarM, "Peds and vehicles on the game's own minimap as blips, and Cookie Trainer's overlay radar.")
         .link("Info Panel", infoM, "Coordinates, heading, speed, game time, FPS.")
         .link("Colours & Style", styleM, "Colours by type, text size, thickness, opacity.")
         .link("Recording & Capture", recM, "Hide From Capture, and visuals in Clean Recording Mode.")

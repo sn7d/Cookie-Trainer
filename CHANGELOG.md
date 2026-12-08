@@ -1,11 +1,26 @@
-# Kerosene changelog
+# Cookie Trainer changelog
 
-Kerosene was called Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.
+Cookie Trainer is built from [Kerosene](https://github.com/ACDevkit/Kerosene) 0.9.2-alpha by ACDevkit (MIT). Every entry
+before 1.0.0-alpha is a Kerosene release and is kept as Kerosene's own history. (Kerosene was called Vice VI up to
+0.4.2-alpha; entries before 0.5.0 use the old names.)
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
-## 0.9.2-alpha (2026-12-07)
+## 1.0.0-alpha (in progress)
+
+Changed
+- **Renamed to Cookie Trainer.** `CookieTrainer.asi`, data folder `mods\CookieTrainer\`, log prefix `[CookieTrainer]`,
+  zips `CookieTrainer-<version>-victory-darner.zip` and `CookieTrainer-<version>-larp.zip`, backups in
+  `CookieTrainer-backup`. Menu Settings > About credits Kerosene by ACDevkit.
+- **Moving from Kerosene.** On its first start Cookie Trainer copies your settings, bookmarks, loadouts, saved outfits,
+  captured vehicles, location fixes, minimap blip choices and themes from `mods\Kerosene\` (never over a file that is
+  already there); the Kerosene folder is left as it is. One log line and one notification say how many files came over.
+- **One menu, not two.** `install.bat` moves a `Kerosene.asi` out of the mods folder into the backup folder. In game, a
+  Kerosene `.asi` that is still there is stopped by Cookie Trainer's one-copy check (Kerosene holds its own election
+  under its own name, so it would otherwise draw a second menu), and a notification names the file.
+
+## 0.9.2-alpha (2026-12-07), Kerosene
 
 Fixed
 - **Spawned cars came with a tracker** (requested by many). Cause: in GTA VI a tracker is a vehicle part, like a rim or

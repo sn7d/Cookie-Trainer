@@ -1,4 +1,4 @@
-// Kerosene - no trackers on spawned vehicles (0.9.2).
+// Cookie Trainer - no trackers on spawned vehicles (0.9.2).
 //
 // Why spawned cars came with trackers: in GTA VI a tracker is a vehicle part like a rim or a lightbar. It sits in a
 // factory preset's part list (vehicleinfo.zmt), so a car built from that preset comes out tracked. 584 of the game's
@@ -7,7 +7,7 @@
 // model's presets at random, and Police & Service rows apply a police preset, so many spawns were tracked.
 // research/vehicles/tracker_presets.py lists them (tracker_presets.inc).
 //
-// What Kerosene does with every vehicle it makes (and Vehicle Options > Remove Tracker with the one you're in):
+// What Cookie Trainer does with every vehicle it makes (and Vehicle Options > Remove Tracker with the one you're in):
 //   1. look: the tracker slot through the game's own part reader (vmods), and the car's mod items (vpresets);
 //   2. take it off with the game's own remove-part native, as the game's scripts do (Pay 'n' Spray):
 //      0xBAF45734DD937C4E (vehicle, item) with each tracker item and the slot name "tracker";
@@ -16,7 +16,7 @@
 //      then 2 again. A police / captured version keeps its preset (that's the version you asked for): 2 only;
 //   4. look again 1.5 s and 5 s later, in case the game fitted it late; tracked again: back to 2.
 // Nothing here waits: one step per frame at most, on the UI fiber (vehicles::tick).
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <algorithm>
 #include <iterator>

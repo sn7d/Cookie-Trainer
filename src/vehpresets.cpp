@@ -1,4 +1,4 @@
-// Kerosene - vehicle presets: police, taxi and news versions, and the factory presets (0.9.2).
+// Cookie Trainer - vehicle presets: police, taxi and news versions, and the factory presets (0.9.2).
 //
 // In GTA VI a police Lowline isn't a model of its own: it's model `lowline` on its police mod kit (0x5542604E, the
 // plain one is 0xA547B790), with a lightbar, sirens, push bar, police rims and livery. The game builds it from a
@@ -13,7 +13,7 @@
 //   0x6641A3E95C5A9BCF _APPLY_VEHICLE_PRESET_BY_HASH (vehicle, preset): kit, parts and livery of that preset
 //   0xA94B764BC661FD57 _GET_MOD_ITEMS_ON_VEHICLE (vehicle, out*): the parts fitted now (same array layout)
 // Every call is checked with nativeExists first; arrays are read only after VirtualQuery says the memory is there.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <algorithm>
 

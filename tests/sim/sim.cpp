@@ -1,7 +1,8 @@
-// Kerosene simulator: runs the real plugin source against a fake GTA VI + ViceHook on Linux.
+// Cookie Trainer simulator: runs the real plugin source against a fake GTA VI + ViceHook on Linux.
 // Fibers are ucontext coroutines scheduled once per frame like ViceHook's tick; keys arrive through
 // the registered keyboard handler; every native call is checked against the NativeDB cell count.
 #include <ucontext.h>
+#include <sys/stat.h>
 #include <cstdlib>
 #include <cstdarg>
 #include <cmath>
@@ -17,16 +18,16 @@
 #include "native_db.inc"
 
 double g_simTime = 100.0;
-static std::string g_root = getenv("KEROSENE_SIM_ROOT") ? getenv("KEROSENE_SIM_ROOT") : "run/";
+static std::string g_root = getenv("COOKIETRAINER_SIM_ROOT") ? getenv("COOKIETRAINER_SIM_ROOT") : "run/";
 std::string simPath(const wchar_t* w) {
     std::string s;
     for (; *w; ++w) s += (*w == L'\\') ? '/' : char(*w);
     return s;
 }
-// The game's program (module 0) is larp.exe when KEROSENE_SIM_LAYER is set (larp hotkeys, issue #5); Kerosene's own
+// The game's program (module 0) is larp.exe when COOKIETRAINER_SIM_LAYER is set (larp hotkeys, issue #5); Cookie Trainer's own
 // module (the handle DllMain gets) is the plugin in the mods folder.
 DWORD GetModuleFileNameW(HMODULE m, wchar_t* b, DWORD) {
-    std::string p = !m && getenv("KEROSENE_SIM_LAYER") ? std::string("C:\\larp\\bin\\larp.exe") : g_root + "mods/Kerosene.asi";
+    std::string p = !m && getenv("COOKIETRAINER_SIM_LAYER") ? std::string("C:\\larp\\bin\\larp.exe") : g_root + "mods/CookieTrainer.asi";
     for (size_t i = 0; i <= p.size(); ++i) b[i] = wchar_t(i < p.size() ? p[i] : 0);
     return DWORD(p.size());
 }
@@ -97,7 +98,7 @@ static int g_groundCalls = 0;
 static std::map<uint64_t, uint32_t> g_applied;  // vehicle -> the preset applied to it
 // Trackers (0.9.2): a part from the factory preset. The tracked models below come out with integrated_tracker; a
 // preset with a tracker in its parts fits one, a tracker-free preset takes it off. The remove-part native takes it
-// off when g_removeWorks (the game may ignore it from a plugin: then Kerosene must fall back to a clean preset).
+// off when g_removeWorks (the game may ignore it from a plugin: then Cookie Trainer must fall back to a clean preset).
 static std::map<uint64_t, uint32_t> g_tracker;  // vehicle -> the tracker item fitted
 static bool g_removeWorks = true;
 static int g_removeCalls = 0;
@@ -114,7 +115,8 @@ static uint32_t pick(const char* cat, int nth = 0) {
 }
 }
 namespace vtrackers { bool presetHasTracker(uint32_t preset); void watch(const Vehicle& v, bool fixedVersion, const std::string& label, bool loud); }
-namespace metaped {  // as in kerosene.h (metaped.cpp)
+namespace util { int migrateFromKerosene(); }  // as in core.h
+namespace metaped {  // as in cookietrainer.h (metaped.cpp)
 struct StripResult {
     bool ok = false, base = false, baseKept = true, bodyAssumed = false;
     std::vector<uint32_t> seen, requested, removed, returned, leftOn;
@@ -144,7 +146,7 @@ static void invWrite(const InvRec& r, uint64_t out) {
     b[0x28] = r.worn; uint32_t k = uint32_t(r.kids.size()); memcpy(b + 0x38, &k, 4);
 }
 
-// ------------------------------------------------------------------ terrain and collision streaming (KEROSENE_SIM_TP)
+// ------------------------------------------------------------------ terrain and collision streaming (COOKIETRAINER_SIM_TP)
 // A pessimistic model of the game's collision streaming, for the teleport landing (0.9.2): collision streams in only
 // around the player, for map tiles whose height range (ground -5 .. +30 m) is within 150 m of the player's height,
 // after 0.3 s there, and goes when the player is 900 m away. From 800 m up nothing loads (what put people under the
@@ -290,7 +292,7 @@ BOOL spawnPed(uint64_t key, Vector3 p, float h, Ped* out) {
 }
 uint32_t getGameVersion() { return 1794606036u; }
 uint32_t getHookVersion() { return 0x000300; }
-void logLine(const char* s) { g_logs.push_back(s); g_logT.push_back(g_simTime); if (getenv("KEROSENE_SIM_LOG") && strstr(s, getenv("KEROSENE_SIM_LOG"))) printf("    [log] %s\n", s); }
+void logLine(const char* s) { g_logs.push_back(s); g_logT.push_back(g_simTime); if (getenv("COOKIETRAINER_SIM_LOG") && strstr(s, getenv("COOKIETRAINER_SIM_LOG"))) printf("    [log] %s\n", s); }
 void* getGameBase() { return nullptr; }
 
 // ------------------------------------------------------------------ native dispatcher
@@ -465,12 +467,12 @@ static bool selectRow(const std::string& label, int maxSteps = 400) {
 }
 static bool open(const std::string& label) { if (!selectRow(label)) return false; tap(VK_RETURN); frames(3); return true; }
 
-// Under larp (KEROSENE_SIM_LAYER=larp, or larp-migrate with an old settings.ini): the automatic keys stay off larp's
+// Under larp (COOKIETRAINER_SIM_LAYER=larp, or larp-migrate with an old settings.ini): the automatic keys stay off larp's
 // own (F6 mouse, F7 first person, F9 panel, F10 settings), and a saved key that is one of larp's goes back to automatic.
 static int larpRun(const std::string& mode) {
     Ent pl; pl.model = PLAYER_KEY; pl.x = 100; pl.y = 200; pl.z = 30; W[PLAYER] = pl;
     if (mode == "larp-migrate") {  // what the issue's reporter and diefallen had: the menu on F7, First Person moved to F5
-        FILE* f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "w");
+        FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "w");
         fprintf(f, "menu_key=F7\nfirst_person_key=F5\n");
         fclose(f);
     }
@@ -491,14 +493,14 @@ static int larpRun(const std::string& mode) {
     CHECK(!(g_block & VH_BLOCK_KEYBOARD), "F7 (larp's first-person view) doesn't open the menu");
     tap(menuVk); frames(5);
     CHECK(g_block & VH_BLOCK_KEYBOARD, "%s opens it", migrate ? "F4" : "F5");
-    FILE* f = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); char line[256]; std::string menuLine;
+    FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); char line[256]; std::string menuLine;
     if (f) { while (fgets(line, sizeof line, f)) if (strncmp(line, "menu_key=", 9) == 0) menuLine = line; fclose(f); }
     (void)menuLine;
     printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail ? 1 : 0;
 }
 
-// ------------------------------------------------------------------ 0.9.2: teleports land on the ground (KEROSENE_SIM_TP=1)
+// ------------------------------------------------------------------ 0.9.2: teleports land on the ground (COOKIETRAINER_SIM_TP=1)
 namespace locations { bool teleportTo(const std::string& idOrName); std::string check(const std::string& category, int first, int count); }
 namespace teleport { bool busy(); }
 namespace bookmarks { void undo(); }
@@ -510,9 +512,9 @@ static int tpRun() {
     g_tpWorld = true;
     g_vehKeys.insert(mkey("banshee"));
     Ent pl; pl.model = PLAYER_KEY; pl.x = 100; pl.y = 200; pl.z = 13; W[PLAYER] = pl;
-    { FILE* f = fopen((g_root + "mods/Kerosene/locations.txt").c_str(), "a");
+    { FILE* f = fopen((g_root + "mods/CookieTrainer/locations.txt").c_str(), "a");
       fprintf(f, "LTVOID|20000|20000|0|Other|Test|Test||Off The Map|\nLTEXACT|-4000|5000|0|Other|Test|Test||Exact Test|\n"); fclose(f);
-      f = fopen((g_root + "mods/Kerosene/locations_fixes.txt").c_str(), "w");
+      f = fopen((g_root + "mods/CookieTrainer/locations_fixes.txt").c_str(), "w");
       fprintf(f, "LTEXACT|-4000.00|5000.00|%.2f\n", tpT(-4000.f, 5000.f) + 1.f); fclose(f); }
     printf("== 0.9.2: teleports land on the ground (simulated terrain and collision streaming)\n");
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
@@ -562,7 +564,7 @@ static int tpRun() {
     { go("L529"); const size_t n = g_notes.size(); locations::teleportTo("L528"); locations::teleportTo("L1926"); tpWait(20);
       CHECK(notedSince("Still teleporting", n), "a second teleport while one runs is refused, not queued"); }
 
-    if (!getenv("KEROSENE_SIM_TP_QUICK")) for (const char* cat : {"nature", "all"}) {
+    if (!getenv("COOKIETRAINER_SIM_TP_QUICK")) for (const char* cat : {"nature", "all"}) {
         static bool done; static std::string summary; done = false;
         const double t0 = g_simTime;
         const std::string c = cat == std::string("all") ? std::string() : std::string(cat);
@@ -586,14 +588,14 @@ static int tpRun() {
 
 int main() {
     for (auto& n : kNDB) g_ndb[n.id] = &n;
-    if (const char* l = getenv("KEROSENE_SIM_LAYER")) return larpRun(l);
-    if (getenv("KEROSENE_SIM_TP")) return tpRun();
+    if (const char* l = getenv("COOKIETRAINER_SIM_LAYER")) return larpRun(l);
+    if (getenv("COOKIETRAINER_SIM_TP")) return tpRun();
     // fake game content
-    const char* vfn = getenv("KEROSENE_SIM_VEH_NAMES"); FILE* vf = fopen(vfn ? vfn : "/tmp/veh_names.txt", "r"); char buf[256];
+    const char* vfn = getenv("COOKIETRAINER_SIM_VEH_NAMES"); FILE* vf = fopen(vfn ? vfn : "/tmp/veh_names.txt", "r"); char buf[256];
     while (fgets(buf, sizeof buf, vf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); g_vehKeys.insert(mkey(s)); }
     fclose(vf);
     g_boats.insert(mkey("dinghy")); g_boats.insert(mkey("speeder700gt")); g_boats.insert(mkey("contender"));
-    const char* kfn = getenv("KEROSENE_SIM_KITS"); FILE* kf = fopen(kfn ? kfn : "/tmp/kits.txt", "r");
+    const char* kfn = getenv("COOKIETRAINER_SIM_KITS"); FILE* kf = fopen(kfn ? kfn : "/tmp/kits.txt", "r");
     while (fgets(buf, sizeof buf, kf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n')) s.pop_back(); uint64_t k = mkey(s); if (k % 3 != 0) g_pedOk.insert(k); }  // ~2/3 accepted
     fclose(kf);
     g_pedOk.insert(PLAYER_KEY);
@@ -601,6 +603,15 @@ int main() {
     uint64_t someKit = 0; for (uint64_t k : g_pedOk) if (k != PLAYER_KEY) { someKit = k; break; }
     for (int i = 0; i < 5; ++i) newEnt(0, someKit, 105.f + i, 203.f, 30.f, 0.f);
     for (int i = 0; i < 3; ++i) newEnt(1, mkey("banshee"), 110.f + i * 4, 190.f, 30.f, 0.f);
+
+    // Moving from Kerosene: its data folder sits beside Cookie Trainer's, with the user's files in it.
+    auto slurp = [](const std::string& p) { std::string t; if (FILE* f = fopen(p.c_str(), "rb")) { char b[256]; size_t n; while ((n = fread(b, 1, sizeof b, f)) > 0) t.append(b, n); fclose(f); } return t; };
+    auto put = [](const std::string& p, const char* t) { if (FILE* f = fopen(p.c_str(), "wb")) { fputs(t, f); fclose(f); } };
+    mkdir((g_root + "mods/Kerosene").c_str(), 0755);
+    put(g_root + "mods/Kerosene/settings.ini", "# Kerosene settings (from the simulator)\n");
+    put(g_root + "mods/Kerosene/loadouts.txt", "# kerosene loadouts\n");
+    put(g_root + "mods/Kerosene/outfits.ini", "# kerosene outfits\n");
+    put(g_root + "mods/CookieTrainer/outfits.ini", "# cookie trainer outfits\n");
 
     printf("== boot\n");
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
@@ -611,6 +622,19 @@ int main() {
       for (auto& n : g_notes) readyNotes += n.find("ready") != std::string::npos;
       for (auto& l : g_logs) { readyLogs += l.find(" ready (game ") != std::string::npos; listLogs += l.find("vehicles.txt: ") != std::string::npos; }
       CHECK(readyNotes == 1 && readyLogs == 1 && listLogs == 1, "started twice, ran once: %d ready notification, %d ready log line, %d vehicles.txt load", readyNotes, readyLogs, listLogs); }
+    printf("== moving from Kerosene\n");
+    CHECK(slurp(g_root + "mods/CookieTrainer/loadouts.txt").find("kerosene loadouts") != std::string::npos &&
+          slurp(g_root + "mods/CookieTrainer/settings.ini").find("Kerosene settings") != std::string::npos,
+          "first start: Kerosene's loadouts and settings copied into the CookieTrainer folder");
+    CHECK(slurp(g_root + "mods/CookieTrainer/outfits.ini").find("cookie trainer outfits") != std::string::npos,
+          "a file already in the CookieTrainer folder is not replaced");
+    CHECK(slurp(g_root + "mods/Kerosene/loadouts.txt").find("kerosene loadouts") != std::string::npos, "Kerosene's folder is left as it is");
+    { int notes = 0; for (auto& n : g_notes) notes += n.find("Kerosene") != std::string::npos;
+      int logs = 0; for (auto& l : g_logs) logs += l.find("migrated 2 file(s) from the Kerosene folder") != std::string::npos;
+      CHECK(notes == 1 && logs == 1, "one notification and one log line say so (%d, %d)", notes, logs); }
+    CHECK(util::migrateFromKerosene() == 0, "the next start copies nothing (the CookieTrainer folder has a settings.ini now)");
+    { int pre = 0; for (auto& l : g_logs) pre += l.rfind("[CookieTrainer] ", 0) == 0;
+      CHECK(pre > 0 && pre == (int)g_logs.size(), "every log line is prefixed [CookieTrainer] (%d of %zu)", pre, g_logs.size()); }
     CHECK(!g_handlers.empty(), "keyboard handler registered");
     { int live = 0; for (Script* s : g_scripts) live += !s->done;
       CHECK(live == 2, "two script fibers run (UI + worker); the second start of each stopped (%d live of %zu)", live, g_scripts.size()); }
@@ -647,7 +671,7 @@ int main() {
     CHECK(W[first].mission, "deleted vehicle was made a mission entity first");
     CHECK(W[first].frozen, "the car you sat in was held still until you were in the new one, then removed");
 
-    // Issue #8: one Kerosene vehicle at a time, however fast you click; none ever overlaps another vehicle.
+    // Issue #8: one Cookie Trainer vehicle at a time, however fast you click; none ever overlaps another vehicle.
     auto ourCars = [&]() { std::vector<uint64_t> v; for (auto& [id, e] : W) if (e.kind == 1 && !e.deleted && id >= 0x3008) v.push_back(id); return v; };
     auto boxesOverlap = [](const Ent& a, const Ent& b) {  // 5.2 x 2.3 m cars (the defaults), 1 m clear between them
         if (std::fabs(a.z - b.z) > 3.5f) return false;
@@ -661,7 +685,7 @@ int main() {
     { size_t notesBefore = g_notes.size(); int spawnsBefore = countCalls("<spawnVehicle>");
       tap(VK_RETURN); tap(VK_RETURN); frames(20);  // two quick clicks
       int spawned = 0; for (size_t i = notesBefore; i < g_notes.size(); ++i) spawned += g_notes[i].rfind("Spawned ", 0) == 0;
-      CHECK(ourCars().size() == 1, "two quick clicks with Despawn Previous: %zu Kerosene vehicle in the world", ourCars().size());
+      CHECK(ourCars().size() == 1, "two quick clicks with Despawn Previous: %zu Cookie Trainer vehicle in the world", ourCars().size());
       CHECK(spawned == countCalls("<spawnVehicle>") - spawnsBefore, "one \"Spawned\" notification per vehicle made (%d for %d)", spawned, countCalls("<spawnVehicle>") - spawnsBefore); }
     CHECK(!anyOverlap(), "no two vehicles overlap after the swaps");
 
@@ -679,7 +703,7 @@ int main() {
     CHECK(selectRow("Emerus", 20), "found Emerus again");
     const Ent seat = W[g_playerVeh];
     for (int i = 0; i < 6; ++i) { tap(VK_RETURN); frames(12); }
-    CHECK(ourCars().size() == 7, "six more spawns kept: %zu Kerosene vehicles", ourCars().size());
+    CHECK(ourCars().size() == 7, "six more spawns kept: %zu Cookie Trainer vehicles", ourCars().size());
     CHECK(!anyOverlap(), "none of them overlaps another vehicle (yours and the 3 parked Banshees included)");
     { float far = 0; for (uint64_t id : ourCars()) far = std::max(far, std::hypot(W[id].x - seat.x, W[id].y - seat.y));
       CHECK(far < 25.f, "parked around you like a car park (farthest %.1f m from you)", far); }
@@ -811,7 +835,7 @@ int main() {
     {   // Clear Area (50 m, Everything): ambient peds and vehicles go, story / script entities and you stay
         uint64_t story = newEnt(0, someKit, 104.f, 199.f, 30.f, 0.f); W[story].mission = true; W[story].pop = 7;  // a story mission's ped
         uint64_t far = newEnt(1, mkey("banshee"), 300.f, 200.f, 30.f, 0.f);
-        // Everything but the story ped, you, your vehicle and the far car: ambient ones and what Kerosene spawned
+        // Everything but the story ped, you, your vehicle and the far car: ambient ones and what Cookie Trainer spawned
         auto ambientOne = [&](uint64_t id, const Ent& e) { return id != PLAYER && id != g_playerVeh && id != far && id != story && !e.deleted; };
         int ambient = 0; for (auto& [id, e] : W) ambient += ambientOne(id, e);
         CHECK(selectRow("Clear Area"), "found Clear Area");
@@ -1044,7 +1068,7 @@ int main() {
     for (int i = 0; i < 8; ++i) tap(VK_BACK);  // clear the default name
     type("beach shot"); tap(VK_RETURN); frames(5);
     shot("09_bookmarks");
-    FILE* bf = fopen((g_root + "mods/Kerosene/bookmarks.txt").c_str(), "r"); bool saved = false;
+    FILE* bf = fopen((g_root + "mods/CookieTrainer/bookmarks.txt").c_str(), "r"); bool saved = false;
     if (bf) { while (fgets(buf, sizeof buf, bf)) { float x, y, z; if (sscanf(buf, "beach shot|%f|%f|%f", &x, &y, &z) == 3)
         saved = std::fabs(x - playerPos().x) < 0.01f && std::fabs(y - playerPos().y) < 0.01f && std::fabs(z - playerPos().z) < 0.01f; } fclose(bf); }
     CHECK(saved, "bookmark \"beach shot\" written with its coordinates");
@@ -1082,7 +1106,7 @@ int main() {
     CHECK(open("Menu Settings"), "opened Menu Settings");
     CHECK(selectRow("Accent Color"), "found Accent Color"); tap(VK_RIGHT); frames(2);
     // The 2026 holiday edition starts in the Christmas theme, so one step right is the theme after it.
-    FILE* sf = fopen((g_root + "mods/Kerosene/settings.ini").c_str(), "r"); int acc = -1;
+    FILE* sf = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int acc = -1;
     if (sf) { while (fgets(buf, sizeof buf, sf)) if (strncmp(buf, "accent=", 7) == 0) acc = atoi(buf + 7); fclose(sf); }
     CHECK(acc == (ui::kChristmasAccent + 1) % ui::themeCount(), "settings.ini has the accent one step after Christmas (%d)", acc);
     CHECK(open("Diagnostics"), "opened Diagnostics");

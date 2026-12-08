@@ -14,10 +14,16 @@ Approach: fork and restyle, not a rewrite. The 31k lines of game-facing code (na
 Work happens on branch **`claude/cookie-trainer`** in sn7d/Cookie-Trainer, one commit per phase, pushed after each phase. No PR or merge to `main` unless the user asks.
 
 ## Progress so far
-- **Phase 0 is done locally** (commit 96f1026 on `claude/cookie-trainer`, not pushed yet).
-- **Uncommitted:** `tests/sim/sim.cpp` reads its name lists from `KEROSENE_SIM_VEH_NAMES` / `KEROSENE_SIM_KITS`, falling back to the old `/tmp` paths.
-- **Simulator inputs are ready** in the scratchpad `sim/` folder: the NativeDB from `modpapi/scripthook-vi`, `veh_names.txt` and `kits.txt` from `data/`, and a `vicehook/sdk/inc` symlink to the repo's SDK.
-- **The user approved running the simulator.** Next step: run the baseline sim, before any change, and record which checks pass. Clean `tests/sim/run`, `sim` and `native_db.inc` out of git, and add them to `.gitignore` if they aren't there.
+- **Phase 0 (import): done**, commit 96f1026.
+- **Simulator baseline** (unchanged code, NativeDB from `modpapi/scripthook-vi` `nativedb/db/1794606036/native_table_full.json`,
+  name lists from `data/vehicles.txt` and `data/peds.txt`): 198 passed, 7 failed. The 7 are the police-preset checks
+  (5) and the model changer (2); they fail the same way before and after every phase, so they come from the sim inputs,
+  not from Cookie Trainer's changes.
+- **Phase 1 (rename): done.** Sim: 204 passed (6 new migration and log-prefix checks), the same 7 failed.
+  The window-only parts (the Kerosene `.asi` scan in `instance.cpp`, `install.bat`) are checked by reading only;
+  `tests/installer/run-tests.cmd` has new cases for a `Kerosene.asi` in the mods folder (Windows only).
+- How to run the sim here: `COOKIETRAINER_SIM_VEH_NAMES` / `COOKIETRAINER_SIM_KITS` point at the name lists (one model
+  name per line), `VICEHOOK` at a folder with `data/natives-1794606036.json` and `sdk/inc` (a link to `sdk/vicehook/inc`).
 
 ## Phase 0: Import
 - Copy upstream's tree without `.git` into the repo. Commit it as "Import Kerosene 0.9.2-alpha (ACDevkit, MIT)".

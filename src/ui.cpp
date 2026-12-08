@@ -1,10 +1,10 @@
-// Kerosene - menu engine: theme, drawing, navigation, input, text entry.
+// Cookie Trainer - menu engine: theme, drawing, navigation, input, text entry.
 //
 // Input comes from ViceHook's keyboard handler, not GetAsyncKeyState: while a plugin blocks the game's
 // input, ViceHook's GetAsyncKeyState hook answers "nothing pressed" to every caller except ViceHook
 // itself (vicehook/src/input.cpp), plugins included. The handler is fed from the real key state, only
 // while the game window has focus, once per game frame.
-#include "kerosene.h"
+#include "cookietrainer.h"
 #include <sstream>
 
 #include <deque>
@@ -40,9 +40,9 @@ const Accent kAccents[] = {
     {"Christmas (Limited)", 0xFF3B4EFF, 0x34D67AFF},  // holiday edition: red-green banner, snow, candy-cane title bar
 };
 
-// Everything a theme file (Kerosene\themes\*.ini) can set. X(variable, default, key in the theme file).
+// Everything a theme file (CookieTrainer\themes\*.ini) can set. X(variable, default, key in the theme file).
 // The built-in themes use these defaults; a custom theme starts from them and overrides what it lists.
-#define KEROSENE_THEME_COLORS(X) \
+#define COOKIETRAINER_THEME_COLORS(X) \
     X(BannerTop, 0x2A1450FF, "banner_top") X(BannerBottom, 0x0F0A1CFF, "banner_bottom") \
     X(TitleBar, 0x0A0713F5, "title_bar") X(CrumbBar, 0x140E22F0, "breadcrumb") X(Panel, 0x0E0A17E0, "panel") \
     X(RowStripe, 0xFFFFFF07, "row_stripe") X(DescBg, 0x0A0712F0, "description") X(FooterBg, 0x07050DF5, "footer") \
@@ -51,7 +51,7 @@ const Accent kAccents[] = {
     X(On, 0x3CF5BEFF, "toggle_on") X(Off, 0x857C99FF, "toggle_off") X(TrackOff, 0x2C2639FF, "toggle_track") \
     X(Exp, 0xFFB547FF, "badge_exp") X(NA, 0x7A7290FF, "badge_na") X(Border, 0x00000000, "border_color") \
     X(Sel, 0x00000000, "selection_color") X(Glow, 0x00000000, "glow_color")
-#define KEROSENE_THEME_SIZES(X) \
+#define COOKIETRAINER_THEME_SIZES(X) \
     X(BannerH, 0.088f, "banner_height") X(TitleH, 0.036f, "title_height") X(CrumbH, 0.024f, "breadcrumb_height") \
     X(RowH, 0.0335f, "row_height") X(PadX, 0.012f, "padding") X(FooterRowH, 0.021f, "footer_row_height") \
     X(TextTitle, 0.022f, "text_title") X(TextRow, 0.0180f, "text_row") X(TextDesc, 0.0150f, "text_description") \
@@ -59,14 +59,14 @@ const Accent kAccents[] = {
     X(GlowPx, 0.f, "glow_size")
 namespace th {
 #define X(v, d, k) uint32_t v = d;
-KEROSENE_THEME_COLORS(X)
+COOKIETRAINER_THEME_COLORS(X)
 #undef X
 #define X(v, d, k) float v = d;
-KEROSENE_THEME_SIZES(X)
+COOKIETRAINER_THEME_SIZES(X)
 #undef X
 int MaxVisible = 11;
 constexpr float SliderBoxW = 0.076f, ListBoxW = 0.104f;
-constexpr float TitleAspect = 1024.0f / 128.0f;   // Kerosene\titles\*.png canvas
+constexpr float TitleAspect = 1024.0f / 128.0f;   // CookieTrainer\titles\*.png canvas
 // Segoe UI (ViceHook's overlay font): baseline 1.079 em below the box top, cap height 0.70 em.
 constexpr float CapCentre = 0.74f;
 constexpr float CharW = 0.56f;  // average advance of Segoe UI Semibold, em
@@ -77,7 +77,7 @@ const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "S
 const int kAccentCount = 6;
 const int kChristmasAccent = 5;
 
-// ---- custom themes: Kerosene\themes\*.ini (see themes\README.txt) ----
+// ---- custom themes: CookieTrainer\themes\*.ini (see themes\README.txt) ----
 namespace {
 struct CustomTheme { std::string file, name; };
 std::vector<CustomTheme> g_custom;
@@ -146,8 +146,8 @@ bool fileTime(const std::wstring& p, FILETIME* t) {
 void applyTheme() {
     const int idx = settings.accent;
 #define X(v, d, k) th::v = d;
-    KEROSENE_THEME_COLORS(X)
-    KEROSENE_THEME_SIZES(X)
+    COOKIETRAINER_THEME_COLORS(X)
+    COOKIETRAINER_THEME_SIZES(X)
 #undef X
     th::MaxVisible = 11;
     g_look = ThemeLook{};
@@ -186,12 +186,12 @@ void applyTheme() {
     parseColor(ini.get("accent"), &g_acc);
     parseColor(ini.get("accent2"), &g_acc2);
 #define X(v, d, k) parseColor(ini.get(k), &th::v);
-    KEROSENE_THEME_COLORS(X)
+    COOKIETRAINER_THEME_COLORS(X)
 #undef X
     const float textScale = std::max(0.5f, std::min(2.f, ini.getf("text_scale", 1.f)));
     const float sizeScale = std::max(0.5f, std::min(2.f, ini.getf("size_scale", 1.f)));
 #define X(v, d, k) th::v = std::max(0.f, std::min(0.3f, ini.getf(k, th::v)));
-    KEROSENE_THEME_SIZES(X)
+    COOKIETRAINER_THEME_SIZES(X)
 #undef X
     for (float* t : {&th::TextTitle, &th::TextRow, &th::TextDesc, &th::TextSmall, &th::TextFooter}) *t *= textScale;
     for (float* t : {&th::BannerH, &th::TitleH, &th::CrumbH, &th::RowH, &th::FooterRowH}) *t *= sizeScale;
@@ -504,7 +504,7 @@ bool reservedKey(int vk, std::string* who) {
     }
     return false;
 }
-// A key you picked that Kerosene keeps: one it can use, and not one the emulator has (it would do both).
+// A key you picked that Cookie Trainer keeps: one it can use, and not one the emulator has (it would do both).
 static bool pickedKey(int vk) { return vk && !keyName(vk).empty() && !reservedKey(vk, nullptr); }
 int autoHotkey(Hotkey h) {
     const Layer l = layer();
@@ -899,7 +899,7 @@ int logoTex() {
         const float pw = be32(16), ph = be32(20);  // PNG IHDR
         if (pw > 0.f && ph > 0.f) g_logoAspect = pw / ph;
         else g_logo = -1;
-        util::log(g_logo >= 0 ? "banner.png loaded" : "Kerosene\\banner.png not found: drawing the wordmark");
+        util::log(g_logo >= 0 ? "banner.png loaded" : "CookieTrainer\\banner.png not found: drawing the wordmark");
     }
     return g_logo;
 }
@@ -908,7 +908,7 @@ int titleTex(Menu& m) {
     return m.tex;
 }
 
-// ---- Pricedown headings: one PNG per character from Kerosene\pricedown (tools\make_pricedown_glyphs.py) ----
+// ---- Pricedown headings: one PNG per character from CookieTrainer\pricedown (tools\make_pricedown_glyphs.py) ----
 namespace pd {
 enum Set { White, Gold };
 struct Glyph { float adv = 0.f, width = 0.f; int tex[2] = {-1, -1}; };
@@ -948,7 +948,7 @@ bool ready() {
         }
     }
     if (glyphs >= 90) g_state = 1;
-    else util::log("Kerosene\\pricedown\\ letters missing: headings use the overlay font");
+    else util::log("CookieTrainer\\pricedown\\ letters missing: headings use the overlay font");
     return g_state > 0;
 }
 
@@ -1270,23 +1270,23 @@ void drawMenu() {
         drawImage(logo, SnapX(x + (w - lw) * 0.5f), SnapY(y + (th::BannerH - lh) * 0.45f), lw, lh, g_alpha);
     } else {
         float cx = x + w * 0.5f, cy = y + th::BannerH * 0.46f;
-        text("KEROSENE", cx + PX(3), cy + PY(3), 0.044f, WithA(acc2, 0xB0), 1);
-        text("KEROSENE", cx, cy, 0.044f, acc, 1);
+        text("COOKIE TRAINER", cx + PX(3), cy + PY(3), 0.044f, WithA(acc2, 0xB0), 1);
+        text("COOKIE TRAINER", cx, cy, 0.044f, acc, 1);
     }
     if (g_look.version)
-        text("v" KEROSENE_VERSION_STRING, x + w - PX(8), y + th::BannerH - PY(12), th::TextFooter - 0.001f, WithA(th::TextDim, 0xC0), 2);
-    // kerosene.gg, bottom left opposite the version, on every theme: "kerosene" in soft white, ".gg" in the
+        text("v" COOKIETRAINER_VERSION_STRING, x + w - PX(8), y + th::BannerH - PY(12), th::TextFooter - 0.001f, WithA(th::TextDim, 0xC0), 2);
+    // The name, bottom left opposite the version, on every theme: "cookie" in soft white, "trainer" in the
     // accent, under a soft accent glow. Two-tone without measuring text: the whole name is drawn in the accent,
-    // then "kerosene" over it from the same left edge, which covers the same glyphs exactly. The glow is still
+    // then "cookie" over it from the same left edge, which covers the same glyphs exactly. The glow is still
     // (a pulsing one changed the draw list every frame, so the overlay repainted all the time) and four copies.
     if (g_look.site) {
-        const char* site = "kerosene.gg";
+        const char* site = "cookie trainer";
         const float sx = SnapX(x + PX(9)), sy = SnapY(y + th::BannerH - PY(12)), sz = th::TextFooter - 0.001f;
         const uint32_t glow = WithA(acc, 0x3A);
         static const int kOff[4][2] = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
         for (const auto& o : kOff) text(site, sx + PX(float(o[0])), sy + PY(float(o[1])), sz, glow, 0);
         text(site, sx, sy, sz, WithA(acc, 0xFF), 0);
-        text("kerosene", sx, sy, sz, 0xF4EEFFFF, 0);
+        text("cookie", sx, sy, sz, 0xF4EEFFFF, 0);
     }
     if (snowOn) xmas::snowCap(x, y, w);
     hgrad(x, y + th::BannerH - PY(2), w, PY(2), acc, acc2);

@@ -1,4 +1,4 @@
-// Kerosene - clothes off the ped you control, through the game's own MetaPed code (0.9.2, GitHub issue #13).
+// Cookie Trainer - clothes off the ped you control, through the game's own MetaPed code (0.9.2, GitHub issue #13).
 //
 // Why the wardrobe's Take Off Everything did nothing: it cleared the inventory's worn flags and then respawned the
 // character (rebuildStoryCharacter), and the respawn dressed it again from its outfit: the clothes were back about a
@@ -22,7 +22,7 @@
 // basebottoms: never removed, and a ped without both (some models wear their skin in their clothes) only loses its
 // accessories. Underwear and swimwear come off too; hair, face, eyes, teeth, nails and every category not listed here stay.
 // Same build only (PE timestamp and image size), every routine's first bytes checked, every call and read under SEH.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <algorithm>
 #include <cstring>
@@ -188,7 +188,7 @@ bool check() {
     if (pe < 0x40 || pe > 0x1000 || !readable(g_base + pe, 0x60)) { g_why = "game image unreadable"; return false; }
     memcpy(&stamp, reinterpret_cast<const void*>(g_base + pe + 8), 4);
     memcpy(&size, reinterpret_cast<const void*>(g_base + pe + 0x18 + 0x38), 4);
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) { g_why = "needs game build 1.0.2.1"; return false; }
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) { g_why = "needs game build 1.0.2.1"; return false; }
     if (!same(kResolveRva, kResolveSig, sizeof kResolveSig) || !same(kMetaRva, kMetaSig, sizeof kMetaSig) ||
         !same(kRemoveRva, kRemoveSig, sizeof kRemoveSig)) {
         g_why = "the game's MetaPed routines aren't where 1.0.2.1 has them";

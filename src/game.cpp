@@ -1,4 +1,4 @@
-// Kerosene - the game layer. Everything that touches natives in a non-obvious way lives here.
+// Cookie Trainer - the game layer. Everything that touches natives in a non-obvious way lives here.
 //
 // Facts this file relies on (sources in README "Research notes"):
 //  * Entities are 16-byte script references (two cells); "all zero" means none.
@@ -8,7 +8,7 @@
 //    by comparing the gameplay camera's rotation with the direction from the camera to the player.
 //  * Every native call is guarded by ViceHook (a fault is caught and returns zeros), so probing a native
 //    whose layout is unknown cannot crash the game, but results are always validated before use.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace game {
 
@@ -105,7 +105,7 @@ static void saveOriginal() {
     ini.load(util::dataDir() + L"state.ini");
     ini.set("original_ped", g_original.valid() ? util::fmt("%016llX:%016llX", (unsigned long long)g_original.a, (unsigned long long)g_original.b) : "");
     ini.set("original_char", g_original.valid() ? util::fmt("%08X", g_originalChar) : "");
-    ini.save(util::dataDir() + L"state.ini", "# Kerosene runtime state (used to recover after a hot reload)\n");
+    ini.save(util::dataDir() + L"state.ini", "# Cookie Trainer runtime state (used to recover after a hot reload)\n");
 }
 static void loadOriginal() {
     static bool done = false;
@@ -443,7 +443,7 @@ bool deleteEntity(Entity& e) {
 }
 
 // ---- creation ---------------------------------------------------------------------------------------
-// What Kerosene made, so World's Clear Area can tell it from the game's own mission entities (Kerosene makes its
+// What Cookie Trainer made, so World's Clear Area can tell it from the game's own mission entities (Cookie Trainer makes its
 // spawns mission entities too, so they don't despawn). Pruned of what no longer exists as it grows.
 static std::vector<Entity> g_ours;
 static void remember(const Entity& e) {
@@ -451,7 +451,7 @@ static void remember(const Entity& e) {
         g_ours.erase(std::remove_if(g_ours.begin(), g_ours.end(), [](const Entity& o) { return !exists(o); }), g_ours.end());
     if (g_ours.size() < 512) g_ours.push_back(e);
 }
-bool spawnedByKerosene(const Entity& e) {
+bool spawnedByCookieTrainer(const Entity& e) {
     for (const Entity& o : g_ours)
         if (o == e) return true;
     return false;

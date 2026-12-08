@@ -1,11 +1,11 @@
-// Kerosene - Noclip: fly your character, or the vehicle you're in, through walls, ground and everything else.
+// Cookie Trainer - Noclip: fly your character, or the vehicle you're in, through walls, ground and everything else.
 //
 // Unlike the detached freecam this really moves you: the gameplay camera keeps following, your character (and
 // vehicle) turn see-through, and when you switch it off you're released right where you are.
 // Each frame the flown entity is frozen, has no collision, faces the camera and is placed at a position we keep
 // ourselves (so the game can't pull it back). If something else moves it (a teleport, a bookmark), noclip
 // carries on from there. You stay invincible until you land after switching it off, so a high exit can't kill you.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace noclip {
 namespace {
@@ -49,7 +49,7 @@ void saveState(bool on) {
     util::Ini ini;
     ini.load(util::dataDir() + kStateFile);
     ini.seti("noclip_active", on ? 1 : 0);
-    ini.save(util::dataDir() + kStateFile, "# Kerosene runtime state (used to recover after a hot reload)\n");
+    ini.save(util::dataDir() + kStateFile, "# Cookie Trainer runtime state (used to recover after a hot reload)\n");
 }
 
 float toRad(float v) { return game::rotIsDegrees() ? v * 0.01745329252f : v; }

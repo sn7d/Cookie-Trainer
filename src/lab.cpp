@@ -1,9 +1,9 @@
-// Kerosene - developer lab: a command file for testing features in a running game without a menu.
+// Cookie Trainer - developer lab: a command file for testing features in a running game without a menu.
 //
-// Write commands to mods\Kerosene\lab.run (one per line); they run in order on the worker fiber each time
+// Write commands to mods\CookieTrainer\lab.run (one per line); they run in order on the worker fiber each time
 // the file changes. Results go to ViceHook.log, prefixed "lab:". Nothing here runs unless that file exists.
 //
-//   shot NAME            save the game window as Kerosene\lab\NAME.bmp (960 px wide)
+//   shot NAME            save the game window as CookieTrainer\lab\NAME.bmp (960 px wide)
 //   key VK MS            hold a key (hex or decimal virtual-key code) for MS milliseconds
 //   wait MS              wait
 //   state                log the player ped, its model, position, camera position, visibility
@@ -62,7 +62,7 @@
 //   blipclear [clear]    REMOVE_BLIP every lab blip, by pointer as in GTA V and RDR2 (or _CLEAR_BLIP by id with "clear")
 //   bg spawn N | bg state | bg dismiss | bg enemy [N] [armed] | bg jump M   bodyguards (see the bg branch below)
 //   bg trace [on|off]        log each guard's fight every 2 s (bg fight: our target, the game's target, firing, in that fight)
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #ifndef _WIN32
 namespace lab { void tick(double) {} }  // the simulator has no window, input or files to watch

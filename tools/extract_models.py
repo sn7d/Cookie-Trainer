@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Kerosene - rebuild data/vehicles.txt and data/peds.txt from YOUR OWN GTA VI game files.
+"""Cookie Trainer - rebuild data/vehicles.txt and data/peds.txt from YOUR OWN GTA VI game files.
 
 Uses vicerpf (https://github.com/0x000NULL/vicerpf), an RPF9 archive tool, to list every entry of
 every archive in your game folder, then:
@@ -14,8 +14,8 @@ The plugin turns each name into the game's 64-bit model key itself (low 64 bits 
 MurmurHash3_x64_128, seed 0, of the lower-case name - checked against all 327 vehicle keys of the
 game's model table), and checks each one in game before it lists it.
 
-Usage (Windows, from the Kerosene folder):
-    python tools\\extract_models.py "D:\\Games\\GTA6" --out "%LOCALAPPDATA%\\victory\\mods\\Kerosene"
+Usage (Windows, from the CookieTrainer folder):
+    python tools\\extract_models.py "D:\\Games\\GTA6" --out "%LOCALAPPDATA%\\victory\\mods\\CookieTrainer"
     python tools\\extract_models.py "D:\\Games\\GTA6" --vicerpf C:\\tools\\vicerpf.exe --out data
 
 Options:
@@ -160,13 +160,13 @@ def main():
     cats = categorize(vehicles, frag_archive)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "vehicles.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Kerosene vehicle list, extracted from your game files by tools/extract_models.py\n")
+        f.write("# Cookie Trainer vehicle list, extracted from your game files by tools/extract_models.py\n")
         for c in ORDER + sorted(set(cats) - set(ORDER)):
             for v in cats.get(c, []):
                 f.write(f"{c}|{v}\n")
     peds = sorted(kits | {"player_story000_00"})
     with open(os.path.join(a.out, "peds.txt"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("# Kerosene ped list, extracted from your game files by tools/extract_models.py\n")
+        f.write("# Cookie Trainer ped list, extracted from your game files by tools/extract_models.py\n")
         by = defaultdict(list)
         for k in peds:
             by[ped_category(k)].append(k)

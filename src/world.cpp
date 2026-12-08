@@ -1,5 +1,5 @@
-// Kerosene - World controls, Time & Weather, Mission.
-#include "kerosene.h"
+// Cookie Trainer - World controls, Time & Weather, Mission.
+#include "cookietrainer.h"
 
 namespace world {
 namespace {
@@ -14,10 +14,10 @@ const char* const kClearNames[] = {"25 m", "50 m", "100 m", "250 m"};
 const char* const kClearWhatNames[] = {"Everything", "Peds", "Vehicles"};
 const char* const kGravity[] = {"Normal", "Low", "Very Low", "None"};
 // CLEAR_AREA takes (position, radius, flags) as in RDR2, whose known flag names include PROJECTILES 0x1,
-// BROADCAST 0x80000 and AMBIENT_POPULATION 0x100000. Up to 0.9.0 Kerosene passed 0, and Clear Area did nothing
+// BROADCAST 0x80000 and AMBIENT_POPULATION 0x100000. Up to 0.9.0 Cookie Trainer passed 0, and Clear Area did nothing
 // visible in game. 0x0B5C0583 is the value gta6master (MIT) passes, taken from a reference trainer; it carries
 // the ambient population and projectile bits. Not yet confirmed in game here: the sweep below does the work
-// either way, with the deletion Kerosene's spawner already uses (tested).
+// either way, with the deletion Cookie Trainer's spawner already uses (tested).
 constexpr int kClearAreaFlags = 0x0B5C0583;
 std::vector<Entity> g_frozen;
 std::vector<Ped> g_rioters;
@@ -86,10 +86,10 @@ bool yours(const Ped& p, const Vehicle& mine) {
 // A story mission's own character or vehicle. IS_ENTITY_A_MISSION_ENTITY can't tell: in game (2026-12-06) it was
 // true for all 18 ordinary peds and vehicles around you, so GTA VI's ambient population is script-owned, and the
 // game's CLEAR_AREA spared them all too. The population type tells: GTA V's ePopulationType has 7 = mission and
-// 1-5 = the random kinds (permanent, parked, patrol, scenario, ambient). What Kerosene spawned is never one.
+// 1-5 = the random kinds (permanent, parked, patrol, scenario, ambient). What Cookie Trainer spawned is never one.
 constexpr uint32_t kPopMission = 7;
 bool storyMission(const Entity& e) {
-    return g_spareMission && !game::spawnedByKerosene(e) && ENTITY::GET_ENTITY_POPULATION_TYPE(e) == kPopMission;
+    return g_spareMission && !game::spawnedByCookieTrainer(e) && ENTITY::GET_ENTITY_POPULATION_TYPE(e) == kPopMission;
 }
 
 // For the log: how many of each population type, and how many say "mission entity" (one line per Clear Area).
@@ -100,18 +100,18 @@ std::string census(const std::vector<Entity>& all) {
         const uint32_t t = ENTITY::GET_ENTITY_POPULATION_TYPE(e);
         if (t < 16) ++types[t]; else ++other;
         mission += ENTITY::IS_ENTITY_A_MISSION_ENTITY(e) ? 1 : 0;
-        ours += game::spawnedByKerosene(e) ? 1 : 0;
+        ours += game::spawnedByCookieTrainer(e) ? 1 : 0;
     }
     std::string s = "population types";
     for (int t = 0; t < 16; ++t)
         if (types[t]) s += util::fmt(" %d:%d", t, types[t]);
     if (other) s += util::fmt(" other:%d", other);
-    return s + util::fmt(", mission-entity flag %d, Kerosene's %d", mission, ours);
+    return s + util::fmt(", mission-entity flag %d, Cookie Trainer's %d", mission, ours);
 }
 
 // ---- Clear Area ----
 // Kept: you and yours (above), your current and last vehicle and, with Spare Story Missions on, a story mission's
-// own peds and vehicles (storyMission). What you spawned with Kerosene goes too. A vehicle carrying a kept ped is
+// own peds and vehicles (storyMission). What you spawned with Cookie Trainer goes too. A vehicle carrying a kept ped is
 // kept with it.
 struct Cleared {
     int peds = 0, vehs = 0, kept = 0;
@@ -242,7 +242,7 @@ int buildWorld() {
               "Everything: peds, vehicles, and (with Experimental Options on) the game's own area clear for fires, "
               "projectiles and debris. Peds: people only. Vehicles: vehicles and the people in them.")
         .action("Clear Area",
-                "Removes the peds and vehicles around you, also the ones you spawned with Kerosene. Keeps you, your "
+                "Removes the peds and vehicles around you, also the ones you spawned with Cookie Trainer. Keeps you, your "
                 "bodyguards, anyone riding with you and your current and last vehicle. The notification says how many "
                 "went. New ones keep arriving: set the densities to None to keep it empty.",
                 [] { clearNow(); })
@@ -283,7 +283,7 @@ int buildWorld() {
     return id;
 }
 
-// Lab: `area R [FLAGS]` runs only the game's CLEAR_AREA with those flags (default Kerosene's) and logs how many of
+// Lab: `area R [FLAGS]` runs only the game's CLEAR_AREA with those flags (default Cookie Trainer's) and logs how many of
 // the peds and vehicles within R it removed, to settle which flags do what in game.
 void labArea(float r, uint32_t flags) {
     const Ped me = game::me();

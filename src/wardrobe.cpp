@@ -1,11 +1,11 @@
-// Kerosene - wardrobe: the story characters' clothing, hair and cosmetics through the game's own inventory.
+// Cookie Trainer - wardrobe: the story characters' clothing, hair and cosmetics through the game's own inventory.
 //
 // GTA VI keeps Jason's and Lucia's clothes as inventory items (the same item database the shops sell from):
 //   root ─ character (item 0x4F31C2D3, one per story character) ─ wardrobe (0x350BCC77 in slot 0x3DABBFA7)
 //        ─ every clothing / cosmetic item the character owns, in its category slot, flag byte +0x28 = worn.
 // Reading that tree tells exactly what the character has on; _INVENTORY_EQUIP_ITEM_WITH_GUID puts an owned item
 // on, and VI_GIVE_ITEM_TO_PED_ASYNC adds one the character doesn't own yet.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace wardrobe {
 namespace {
@@ -236,7 +236,7 @@ std::string wornIn(int cat) {
     return out;
 }
 
-// Outfits: lists of worn item ids per character, in Kerosene\outfits.ini.
+// Outfits: lists of worn item ids per character, in CookieTrainer\outfits.ini.
 std::wstring outfitsPath() { return util::dataDir() + L"outfits.ini"; }
 void saveOutfits(const util::Ini& ini) {
     util::Ini clean;  // only jason_* / lucia_* keys (an early 0.4.0 build wrote its header without a newline)
@@ -244,7 +244,7 @@ void saveOutfits(const util::Ini& ini) {
         const std::string& k = kv.first;
         if ((k.rfind("jason_", 0) == 0 || k.rfind("lucia_", 0) == 0) && k.find(' ') == std::string::npos) clean.set(k, kv.second);
     }
-    clean.save(outfitsPath(), "# Kerosene saved outfits: the item ids each character wears (Wardrobe > Outfits)\n");
+    clean.save(outfitsPath(), "# Cookie Trainer saved outfits: the item ids each character wears (Wardrobe > Outfits)\n");
 }
 void clearStoryOutfit();
 uint32_t charHash();

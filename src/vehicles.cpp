@@ -1,9 +1,9 @@
-// Kerosene - Vehicle spawner and vehicle options.
+// Cookie Trainer - Vehicle spawner and vehicle options.
 //
 // Spawning goes through ViceHook's spawnVehicle (the game's async creation task, pinned until it
 // completes: tried in game 2026-12-01). Model keys are 64-bit, built from model names
 // (util::modelKey), and the list only shows models the game accepts (models::validateSome).
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <map>
 
@@ -11,7 +11,7 @@ namespace vehicles {
 namespace {
 // ---- spawner state ----
 bool g_spawnInside = true, g_despawnPrev = true, g_showRejected = false;
-int g_place = 0;        // 0 Beside You (Kerosene's own clearance search), 1 On the Road (the game's road nodes, EXP)
+int g_place = 0;        // 0 Beside You (Cookie Trainer's own clearance search), 1 On the Road (the game's road nodes, EXP)
 int g_limit = 20;       // Despawn Previous off: the most spawned vehicles kept (the oldest goes first)
 Vehicle g_last;
 std::vector<Vehicle> g_spawned;  // what this spawner made that may still exist, oldest first
@@ -24,7 +24,7 @@ double g_nextPrune = 0;
 // newest is kept, so a second click while the first car is still coming makes one car, not two.
 struct Request { uint64_t key; std::string label; std::string setup; };  // setup: vehicles.txt's 4th column (vpresets)
 
-// Versions (0.9.2): the preset Kerosene put on each car it made or changed, so capturing it keeps it.
+// Versions (0.9.2): the preset Cookie Trainer put on each car it made or changed, so capturing it keeps it.
 struct Version { Vehicle v; uint32_t preset; };
 std::vector<Version> g_versions;
 std::map<uint64_t, int> g_presetTurn;  // model key ^ row name -> the next of the row's presets
@@ -470,7 +470,7 @@ void captureCurrent() {
     // livery), so the key alone gave the plain car back. Its kit's presets and its parts are saved with it, under a
     // name you give it; spawned again, the preset that gives those parts is applied.
     vpresets::Setup s;
-    s.preset = presetOf(v);              // a preset Kerosene put on it, if it did
+    s.preset = presetOf(v);              // a preset Cookie Trainer put on it, if it did
     s.presets = vpresets::possible(v);   // else the one of its kit's presets that gives its parts, found when spawned
     s.items = vpresets::items(v);
     util::log("capture %s: kit 0x%08X, %zu parts, %zu presets, preset 0x%08X", name.c_str(), vpresets::kitOf(v), s.items.size(),

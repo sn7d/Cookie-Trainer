@@ -1,7 +1,7 @@
-// Kerosene - Detached freecam and Ghost Observer.
+// Cookie Trainer - Detached freecam and Ghost Observer.
 //
 // Script camera mode (EXP): CREATE_CAMERA + RENDER_SCRIPT_CAMS. The camera-type hash GTA VI scripts pass
-// is not public, so Kerosene tries a few (DEFAULT_SCRIPTED_CAMERA first, as in GTA V) and checks that the
+// is not public, so Cookie Trainer tries a few (DEFAULT_SCRIPTED_CAMERA first, as in GTA V) and checks that the
 // camera really renders (IS_CAM_RENDERING, or the rendered camera sitting where we put it). The hash that
 // works is saved in settings.ini (freecam_cam_hash); you can also set one you captured with the ViceHook
 // console ("trace CREATE_CAMERA" during a cutscene).
@@ -10,7 +10,7 @@
 // Mouse look: the keyboard is blocked from the game while flying but the mouse isn't, so the gameplay
 // camera keeps turning with the mouse; the freecam follows its rotation changes. Pad sticks and triggers
 // are read through util::padState (ViceHook only blocks the d-pad, A and B).
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace freecam {
 namespace {
@@ -39,7 +39,7 @@ void saveState(bool on) {
     ini.load(util::dataDir() + kStateFile);
     ini.seti("freecam_active", on ? 1 : 0);
     ini.seti("freecam_mode", int(g_mode));
-    ini.save(util::dataDir() + kStateFile, "# Kerosene runtime state (used to recover after a hot reload)\n");
+    ini.save(util::dataDir() + kStateFile, "# Cookie Trainer runtime state (used to recover after a hot reload)\n");
 }
 
 float toGame(float deg) { return game::rotIsDegrees() ? deg : deg * 0.01745329252f; }

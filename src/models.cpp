@@ -1,12 +1,12 @@
-// Kerosene - vehicle and ped model lists.
+// Cookie Trainer - vehicle and ped model lists.
 //
-// Lists come from Kerosene\vehicles.txt and Kerosene\peds.txt ("category|name" or "category|name|0xKEY"),
+// Lists come from CookieTrainer\vehicles.txt and CookieTrainer\peds.txt ("category|name" or "category|name|0xKEY"),
 // with a built-in copy as fallback. Each name becomes the game's 64-bit model key (util::modelKey).
 // In game, every model is checked once (IS_MODEL_A_VEHICLE / IS_MODEL_A_PED with the full key, a few per
 // frame); the menu hides models the game rejects, so the list on screen only holds models that exist in
 // your game build. Checking starts only after a known-good model passes, so a check made while the game
 // is still loading can't reject everything.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include "models_default.inc"
 

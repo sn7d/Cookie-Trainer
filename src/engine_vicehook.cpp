@@ -1,8 +1,8 @@
-// Kerosene - the engine on ViceHook: the only place engine:: calls become ViceHook natives.
+// Cookie Trainer - the engine on ViceHook: the only place engine:: calls become ViceHook natives.
 //
 // A new hook gets its own engine_<hook>.cpp with these same functions; features don't change.
 // Numbers that belong to one game build come from src/builds/, never from here.
-#include "kerosene.h"
+#include "cookietrainer.h"
 #include "builds/builds.h"
 
 #include <algorithm>

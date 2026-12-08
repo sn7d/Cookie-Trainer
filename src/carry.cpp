@@ -1,4 +1,4 @@
-// Kerosene - weapon carry limits: how many weapons of each kind the player character may carry.
+// Cookie Trainer - weapon carry limits: how many weapons of each kind the player character may carry.
 //
 // GTA VI lets Jason and Lucia carry 2 long guns, 2 handguns and 1 weapon of a third, limited kind
 // (research\weapons\NOTES.md). The room check counts against three numbers in the character's weapon inventory.
@@ -20,10 +20,10 @@
 //     +0x244 the third kind (default +0x248 = 1)                 read by the room check at RVA 0x1614B50
 //   The room check (RVA 0x1614B50) compares the number carried of the weapon's kind against these, nothing else.
 // Long guns go through the game's own native (it takes the game's lock). The other two are plain numbers that only
-// grow here; lowering them back is a plain write too, so Kerosene never makes the game take weapons away
+// grow here; lowering them back is a plain write too, so Cookie Trainer never makes the game take weapons away
 // (the game's own setters remove the extra ones when a limit drops).
 // Found by letilav0/VISE (MIT, docs/re-deep/inventory-weapons-combat-1.0.2.1); checked again for this file.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <cstring>
 
@@ -105,7 +105,7 @@ bool check() {
         g_why = "the game image can't be read";
         return false;
     }
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) {
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) {
         g_why = util::fmt("needs game build 1.0.2.1 (this one is %08X)", stamp);
         return false;
     }

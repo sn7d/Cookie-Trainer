@@ -8,7 +8,7 @@ variants of a ped model work (Peds menu).
 
 Leads from other projects (not tried in game unless noted):
 - letilav0/VISE (`docs/re-deep/player-swap-and-mods-1.0.2.1.md`, `discovered-unnamed-natives`): story-character outfit natives
-  _SET_PERSCHAR_OUTFIT 0x12E2F421D207632D (character hash, outfit hash) and its getter 0x8213FCAC2369AA2B. Kerosene's lab
+  _SET_PERSCHAR_OUTFIT 0x12E2F421D207632D (character hash, outfit hash) and its getter 0x8213FCAC2369AA2B. Cookie Trainer's lab
   command `pout CHAR [OUTFIT]` already calls both, so the probe is `pout 0x<character hash>` to read, then with an outfit hash.
   Others listed there: _COPY_PED_OUTFIT_TO_COLLECTION, _INSERT_OUTFIT_COLLECTION_ITEM, _REQUEST_OUTFIT_FROM_MODEL.
 - Travers' closed-source trainers claim to wear any clothing item by name (colour variants, full outfits, situational outfits), so
@@ -87,7 +87,7 @@ What the 1.0.2.1 executable has for dressing a ped from an item (static analysis
   0x027A9940 (one category), 0x027A9AA0 (a list of categories: Take Off Everything). Pieces are added by the look
   build above, not by MetaPed calls.
 
-What Kerosene does now (wardrobe.cpp `finishLook` / `dressLive`): worn flags as before, clear the story outfit, take the
+What Cookie Trainer does now (wardrobe.cpp `finishLook` / `dressLive`): worn flags as before, clear the story outfit, take the
 clothing categories off (metaped, as Take Off Everything, waiting until they're gone), then the dress call for every
 worn piece but the body, and wait up to 3 s for the look to settle (components compared by category and definition).
 Success: clothing is back when any worn piece is clothing. Otherwise the old respawn, once, with a message; three
@@ -113,7 +113,7 @@ script callback (0x01C17700 looks it up in the calling script's program; a plugi
 they can't be used from a plugin.
 What's used instead: **0x01CF4740 (CPed*, null)**, which RESURRECT_PED runs (0x02963850): look inventory type 2,
 tied to the ped (0x01AD8A60), filled from the ped's own inventory and wardrobe (0x02772770 with no item), built with
-the game's own completion callbacks that put it on the ped. Kerosene calls it directly (signature
+the game's own completion callbacks that put it on the ped. Cookie Trainer calls it directly (signature
 `41 57 41 56 56 57 55 53 48 81 EC C8 02 00 00 48 89 CF 48 85 D2`, guarded), waits for the look to settle, and if the
 piece you changed didn't change, strips (metaped) and re-dresses once more; then the respawn. Log line:
 `wardrobe: re-dress Jason: clothing A -> B, changed|unchanged[ (second try, clothes off first)], ok|FAILED`.

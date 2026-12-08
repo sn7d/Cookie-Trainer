@@ -1,4 +1,4 @@
-// Kerosene - Animations: every scenario animation set in the game, played on you or on peds around you.
+// Cookie Trainer - Animations: every scenario animation set in the game, played on you or on peds around you.
 //
 // GTA VI plays its ambient and player animations through scenarios: a scenario info (data/scenario/info/*.zmt,
 // keyed by name hash) picks conditional anim groups (data/scenario/conditionalanims) that play the clip
@@ -6,7 +6,7 @@
 // clip dictionaries it plays ("ambient@scenarios@stand@dance@techno@..." -> Dance / "Techno ..."). Individual
 // clips can't be played on their own in this build: the clip-playing native takes a script object whose layout
 // is reflection-driven (see CHANGELOG), so scenarios are the way in.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace anims {
 namespace {

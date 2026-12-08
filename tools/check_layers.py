@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Kerosene layer check: which source files are on the engine, and how much hook code the rest still has.
+"""Cookie Trainer layer check: which source files are on the engine, and how much hook code the rest still has.
 
     python tools/check_layers.py            # report
     python tools/check_layers.py --strict   # also exit 1 if an engine file reaches for the hook
 
-An engine file includes "core.h" / "engine.h" and not "kerosene.h". The compiler already stops it from calling
+An engine file includes "core.h" / "engine.h" and not "cookietrainer.h". The compiler already stops it from calling
 natives; this also catches hook headers or raw ids sneaking in. Adapters (engine_*.cpp) are the hook layer by
 design and are listed separately.
 """
@@ -15,7 +15,7 @@ NATIVE = re.compile(r'\b(AICOVERPOINT|AITRANSPORT|ANIMSCENE|ATTRIBUTE|AUDIO|CAM|
                     r'INTERIOR|INVENTORY|LAW|MAP|MISC|NETWORK|OBJECT|PAD|PATHFIND|PED|PLAYER|SCRIPT|STREAMING|TASK|'
                     r'VEHICLE|WEAPON|WATER|_UNNAMED)::[A-Z_]')
 RAW = re.compile(r'vh::invoke|nativeCall\(|nativeInit\(')
-HOOK_HEADERS = ('"kerosene.h"', '"natives.h"', '"main.h"', '"types.h"', '"nativecaller.h"')
+HOOK_HEADERS = ('"cookietrainer.h"', '"natives.h"', '"main.h"', '"types.h"', '"nativecaller.h"')
 
 def main():
     strict = '--strict' in sys.argv

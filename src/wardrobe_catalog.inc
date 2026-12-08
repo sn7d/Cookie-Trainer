@@ -429,7 +429,7 @@ static const char* const kStr[] = {
     "Kendricks 55 Baseball Jersey",
     "White & Navy",
     "Kenny Brewster Parrot T-Shirt",
-    "Kerosene Tuesday Cropped Tank",
+    "Cookie Trainer Tuesday Cropped Tank",
     "Honey",
     "Key Lento Palms T-Shirt",
     "Faded Blue",

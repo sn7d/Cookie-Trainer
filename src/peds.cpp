@@ -1,4 +1,4 @@
-// Kerosene - Peds: spawn any ped beside you, or become one. Story characters. Outfits.
+// Cookie Trainer - Peds: spawn any ped beside you, or become one. Story characters. Outfits.
 //
 // The spawner and the model changer share the ped list (peds.txt, every category). Spawning uses the same
 // creation path as bodyguards (game::createPed). Clothing for Jason and Lucia is the Wardrobe.
@@ -9,7 +9,7 @@
 //   _GET_PERSCHAR_PED_INDEX). ScriptHook VI confirmed that path in game for player_jason (run 39).
 // Clothing, hair and cosmetics for Jason and Lucia are the Wardrobe (wardrobe.cpp). Numbered outfit
 // variants of any other ped (a_m_..._00 -> _01) are outfitVariant(), used by the NPC Inspector.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace peds {
 namespace {

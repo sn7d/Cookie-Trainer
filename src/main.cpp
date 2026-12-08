@@ -1,7 +1,7 @@
-// Kerosene - entry point. Two script fibers: the UI fiber (input, menu, per-frame features, HUD) never
-// waits; the worker fiber (jobs.cpp) runs anything that has to wait for the game. Only one copy of Kerosene runs a
+// Cookie Trainer - entry point. Two script fibers: the UI fiber (input, menu, per-frame features, HUD) never
+// waits; the worker fiber (jobs.cpp) runs anything that has to wait for the game. Only one copy of Cookie Trainer runs a
 // game (instance.cpp): any other copy's UI fiber waits in instance::waitForTurn and does nothing.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 HMODULE g_module = nullptr;
 bool g_unloaded = false;
@@ -58,8 +58,9 @@ void uiMain() {
         return;
     }
     started = true;
-    instance::waitForTurn();  // another copy of Kerosene may already run this game: then nothing below runs
+    instance::waitForTurn();  // another copy of Cookie Trainer may already run this game: then nothing below runs
     srand(GetTickCount());
+    const int migrated = util::migrateFromKerosene();  // before anything reads the data folder
     settingsm::load();
     speedometer::load();
     visuals::load();
@@ -71,12 +72,13 @@ void uiMain() {
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();
     const std::string key = ui::keyName(ui::hotkey(ui::Hotkey::Menu));
-    util::log("v%s ready (game %u, ViceHook %06X, %s): %s opens the menu", KEROSENE_VERSION_STRING, ver, getHookVersion(),
+    util::log("v%s ready (game %u, ViceHook %06X, %s): %s opens the menu", COOKIETRAINER_VERSION_STRING, ver, getHookVersion(),
               ui::layerName(), key.c_str());
-    if (ver != KEROSENE_GAME_BUILD)
-        util::toast("Kerosene v%s: untested game build %u (made for " KEROSENE_GAME_BUILD_STR ")", KEROSENE_VERSION_STRING, ver);
+    if (ver != COOKIETRAINER_GAME_BUILD)
+        util::toast("Cookie Trainer v%s: untested game build %u (made for " COOKIETRAINER_GAME_BUILD_STR ")", COOKIETRAINER_VERSION_STRING, ver);
     else
-        util::toast("Kerosene v%s ready: %s opens the menu (pad: RB + d-pad left)", KEROSENE_VERSION_STRING, key.c_str());
+        util::toast("Cookie Trainer v%s ready: %s opens the menu (pad: RB + d-pad left)", COOKIETRAINER_VERSION_STRING, key.c_str());
+    if (migrated) util::toast("Brought over your Kerosene settings, bookmarks and outfits (%d files)", migrated);
 
     bool recovered = false;
     double last = util::now();

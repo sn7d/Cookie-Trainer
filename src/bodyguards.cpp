@@ -1,4 +1,4 @@
-// Kerosene - Bodyguards: armed peds that follow you, ride with you and fight for you.
+// Cookie Trainer - Bodyguards: armed peds that follow you, ride with you and fight for you.
 //
 // Built on the engine (engine.h), not on the hook: no natives, no hook types, no build numbers here.
 //
@@ -128,7 +128,7 @@ double g_nextTrace = 0;
 // The game's police relationship group (GTA V's name, the same hash in this game). A ped made in it is a police
 // model, and a police model can't be a bodyguard (research/bodyguards/POLICE.md): the game won't let it fight
 // police, and when the police come for you it goes after you, whatever group, law flags or combat profile it is
-// given. Kerosene doesn't hire or recruit one.
+// given. Cookie Trainer doesn't hire or recruit one.
 uint32_t copSide() {
     static const uint32_t h = util::joaat("COP");
     return h;
@@ -143,7 +143,7 @@ void save() {
     util::Ini ini;
     ini.load(util::dataDir() + L"state.ini");
     ini.set("bodyguards", v);
-    ini.save(util::dataDir() + L"state.ini", "# Kerosene runtime state (used to recover after a hot reload)\n");
+    ini.save(util::dataDir() + L"state.ini", "# Cookie Trainer runtime state (used to recover after a hot reload)\n");
 }
 
 bool isGuard(const Handle& e) {
@@ -284,7 +284,7 @@ void markFoe(const Handle& p, double now, bool ordered = false, bool refresh = t
     g_foes.push_back({p, now, ordered});
 }
 
-// Who is with you. Someone in your ped group (another script's bodyguards, a second copy of Kerosene's squad) is
+// Who is with you. Someone in your ped group (another script's bodyguards, a second copy of Cookie Trainer's squad) is
 // never a foe. Someone in your relationship group (your story partner) is not one for shooting or for fighting
 // a guard, only for actually fighting or hurting you or a guard. Asked only of peds about to be marked.
 struct YourSide {

@@ -1,4 +1,6 @@
-# Kerosene features
+# Cookie Trainer features
+
+> Version numbers below 1.0.0 in this file are [Kerosene](https://github.com/ACDevkit/Kerosene) releases: Cookie Trainer is built from Kerosene 0.9.2-alpha.
 
 Status of every requested feature. Badges: no badge = checked in game, **EXP** = native exists but arguments unconfirmed, **N/A** = no native in 1.0.2.1. See the [README](../README.md) for install and controls.
 
@@ -25,7 +27,7 @@ Status of every requested feature. Badges: no badge = checked in game, **EXP** =
 | 18 | One-click Ghost Observer | Done (F9, changeable): freeze + invisible + everyone & police ignore + freecam |
 | 19 | Detached freecam, WASD + mouse | Script camera: EXP, checked in game and remembered. If none renders: no-clip fallback (tested natives) |
 | 20 | Freecam speed & FOV | Done (FOV applies in script-camera mode) |
-| 21 | Hide menu HUD for OBS | Done: Clean Recording Mode (F8, changeable) hides every Kerosene drawing and notification. The game's own HUD can't be hidden (no natives) |
+| 21 | Hide menu HUD for OBS | Done: Clean Recording Mode (F8, changeable) hides every Cookie Trainer drawing and notification. The game's own HUD can't be hidden (no natives) |
 | 22 | Coordinate bookmarks | Done: `bookmarks.txt`, name / rename / overwrite / delete, waypoint, coordinates (`X Y Z`, or `X Y` to land on the ground, 0.9.2). Since 0.9.2 every teleport lands on the ground or the water once it has loaded, usually in about half a second, and never leaves you under the map |
 | 23 | Game speed presets 0.1 / 0.25 / 0.5 / 1.0 | Done, plus a fine slider |
 | 24 | Time-of-day scrubber, weather presets | Done. 0.9.2: all 165 weather types the game can set (33 in the main list, the rest under More Weather Types), forced at once and persistent, Keep This Weather (stops the game's weather updates), wind, lightning, Rain (EXP: the game's rain modules) and Snow (EXP: the game's hail drops on a rainy sky plus its unused snow level, on 1.0.2.1). The argument meanings come from the game's own SET_WEATHER_TYPE handler (research/weather/NOTES.md); the new way is checked in the simulator, the in-game test is research/weather/weather_test_lab.run.txt |

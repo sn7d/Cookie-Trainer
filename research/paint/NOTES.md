@@ -49,7 +49,7 @@ not in the trace. Paint needs a look at those blocks.
 Test: test_apply.cmd / test_revert.cmd (ViceConsole.run) fit one preview set, then put the originals back.
 
 ## Session 3 result (18:14): parked
-From a plugin (Kerosene lab, outside the shop, Jason's car, the same entity reference the shop used), 0x5F92 /
+From a plugin (Cookie Trainer lab, outside the shop, Jason's car, the same entity reference the shop used), 0x5F92 /
 0xBAF4 / 0xF8D9 ran without a fault but did nothing: the reads returned no value (the result cell kept the
 argument) and the car didn't change. They likely only work while the shop script has the car in its
 customization state. Paint (0xA94B, data block) was never callable. Parked as N/A, 2026-12-04.
@@ -85,7 +85,7 @@ Sources: letilav0/VISE `docs/re-deep/vehicle-paints-cosmetics-1.0.2.1.md`, `docs
   If the component is missing the natives silently do nothing, which is what we saw.
 Probe, `src/vehmods.cpp` + lab `vmod` (read only unless you pass add / remove): logs whether the car has a mod component
 and each slot read through the game's function and through the native. Run it sitting in (1) Jason's own car and (2) a
-car spawned from Kerosene. If the component pointer is 0 for a car, the natives can't work on that car (then the fix is
+car spawned from Cookie Trainer. If the component pointer is 0 for a car, the natives can't work on that car (then the fix is
 getting the game to create the component, e.g. `SET_VEHICLE_MOD_KIT`, 0x3A33F4F946FA55EE, vehicle, kit id). If it exists,
 `vmod add 0x587B20F4` (nitrous) is the first fit to try; the log shows the slot before and after.
 Parts and paint stay N/A in the menu until that probe passes.

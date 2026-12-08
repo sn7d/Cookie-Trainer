@@ -1,4 +1,4 @@
-// Kerosene - the wallet: read and change story-mode cash through the game's own inventory code.
+// Cookie Trainer - the wallet: read and change story-mode cash through the game's own inventory code.
 //
 // Why this and not a native: GTA VI has no MONEY:: natives, SET_PED_MONEY writes a separate 16-bit carried-cash
 // field, and scanning memory for the wallet froze the game (research\cash\NOTES.md). The balance is an int64 on
@@ -17,7 +17,7 @@
 //  - nothing here runs until you press a menu row (or a lab command). No hooks, no scanning, no timer.
 // The cash on the HUD redraws on the next real purchase; the game's own bookkeeping (the four balance getters)
 // is re-read after a write and the HUD's "wallet updated" message is posted, as the game's own handler does.
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -138,7 +138,7 @@ bool check() {
         g_why = "the game image can't be read";
         return false;
     }
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) {
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) {
         g_why = util::fmt("needs game build 1.0.2.1 (this one is %08X)", stamp);
         return false;
     }

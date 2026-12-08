@@ -1,4 +1,4 @@
-# Kerosene weapon list: 0xHASH|English name (from the game's own weapon text table; the menu shows only
+# Cookie Trainer weapon list: 0xHASH|English name (from the game's own weapon text table; the menu shows only
 # hashes the running game accepts as weapons, IS_WEAPON_VALID). Add lines to add weapons.
 0x7D031916|.22 LR
 0xD733B1A7|.338 Magnum

@@ -1,4 +1,4 @@
-// Kerosene - Speedometer: the speed of the vehicle you're in, drawn on screen. On the engine (core.h + engine.h
+// Cookie Trainer - Speedometer: the speed of the vehicle you're in, drawn on screen. On the engine (core.h + engine.h
 // only, no hook code; see ENGINE.md).
 //
 // The number is the game's own physics speed (engine::entity::speed: GET_ENTITY_SPEED, m/s), read once a frame

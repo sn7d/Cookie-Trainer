@@ -1,13 +1,13 @@
-// Kerosene - NPC Inspector (director mode).
+// Cookie Trainer - NPC Inspector (director mode).
 //
 // Selection: a scan of nearby peds (game::nearbyPeds: GET_PED_NEARBY_PEDS with its layout validated in
 // game, or GET_CLOSEST_PED ring sampling), cycled with Next / Previous, or the ped you aim at
 // (GET_ENTITY_PLAYER_IS_FREE_AIMING_AT, tested in game by ViceMenu).
 // Marker: GTA VI has no script drawing natives, so the marker is drawn on ViceHook's overlay at the
-// ped's head, projected with GET_SCREEN_COORD_FROM_WORLD_COORD (or Kerosene's own projection).
+// ped's head, projected with GET_SCREEN_COORD_FROM_WORLD_COORD (or Cookie Trainer's own projection).
 // Tasks: GTA VI added arguments to the task natives; the values used are the neutral ones (0 / -1) and
 // are marked EXP until confirmed in game. Animations have no task native in this build (no TASK_PLAY_ANIM).
-#include "kerosene.h"
+#include "cookietrainer.h"
 
 namespace npc {
 namespace {
@@ -18,7 +18,7 @@ Ped g_sel;
 double g_nextScan = 0;
 int g_weaponSet = 0;
 int g_scenario = 0;
-std::vector<std::pair<std::string, uint32_t>> g_scenarios;  // Kerosene\scenarios.txt
+std::vector<std::pair<std::string, uint32_t>> g_scenarios;  // CookieTrainer\scenarios.txt
 
 int selIndex() {
     for (size_t i = 0; i < g_list.size(); ++i)
@@ -205,11 +205,11 @@ int buildMenu() {
             TASK::CLEAR_PED_TASKS(g_sel, FALSE, FALSE);
         }).exp()
         .list("Scenario", &g_scenario, scen,
-              "Scenarios from Kerosene\\scenarios.txt. Their GTA VI names aren't public yet: capture real ones with the "
+              "Scenarios from CookieTrainer\\scenarios.txt. Their GTA VI names aren't public yet: capture real ones with the "
               "ViceHook console (trace TASK_START_SCENARIO*) and add them there.")
         .action("Play Scenario", "Start the scenario above on the selected ped.", [] {
             if (!needSel()) return;
-            if (g_scenarios.empty()) return util::notify("No scenarios in Kerosene\\scenarios.txt yet");
+            if (g_scenarios.empty()) return util::notify("No scenarios in CookieTrainer\\scenarios.txt yet");
             hold(g_sel);
             TASK::TASK_START_SCENARIO_IN_PLACE_HASH(g_sel, g_scenarios[size_t(g_scenario)].second, 0, TRUE, 0, -1.0f, FALSE);
         }).exp()

@@ -1,7 +1,7 @@
-# Kerosene's layers
+# Cookie Trainer's layers
 
 ```
-features (bodyguards.cpp, ...)      what the menu does: plain C++, Kerosene's own words and types
+features (bodyguards.cpp, ...)      what the menu does: plain C++, Cookie Trainer's own words and types
    |  core.h + engine.h only
 engine.h                            the interface: everything a feature needs from the game
    |
@@ -10,7 +10,7 @@ engine_vicehook.cpp                 the adapter: engine calls -> ViceHook native
 builds/  (build_data.h, bNNN.h)     numbers that belong to one game build, picked at runtime
 ```
 
-Files still on the old path include `kerosene.h` (core.h + ViceHook + `game::`) and call natives directly.
+Files still on the old path include `cookietrainer.h` (core.h + ViceHook + `game::`) and call natives directly.
 They keep working; move each one over when you next work on it. `python tools/check_layers.py` shows where
 things stand.
 
@@ -26,12 +26,12 @@ hook or the game build changes.
 
 ## Move a feature onto the engine
 
-1. Swap `#include "kerosene.h"` for `#include "core.h"` + `#include "engine.h"`.
+1. Swap `#include "cookietrainer.h"` for `#include "core.h"` + `#include "engine.h"`.
 2. Compile. Every error is a hook call: find or add the engine function that does that job.
 3. A new engine function goes in `engine.h` (declaration, in game terms) and `engine_vicehook.cpp` (the
    natives it takes, copied from the feature so the behaviour doesn't change).
-4. If the feature's public API in `kerosene.h` uses hook types, move it to the "features on the engine" part of
-   `core.h` with engine types, and add a one-line overload in `kerosene.h` for hook-side callers
+4. If the feature's public API in `cookietrainer.h` uses hook types, move it to the "features on the engine" part of
+   `core.h` with engine types, and add a one-line overload in `cookietrainer.h` for hook-side callers
    (see `bodyguards::isBodyguard`).
 5. `python tools/check_layers.py --strict`, then build and test in game.
 
