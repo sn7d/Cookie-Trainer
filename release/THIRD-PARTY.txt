@@ -1,0 +1,81 @@
+Third-party material in Cookie Trainer
+======================================
+
+Kerosene (MIT) - https://github.com/ACDevkit/Kerosene
+  Cookie Trainer is built from Kerosene 0.9.2-alpha by ACDevkit and the Kerosene contributors: the menu, the game
+  code, the build tables, the installer and the simulator are theirs, changed and extended here.
+  Licence: CookieTrainer-LICENSE.txt (it carries Kerosene's copyright line).
+
+ViceHook (MIT) - https://github.com/0x000NULL/vicehook
+  ViceHook.dll and, in the larp zip, bin\xinput1_4.dll (ViceHook's loader for larp) are built from the
+  larp-support branch of https://github.com/ACDevkit/vicehook: ViceHook 0.3.2 plus larp support
+  and SDL 3 pads, offered upstream as a pull request.
+  Licence: ViceHook-LICENSE.txt. Its own third-party notes: ViceHook-NOTICE.md.
+
+GTA VI NativeDB from ScriptHook VI (CC BY 4.0) - https://github.com/modpapi/scripthook-vi
+  Native names and signatures, through ViceHook's natives.h, compiled into CookieTrainer.asi.
+  https://creativecommons.org/licenses/by/4.0/
+
+Wallet method (MIT) - KillianG/gta6-mod-sdk (src/game/wallet.cpp) and letilav0/VISE
+  (plugins/vise-menu/src/scarlett_runtime.cpp). Add Cash / Set Cash follow their finding of how to reach the cash
+  inventory item through the game's own functions: the item, the buckets and the function addresses for game build
+  1.0.2.1, and KillianG's byte checks before any call. Cookie Trainer's code (src/wallet.cpp) is its own.
+  https://github.com/KillianG/gta6-mod-sdk  https://github.com/letilav0/VISE
+
+Weapon carry limits (MIT) - letilav0/VISE (docs/re-deep/inventory-weapons-combat-1.0.2.1) and KillianG/gta6-cheat-menu.
+  Loadouts and the lab's carry commands use VISE's finding of the weapon give request and the carry-limit fields
+  for game build 1.0.2.1 (CInventory + 0x190: long guns +0x234, handguns +0x238, the third kind +0x244), and
+  KillianG's notes on what the game does with a weapon past the limit. Rechecked against the game exe; Cookie Trainer's
+  code (src/weapons.cpp, src/carry.cpp) is its own. https://github.com/letilav0/VISE  https://github.com/KillianG/gta6-cheat-menu
+
+First-person view method (MIT) - ChuangHoward902/first-person-native
+  First Person uses its finding for game build 1.0.2.1: the camera component's view-mode fields (+0x98 current,
+  +0xA8 requested, 2 = first person) and the call at RVA 0x4224457 that passes the component to the view-mode
+  switch. Cookie Trainer's code (src/firstperson.cpp) is its own. https://github.com/ChuangHoward902/first-person-native
+
+Clear Area flags (MIT) - oakboat/gta6master (src/game_features.cpp, src/world_features.cpp)
+  World > Clear Area passes CLEAR_AREA the flags 0x0B5C0583 that gta6master passes (taken there from a reference
+  trainer), and Pedestrian Density also holds the ambient ped density native 0x1DF591DA54F2AAC0 as gta6master does.
+  Cookie Trainer's code (src/world.cpp) is its own. https://github.com/oakboat/gta6master
+
+Model names (MIT) - ViceViewerVI / OpenVI-CE public GTA VI name list.
+  CookieTrainer\vehicles.txt and CookieTrainer\peds.txt.
+
+Blip natives and names (MIT) - openrage, https://github.com/ragetools/openrage
+  Game Minimap Blips use what openrage's GTA VI NativeDB and name lists (assets/gta6_script_names) record for
+  game build 1.0.2.1: the blip natives' arguments as the game's scripts pass them, and the blip style, icon and
+  modifier names Cookie Trainer hashes. No openrage code is included.
+
+MinHook (BSD 2-Clause) - https://github.com/TsudaKageyu/minhook
+  Linked into ViceHook.dll. Copyright (C) 2009-2017 Tsuda Kageyu.
+
+GTA VI, Grand Theft Auto and Vice City are trademarks of Take-Two Interactive. Cookie Trainer is not
+affiliated with or endorsed by Rockstar Games or Take-Two. No game code, data or assets are included.
+
+GTA VI Landmarks Data (CC BY 4.0)
+  Copyright (C) 2025-2026 GTADB.ORG and contributors - https://map.gtadb.org
+  Used for: the positions in CookieTrainer\locations.txt.
+  Changes: reformatted for Cookie Trainer, regions and categories added, only places with a position kept.
+  License: https://creativecommons.org/licenses/by/4.0/
+
+Tabler Icons (MIT) - https://tabler.io/icons
+  Copyright (c) 2020-2026 Pawel Kuna. The main menu's section icons and the Favorites star
+  (CookieTrainer\icons\*.png) are drawn from its glyphs by tools/make_icons.py.
+  Licence text: tools/fonts/tabler-icons-LICENSE.txt in the source.
+
+Poppins (SIL Open Font License 1.1) - https://github.com/itfoundry/Poppins
+  Copyright 2020 The Poppins Project Authors. The theme headings and wordmarks (CookieTrainer\glyphs\poppins,
+  CookieTrainer\styles) are pictures drawn with it by tools/make_style_assets.py; the font itself isn't included.
+
+Font Awesome Free (icons: CC BY 4.0) - https://fontawesome.com
+  Copyright (c) Fonticons, Inc. The Weapons icon (a pistol) in CookieTrainer\icons is drawn from its glyph
+  by tools/make_icons.py. License: https://creativecommons.org/licenses/by/4.0/
+  Licence text: tools/fonts/fontawesome-LICENSE.txt in the source.
+
+The theme lettering below is drawn into pictures (CookieTrainer\glyphs, CookieTrainer\styles) by
+tools/make_style_assets.py; none of these fonts is included. Each is under the SIL Open Font License 1.1,
+whose text is next to the font in tools/fonts in the source.
+  Courier Prime - Copyright 2015 The Courier Prime Project Authors. Receipt and Case File themes.
+  VT323 - Copyright 2011 The VT323 Project Authors. Flip Phone theme.
+  Archivo Black - Copyright 2017 The Archivo Black Project Authors. Trainer Facts theme.
+  Overpass - Copyright 2016 The Overpass Project Authors. Highway theme.
