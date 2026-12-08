@@ -903,6 +903,33 @@ int buildDamage() {
     return id;
 }
 
+// Go to Specialist Shop: which kind of shop suits the vehicle you're in, from its model's category.
+struct ShopKind { const char* flag; const char* what; };
+ShopKind specialistFor(Vehicle v) {
+    const models::Model* m = v.valid() ? models::find(models::VEHICLES, game::modelOf(v)) : nullptr;
+    const std::string c = m ? m->category : std::string();
+    if (c == "Motorcycles & Bicycles") return {"shop-bike", "motorcycle shop"};
+    if (c == "Boats") return {"shop-boat", "marina"};
+    if (c == "Planes" || c == "Helicopters") return {"shop-air", "hangar"};
+    if (c == "Trailers & Trains") return {nullptr, "no shop for this vehicle"};
+    return {"shop-car", "customs shop"};
+}
+std::string shopValue(const char* flag) {  // "Ziggy's Auto Body Shop, 1.2 km"
+    if (!flag) return "-";
+    float d = 0.f;
+    const int i = locations::nearest(flag, &d);
+    if (i < 0) return "none";
+    return locations::nameOf(i) + (d >= 1000.f ? util::fmt(", %.1f km", d / 1000.f) : util::fmt(", %d m", int(d)));
+}
+void goShop(const char* flag, const char* what) {
+    Vehicle v = needVehicle();
+    if (!v.valid()) return;
+    if (!flag) return util::notify("There's no shop for this vehicle");
+    const int i = locations::nearest(flag, nullptr);
+    if (i < 0) return util::notify("No %s in locations.txt", what);
+    locations::goTo(i);
+}
+
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
@@ -911,6 +938,21 @@ int buildOptions() {
         .link("Performance", perf, "Engine and speed: engine power, top speed, a speed boost, an instant stop.")
         .link("Appearance", look, "How the car looks: paint and trim, dirt, headlights, indicators, doors and windows.")
         .link("Damage & Repair", dmg, "Repair it, make it indestructible, choose what can't break, or wreck it on purpose.")
+        .action("Go to Repair Shop", "Takes you, in the vehicle you're in, to the nearest body shop or auto repair "
+                "garage, to fix it or get it resprayed there. The value is the one it picks and how far it is. Shops come from "
+                "locations.txt (flag shop-repair): add your own the same way, and use Locations > Fix Last Location if you land "
+                "off.", [] { goShop("shop-repair", "repair shop"); })
+        .val([] { return shopValue("shop-repair"); })
+        .action("Go to Specialist Shop", "Takes you, in the vehicle you're in, to the nearest shop for that kind of vehicle: "
+                "a customs shop for a car, the motorcycle shop for a bike, a marina for a boat, a hangar or airfield for a plane "
+                "or helicopter. The value is the one it picks.", [] {
+            const ShopKind k = specialistFor(game::vehicle());
+            goShop(k.flag, k.what);
+        })
+        .val([] {
+            const Vehicle v = game::vehicle();
+            return v.valid() ? shopValue(specialistFor(v).flag) : std::string("get in a vehicle");
+        })
         .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
         .action("Remove Tracker", "Takes the tracker off the car you're in (any car: one you spawned, stole or own) with the "

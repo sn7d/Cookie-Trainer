@@ -11,6 +11,8 @@ never touches online play.
 
 Version **1.0.0-alpha**, in progress. Built from Kerosene 0.9.2-alpha.
 
+![The seven Cookie Trainer themes](docs/previews/themes.png)
+
 ## Install
 
 You need a Windows PC with one of the emulators above, running GTA VI 1.0.2.1.
@@ -57,7 +59,8 @@ Start the game. A notification says **"Cookie Trainer ... ready"** and names the
 Everything else is under **Menu Settings**:
 
 - **Hotkeys:** pick a row, then press the new key. They're stored in `CookieTrainer\settings.ini`.
-- **Accent Color:** the built-in themes, plus your own from `CookieTrainer\themes\*.ini` (see `themes\README.txt`).
+- **Theme:** seven looks of its own (Cookie Box, Receipt, Tabloid, Trainer Facts, Highway, Case File, Flip Phone),
+  the six classic accent colours, and your own from `CookieTrainer\themes\*.ini` (see `themes\README.txt`).
 - **Menu position and size**, and **Clean Recording Mode** (hides everything the menu draws, for OBS).
 - **Diagnostics:** checks every feature's natives live in your game.
 
@@ -73,6 +76,7 @@ Ocean Drive doesn't detect a PlayStation pad on its own, so start DS4Windows or 
 | Change a value, page a long list | Left / Right | d-pad left / right |
 | Select | Enter | A (cross) |
 | Back | Backspace | B (circle) |
+| Star a row for Favorites | Space | X (square) |
 | Ghost Observer | F9 (F4 under larp) | |
 | Noclip | F11 | |
 | First Person | F5 (F12 under larp) | |
@@ -88,8 +92,17 @@ Rows can carry a badge:
 
 ## Features
 
+The main menu has a section for each job, each with its own icon: Favorites, Player, Cash / BuckMe, Wanted Level,
+Movement, Weapons, Vehicle Spawner, Vehicle Options, Locations, Teleport & Bookmarks, Wardrobe, Animations, Peds,
+NPC Inspector, Bodyguards, Camera & Freecam, World, Time & Weather, Visuals, Story & Mission and Menu Settings.
+
+- **Favorites:** star any row with Space (pad X) and it's on the Favorites page at the top of the menu, kept between
+  sessions. Starred vehicles, peds and places work straight from there.
 - **Vehicles:** all 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions.
-  Each car lands in a clear spot, without a tracker. You also get repair, indestructible, engine power and top speed.
+  Each car lands in a clear spot, without a tracker. **Vehicle Options** has three pages: Performance (engine power,
+  top speed, boost), Appearance (factory paint and trim, dirt, headlights, indicators, doors, windows) and Damage &
+  Repair (repair, indestructible, health, what can't break, or wreck it). Go to Repair Shop and Go to Specialist Shop
+  take you and your car to the nearest body shop, or to customs, the bike shop, a marina or a hangar.
 - **Peds:** spawn any of 2,319 peds, or become one with the model changer.
 - **Player and weapons:** god mode, invisibility, wanted level, noclip and first person. Also cash (EXP), every weapon
   by name, infinite ammo, explosive rounds, one-hit kills and saved loadouts.
@@ -97,13 +110,12 @@ Rows can carry a badge:
 - **Wardrobe:** Jason's and Lucia's full catalog of 6,311 pieces. Changes apply where they stand, and you can save
   outfits.
 - **Teleport:** 1,414 named locations, your own bookmarks and the waypoint. You always land on the ground.
-- **World and director tools:** freecam, Ghost Observer, slow motion, time of day, every weather type, clearing an
+- **World and director tools:** freecam, field of view, Ghost Observer, slow motion, time of day, every weather type, clearing an
   area, freezing traffic and riots. Also NPC Inspector and 1,424 scenario animations.
-- **Custom themes**, and support for keyboard and Xbox / PlayStation pads.
+- **Seven themes**, custom themes, and support for keyboard and Xbox / PlayStation pads.
 
-**Coming in 1.0.0** (being built on this branch): a new glass look, Favorites (Space or pad X stars a row), Search the
-whole menu, Remember toggles across restarts, Auto-drive to waypoint (EXP), a Garage for saved cars, Profiles and a
-first-start tour.
+**Still coming in 1.0.0:** button prompts for keyboard, Xbox and DualSense, Search the whole menu, Remember toggles
+across restarts, Auto-drive to waypoint (EXP), a Garage for saved cars, Profiles and a first-start tour.
 
 Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 Version numbers below 1.0.0 in the docs are Kerosene releases.
@@ -126,6 +138,8 @@ Version numbers below 1.0.0 in the docs are Kerosene releases.
   `sdk\vicehook`. The bundled `ViceHook.dll` is the [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) build.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.
+- [Tabler Icons](https://tabler.io/icons) (MIT) and [Font Awesome Free](https://fontawesome.com) (CC BY 4.0): the
+  section icons. Poppins, Courier Prime, VT323, Archivo Black and Overpass (SIL OFL 1.1): the theme lettering.
 - [GTA VI Landmarks Data](https://map.gtadb.org) (CC BY 4.0) by gtadb.org and contributors: the positions in
   `locations.txt`.
 - [arcalone](https://github.com/arcalone), [KillianG/gta6-mod-sdk](https://github.com/KillianG/gta6-mod-sdk),

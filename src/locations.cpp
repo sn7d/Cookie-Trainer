@@ -11,6 +11,7 @@
 //    shift + scale + rotation (least squares), so a handful of fixes corrects the whole map.
 #include "cookietrainer.h"
 
+#include <cmath>
 #include <map>
 
 namespace locations {
@@ -245,6 +246,23 @@ void load() {
 }
 
 int menuId() { return g_root; }
+
+// Vehicle Options > Go to Repair Shop / Specialist Shop: the closest place carrying a flag (shop-repair, shop-car...).
+int nearest(const std::string& flag, float* dist) {
+    const Vector3 at = game::coords(game::mover());
+    int best = -1;
+    float bd = 1e30f;
+    for (size_t i = 0; i < g_locs.size(); ++i) {
+        if (!hasFlag(g_locs[i], flag.c_str())) continue;
+        const Vector3 t = target(g_locs[i]);
+        const float dx = t.x - at.x, dy = t.y - at.y, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = int(i); }
+    }
+    if (dist) *dist = best < 0 ? 0.f : std::sqrt(bd);
+    return best;
+}
+std::string nameOf(int i) { return i < 0 || i >= int(g_locs.size()) ? std::string() : g_locs[size_t(i)].name; }
+bool goTo(int i) { return go(i); }
 
 bool teleportTo(const std::string& idOrName) {
     const std::string q = util::lower(util::trim(idOrName));

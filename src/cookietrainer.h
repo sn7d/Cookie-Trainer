@@ -248,6 +248,9 @@ void load();
 int buildMenu();
 int menuId();
 bool teleportTo(const std::string& idOrName);  // the menu's teleport, by id (L1234) or exact name (lab, simulator)
+int nearest(const std::string& flag, float* dist);  // the closest place with this flag (shop-repair...), -1 none
+std::string nameOf(int i);
+bool goTo(int i);                                   // teleport there (you and the vehicle you're in)
 std::vector<std::string> ids(const std::string& category);  // every id, or those of one category (lab tpcheck)
 // lab tpcheck: teleport to each place of a category (part of its name, "" for all; or one id), stand 1.5 s, and log
 // whether you landed and stayed on top. Worker fiber only. Returns the summary line.

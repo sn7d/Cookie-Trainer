@@ -819,7 +819,23 @@ int main() {
       CHECK(selectRow("Next Paint & Trim") && selectRow("Apply Custom Paint"), "paint rows on Appearance"); }
     tap(VK_BACK); frames(3);
     CHECK(open("Performance") && selectRow("Engine Power") && selectRow("Top Speed Boost"), "Performance has engine power and top speed");
-    tap(VK_BACK); tap(VK_BACK); frames(3);
+    tap(VK_BACK); frames(3);
+    { const std::vector<std::string> repair = {"Body Shop", "Auto Repair", "Autocare", "Repair & Salvage", "Garage"},
+                                     custom = {"Customs"};
+      auto said = [&](const std::vector<std::string>& names, size_t from) {
+          for (size_t i = from; i < g_notes.size(); ++i) if (g_notes[i].find("Teleported to") != std::string::npos)
+              for (auto& n : names) if (g_notes[i].find(n) != std::string::npos) return true;
+          return false; };
+      const uint64_t car = g_playerVeh; const float x0 = W[car].x, y0 = W[car].y;
+      size_t notes = g_notes.size();
+      CHECK(selectRow("Go to Repair Shop"), "found Go to Repair Shop"); tap(VK_RETURN); frames(240);
+      CHECK(g_playerVeh == car && (W[car].x != x0 || W[car].y != y0) && said(repair, notes),
+            "Go to Repair Shop: you and your car go to the nearest body shop or auto repair");
+      notes = g_notes.size();
+      CHECK(selectRow("Go to Specialist Shop"), "found Go to Specialist Shop"); tap(VK_RETURN); frames(240);
+      CHECK(g_playerVeh == car && said(custom, notes), "Go to Specialist Shop: a car goes to a customs shop");
+      W[car].x = x0; W[car].y = y0; }
+    tap(VK_BACK); frames(3);
 
     printf("== hold-to-scroll never skips a row\n");
     CHECK(open("Peds"), "opened Peds");

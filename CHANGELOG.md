@@ -39,6 +39,9 @@ Added
   Dents, Wheels Stay On, Unbreakable Lights, Parts Stay On, Fuel Tank Protected, and Burst All Tyres (EXP), Smash
   Windows, Break Off Doors, Engine Smoking and Explode Vehicle. Your settings carry over to each car you get into;
   one you haven't touched leaves the car as the game made it. Custom RGB paint is still N/A (see KNOWN-LIMITS).
+- **Go to Repair Shop / Go to Specialist Shop** (Vehicle Options): you and the vehicle you're in go to the nearest body
+  shop or auto repair, or to the nearest shop for that kind of vehicle (customs for a car, the motorcycle shop, a marina,
+  a hangar or airfield). The shops are places in `locations.txt` with a `shop-*` flag; add your own the same way.
 
 ## 0.9.2-alpha (2026-12-07), Kerosene
 

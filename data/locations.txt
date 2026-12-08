@@ -5,6 +5,8 @@
 #   They are community-placed and approximate until checked in game: use Locations > Fix Last Location
 #   to save the exact spot (locations_fixes.txt), which also corrects every other position.
 # Flags: enterable, unconfirmed, may-not-exist, closed, demolished, under-construction.
+#   Shops for Vehicle Options > Go to Repair Shop / Go to Specialist Shop: shop-repair (body shops, auto repair),
+#   shop-car (car customs), shop-bike (motorcycles), shop-boat (marinas, boatyards), shop-air (hangars, airfields).
 # Add your own: any line in this format. Lines starting with # are ignored.
 L1848|-3450.3|5626.2|0|Counties & Wilderness|Kelly County|Nature & Landmarks||"Ambrosia Hill"|Kelly County
 L1850|-4182.4|3961.5|0|Counties & Wilderness|Kelly County|Transport||"Bridge Ridge"|Kelly County
@@ -17,7 +19,7 @@ L528|-5263.4|5579.0|0|Counties & Wilderness|Kelly County|Nature & Landmarks||"Mo
 L1927|-5709.8|3553.4|0|Counties & Wilderness|Kelly County|Nature & Landmarks||"Starlet Hill"|Kelly County
 L1852|-3644.0|4661.2|0|Counties & Wilderness|Kelly County|Nature & Landmarks||"Thrillbilly Hill"|Kelly County
 L833|-4425.9|5357.0|0|Counties & Wilderness|Kelly County|Entertainment & Leisure|unconfirmed|Abandoned Observatory|Kelly County
-L1542|-4257.0|5549.9|0|Counties & Wilderness|Kelly County|Transport||Airfield|Kelly County
+L1542|-4257.0|5549.9|0|Counties & Wilderness|Kelly County|Transport|shop-air|Airfield|Kelly County
 L4798|-4398.4|5579.6|0|Counties & Wilderness|Kelly County|Businesses & Other||Avery Allen & Co. Aviation Services|Kelly County
 L2755|-7610.0|1943.3|0|Counties & Wilderness|Kelly County|Businesses & Other||Berth|Kelly County
 L3445|-8061.9|2734.6|0|Counties & Wilderness|Kelly County|Nature & Landmarks||Borrachero Sound|Kelly County
@@ -52,7 +54,7 @@ L2031|-1265.8|3898.1|0|Counties & Wilderness|Leonard County|Industrial & Utiliti
 L2032|-424.7|3054.9|0|Counties & Wilderness|Leonard County|Businesses & Other||Crys|Leonard County
 L1000|-1975.2|4731.9|0|Counties & Wilderness|Leonard County|Nature & Landmarks||Lake Leonida|Leonard County
 L3751|257.2|4140.5|0|Counties & Wilderness|Leonard County|Nature & Landmarks||Leith River|Leonard County
-L1565|-1572.9|3338.7|0|Counties & Wilderness|Leonard County|Transport|unconfirmed|Private Airfield|Leonard County
+L1565|-1572.9|3338.7|0|Counties & Wilderness|Leonard County|Transport|unconfirmed,shop-air|Private Airfield|Leonard County
 L3749|155.9|5289.8|0|Counties & Wilderness|Leonard County|Nature & Landmarks||Sharktooth Island|Leonard County
 L3914|-2410.6|5962.2|0|Counties & Wilderness|Leonard County|Businesses & Other||The Free State of Henry Perculay|Leonard County
 L1310|-557.3|3883.8|0|Counties & Wilderness|Leonard County|Nature & Landmarks|unconfirmed|Tybee Canal|Leonard County
@@ -88,10 +90,10 @@ L1063|529.7|-2650.1|0|Counties & Wilderness|Leonida (unspecified)|Entertainment 
 L1340|-5298.0|6315.9|0|Counties & Wilderness|Lummox County|Nature & Landmarks||"Maple Syrup Hill"|Lummox County
 L1550|-2560.8|6297.3|0|Counties & Wilderness|Lummox County|Nature & Landmarks||"Mount Leonida"|Lummox County
 L3305|-3020.6|7061.1|0|Counties & Wilderness|Lummox County|Nature & Landmarks||"Mount Redhill"|Lummox County
-L1560|-3606.7|7822.9|0|Counties & Wilderness|Lummox County|Transport|unconfirmed|Airfield|Lummox County
+L1560|-3606.7|7822.9|0|Counties & Wilderness|Lummox County|Transport|unconfirmed,shop-air|Airfield|Lummox County
 L3905|-2817.4|6156.4|0|Counties & Wilderness|Lummox County|Homes & Apartments||Boulder Cabin|Switchback Point, Lummox County
 L1999|-3892.8|8590.5|0|Counties & Wilderness|Lummox County|Industrial & Utilities|unconfirmed|Carter Mining Co.|Lummox County
-L5597|-3651.8|7212.8|0|Counties & Wilderness|Lummox County|Transport||Colton Garage|Lummox County
+L5597|-3651.8|7212.8|0|Counties & Wilderness|Lummox County|Transport|shop-repair|Colton Garage|Lummox County
 L1831|-1398.3|6969.4|0|Counties & Wilderness|Lummox County|Industrial & Utilities|unconfirmed|Dam?|Lummox County
 L1563|-2877.7|6824.3|0|Counties & Wilderness|Lummox County|Industrial & Utilities||Dawson Dam|Lummox County
 L844|-4515.2|6258.3|0|Counties & Wilderness|Lummox County|Nature & Landmarks|unconfirmed|Domed Hills|Lummox County
@@ -118,7 +120,7 @@ L530|-3430.5|6370.6|0|Counties & Wilderness|Lummox County|Nature & Landmarks||Mo
 L3817|-3233.6|6844.6|0|Counties & Wilderness|Lummox County|Entertainment & Leisure||Mount Kalaga National Park Visitor Center|Lummox County
 L5432|-3774.8|7062.3|0|Counties & Wilderness|Lummox County|Homes & Apartments||Oak Cabin|Lummox County
 L3436|-4520.8|8752.9|0|Counties & Wilderness|Lummox County|Nature & Landmarks||Okchiloha Bay|Lummox County
-L2598|-1174.5|7619.5|0|Counties & Wilderness|Lummox County|Nature & Landmarks|unconfirmed|Overkeel Boatyard & Marina|Lummox County
+L2598|-1174.5|7619.5|0|Counties & Wilderness|Lummox County|Nature & Landmarks|unconfirmed,shop-boat|Overkeel Boatyard & Marina|Lummox County
 L3435|-2161.4|8929.4|0|Counties & Wilderness|Lummox County|Nature & Landmarks||Partridge Bay|Lummox County
 L2647|-3746.7|6955.7|0|Counties & Wilderness|Lummox County|Nature & Landmarks||Pike River|Lummox County
 L5430|-3687.8|7045.0|0|Counties & Wilderness|Lummox County|Homes & Apartments||Pine Cabin|Lummox County
@@ -144,7 +146,7 @@ L4452|-5282.9|8117.8|0|Counties & Wilderness|Lummox County|Nature & Landmarks||W
 L1007|-7282.0|-3915.0|0|Counties & Wilderness|Mariana County|Nature & Landmarks||"Mariana Island"|Mariana County
 L255|-645.9|-3249.7|0|Counties & Wilderness|Mariana County|Transport|unconfirmed|"Stiltsville Bridge"|Mariana County
 L1461|-3605.9|-7928.2|0|Counties & Wilderness|Mariana County|Nature & Landmarks||"Vake Island"|Mariana County
-L1568|-4106.5|-2917.1|0|Counties & Wilderness|Mariana County|Transport||Airfield|Mariana County
+L1568|-4106.5|-2917.1|0|Counties & Wilderness|Mariana County|Transport|shop-air|Airfield|Mariana County
 L4469|-3283.3|-3865.7|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Atlee River|Mariana County
 L3441|-5332.8|-1699.8|0|Counties & Wilderness|Mariana County|Businesses & Other||Big Pine|Mariana County
 L4472|-4573.7|-2161.8|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Big Pine Creek|Mariana County
@@ -167,7 +169,7 @@ L1559|-6054.3|-4910.2|0|Counties & Wilderness|Mariana County|Homes & Apartments|
 L4596|-3584.2|-2789.9|0|Counties & Wilderness|Mariana County|Entertainment & Leisure||Marshland Animal Park|Mariana County
 L3442|-6193.7|-442.2|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Nehrling River|Mariana County
 L4471|-4803.3|-2795.7|0|Counties & Wilderness|Mariana County|Nature & Landmarks||North Heron River|Mariana County
-L4483|-3989.9|-2999.2|0|Counties & Wilderness|Mariana County|Transport||Paradise Garage|Mariana County
+L4483|-3989.9|-2999.2|0|Counties & Wilderness|Mariana County|Transport|shop-repair|Paradise Garage|Mariana County
 L4482|-3983.4|-3061.8|0|Counties & Wilderness|Mariana County|Hotels & Motels||Paradise Motel|Mariana County
 L3448|-3716.4|-3085.2|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Pelican River|Mariana County
 L3439|-5773.6|-6359.9|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Permit Keys|Mariana County
@@ -175,7 +177,7 @@ L828|-6630.1|-6611.9|0|Counties & Wilderness|Mariana County|Emergency & Governme
 L2033|-8082.5|-5418.8|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Riquezas Keys|Mariana County
 L4477|-4695.2|-3505.3|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Shell Bayou|Mariana County
 L3451|-2413.8|-4859.3|0|Counties & Wilderness|Mariana County|Nature & Landmarks||Shoeless Keys|Mariana County
-L1562|-2776.2|-4421.3|0|Counties & Wilderness|Mariana County|Transport|unconfirmed|Southpoint Airfield|Mariana County
+L1562|-2776.2|-4421.3|0|Counties & Wilderness|Mariana County|Transport|unconfirmed,shop-air|Southpoint Airfield|Mariana County
 L265|-3476.7|-4496.5|0|Counties & Wilderness|Mariana County|Industrial & Utilities|unconfirmed|Sunrise RV Park|Mariana County
 L4485|-4078.5|-2516.5|0|Counties & Wilderness|Mariana County|Businesses & Other||The Cherry Popper|Mariana County
 L5225|-3709.8|-3155.3|0|Counties & Wilderness|Mariana County|Entertainment & Leisure||Thorpe Adventures|Mariana County
@@ -218,7 +220,7 @@ L602|116.0|1140.3|0|Keys & Islands|Rialto Islands|Transport||Vice Pass|Rialto Is
 L445|131.8|5297.0|0|Keys & Islands|Sharktooth Island|Emergency & Government|unconfirmed|Presidential Bunker|Sharktooth Island
 L2731|906.3|661.1|0|Keys & Islands|Starfish Island|Homes & Apartments||Vercetti Estate|Starfish Island
 L3784|-2958.1|4498.4|0|Towns|Ambrosia|Emergency & Government||Adams-Olsen Medical Center|Ambrosia
-L1391|-4237.6|4070.9|0|Towns|Ambrosia|Transport|unconfirmed|Airfield|Ambrosia
+L1391|-4237.6|4070.9|0|Towns|Ambrosia|Transport|unconfirmed,shop-air|Airfield|Ambrosia
 L932|-2735.3|4693.6|0|Towns|Ambrosia|Entertainment & Leisure||Allied Crystal Stadium|Ambrosia
 L3788|-2272.6|3862.6|0|Towns|Ambrosia|Emergency & Government||Ambrosia Fire District Mason Porter Station|Ambrosia
 L832|-2838.8|4266.2|0|Towns|Ambrosia|Emergency & Government||Ambrosia Police Department|Ambrosia
@@ -398,12 +400,12 @@ L341|-1992.7|-5344.9|0|Towns|Key Lento|Shops|enterable|24/7 Supermarket|Key Lent
 L1536|-2151.5|-5219.0|0|Towns|Key Lento|Gas Stations|enterable|Arrow Gas Station|Route 1, Key Lento
 L1017|-2214.8|-5467.3|0|Towns|Key Lento|Homes & Apartments||Bert's House|Peach Palm Dr, Key Lento
 L1186|-2378.7|-5861.9|0|Towns|Key Lento|Shops||Billie's Key Lento Gift Shop|US-1, Key Lento
-L326|-2538.6|-5858.3|0|Towns|Key Lento|Transport|enterable|Brian's Boat Works & Marina|Key Lento
+L326|-2538.6|-5858.3|0|Towns|Key Lento|Transport|enterable,shop-boat|Brian's Boat Works & Marina|Key Lento
 L4395|-3256.8|-6557.1|0|Towns|Key Lento|Businesses & Other||Brian's Lockup|Key Lento
 L3269|-2484.2|-5856.4|0|Towns|Key Lento|Transport||Brian's Marina Boat Racks|Key Lento
-L1421|-2555.9|-5922.0|0|Towns|Key Lento|Transport||Brian's Marina Workshop|Key Lento
+L1421|-2555.9|-5922.0|0|Towns|Key Lento|Transport|shop-boat|Brian's Marina Workshop|Key Lento
 L848|-2974.8|-6654.6|0|Towns|Key Lento|Homes & Apartments||Cal's House|Key Lento
-L1381|-2975.6|-6461.5|0|Towns|Key Lento|Shops||Chip's Body Shop|Key Lento
+L1381|-2975.6|-6461.5|0|Towns|Key Lento|Shops|shop-repair|Chip's Body Shop|Key Lento
 L761|-2123.9|-5359.9|0|Towns|Key Lento|Emergency & Government||Donovan Roeder Jr. Community Center|Key Lento
 L3757|-3400.0|-6839.4|0|Towns|Key Lento|Nature & Landmarks||Fatal Incursion Plaque|Key Lento
 L3267|-2694.1|-6147.9|0|Towns|Key Lento|Services|enterable|Fleeca Bank|Key Lento
@@ -478,10 +480,10 @@ L298|-6345.0|3366.5|0|Towns|Port Gellhorn|Shops|enterable|Pawn & Gun|I-404, Port
 L303|-6293.3|4061.4|0|Towns|Port Gellhorn|Businesses & Other||Port Gellhorn Center of Praise & Purpose|I-404, Port Gellhorn
 L302|-6351.3|3405.7|0|Towns|Port Gellhorn|Industrial & Utilities||Port Gellhorn Smokestack|Port Gellhorn
 L538|-6604.8|3593.3|0|Towns|Port Gellhorn|Transport||Port Gellhorn Train Station|Port Gellhorn
-L413|-6279.7|4255.8|0|Towns|Port Gellhorn|Services||Qwick-Fix Autocare|Port Gellhorn
+L413|-6279.7|4255.8|0|Towns|Port Gellhorn|Services|shop-repair|Qwick-Fix Autocare|Port Gellhorn
 L295|-6477|3139|0|Towns|Port Gellhorn|Food & Drink||Red Raccoon Diner|Port Gellhorn
 L535|-7516.8|5226.6|0|Towns|Port Gellhorn|Industrial & Utilities|unconfirmed|Refinery?|Port Gellhorn
-L596|-6713.6|3706.9|0|Towns|Port Gellhorn|Services||Repair & Salvage|Port Gellhorn
+L596|-6713.6|3706.9|0|Towns|Port Gellhorn|Services|shop-repair|Repair & Salvage|Port Gellhorn
 L4454|-6319.4|4170.4|0|Towns|Port Gellhorn|Businesses & Other||Rodgers & Evans|Port Gellhorn
 L315|-6202.6|4451.6|0|Towns|Port Gellhorn|Shops||Schlott Construction|Gellhorn Ave, Port Gellhorn
 L3648|-6523.9|4210.2|0|Towns|Port Gellhorn|Businesses & Other||Seal Solutions Co.|Port Gellhorn
@@ -492,13 +494,13 @@ L1062|-6799.5|3947.2|0|Towns|Port Gellhorn|Homes & Apartments||Trailer Park|Port
 L635|-6485.0|3509.1|0|Towns|Port Gellhorn|Industrial & Utilities||Transformer Station|Port Gellhorn
 L804|-6693.5|3812.2|0|Towns|Port Gellhorn|Industrial & Utilities||Water Tank|Port Gellhorn
 L959|-6293.0|2851.5|0|Towns|Port Gellhorn|Nature & Landmarks||Welcome to Port Gellhorn Sign|Port Gellhorn
-L1554|-7335.1|3252.5|0|Towns|Port Gellhorn|Transport||Wild Hog Airfield|Port Gellhorn
+L1554|-7335.1|3252.5|0|Towns|Port Gellhorn|Transport|shop-air|Wild Hog Airfield|Port Gellhorn
 L3789|-7514.5|3241.3|0|Towns|Port Gellhorn|Emergency & Government||Wild Hog Point Radar Base|Port Gellhorn
 L903|-6410.6|-6345.5|0|Towns|Southwind|Shops|enterable|Ammu Nation|Southwind
 L4812|-6353.1|-6474.8|0|Towns|Southwind|Food & Drink||Bushy-Tails-Linda's Coffee Shop|Southwind
 L4810|-6360.5|-6458.5|0|Towns|Southwind|Shops||Fanny's Liquor Barn|Southwind
 L4815|-6297.0|-6582.6|0|Towns|Southwind|Shops||Marque Hopper Hobby Store|Southwind
-L4803|-6380.7|-6268.4|0|Towns|Southwind|Industrial & Utilities||Shoreman Shipbuilding & Boatyard|Southwind
+L4803|-6380.7|-6268.4|0|Towns|Southwind|Industrial & Utilities|shop-boat|Shoreman Shipbuilding & Boatyard|Southwind
 L4804|-6390.0|-6237.1|0|Towns|Southwind|Businesses & Other||Shoreman Ships|Southwind
 L2885|-6363.7|-6313.6|0|Towns|Southwind|Businesses & Other||Shoreman's Ship Co.|Southwind
 L4805|-6425.9|-6308.5|0|Towns|Southwind|Shops||Strip Mall|Southwind
@@ -514,7 +516,7 @@ L549|-556.1|4068.9|0|Towns|Waning Sands|Nature & Landmarks||Evergreen Mall Sign|
 L4478|-462.4|4790.1|0|Towns|Waning Sands|Shops||Galaxy Mall|Waning Sands
 L1235|47.6|3511.9|0|Towns|Waning Sands|Nature & Landmarks||Lake Bonner|Waning Sands
 L157|-26.3|4260.8|0|Towns|Waning Sands|Emergency & Government|unconfirmed|Leonard County Sheriff's Office|Waning Sands
-L1566|-817.3|4359.7|0|Towns|Waning Sands|Transport||Sundown Private Airfield|Sundown, Waning Sands
+L1566|-817.3|4359.7|0|Towns|Waning Sands|Transport|shop-air|Sundown Private Airfield|Sundown, Waning Sands
 L158|-129.1|4242.1|0|Towns|Waning Sands|Entertainment & Leisure||Thundergolf (under construction)|Waning Sands
 L1915|-26.5|3923.6|0|Towns|Waning Sands|Transport|unconfirmed|Train Station|Waning Sands
 L3118|144.2|4109.0|0|Towns|Waning Sands|Emergency & Government|enterable|Waning Sands Police Department|Waning Sands
@@ -530,22 +532,22 @@ L727|-4999.4|-3295.1|0|Towns|Watson Bay|Food & Drink||Beachie's Bar|Watson Bay
 L393|-5255.1|-3389.6|0|Towns|Watson Bay|Food & Drink|enterable|Bitehouse|Watson Bay
 L724|-5236.7|-3447.4|0|Towns|Watson Bay|Transport|enterable|Captain's Pier|Watson Bay
 L770|-4989.0|-3375.9|0|Towns|Watson Bay|Emergency & Government||City Hall & Police Dept|Watson Bay
-L776|-4953.5|-3459.8|0|Towns|Watson Bay|Services||Donnie's Auto Repair|Watson Bay
+L776|-4953.5|-3459.8|0|Towns|Watson Bay|Services|shop-repair|Donnie's Auto Repair|Watson Bay
 L4586|-5253.9|-2951.3|0|Towns|Watson Bay|Hotels & Motels||Eberstark Inn & Eatery|Watson Bay
 L775|-4950.6|-3417.4|0|Towns|Watson Bay|Emergency & Government||Go Postal|Watson Bay
 L617|-5070.2|-3343.7|0|Towns|Watson Bay|Shops||Hardware Store|Watson Bay
-L1561|-5905.5|-2468.1|0|Towns|Watson Bay|Transport||Henry J Edwards Airport|Watson Bay
+L1561|-5905.5|-2468.1|0|Towns|Watson Bay|Transport|shop-air|Henry J Edwards Airport|Watson Bay
 L5229|-4941.4|-3347.2|0|Towns|Watson Bay|Services||Lori Scott Hair & Beauty|Watson Bay
 L3596|-5154.2|-3197.5|0|Towns|Watson Bay|Shops||Mini Mart|Watson Bay
 L774|-4989.9|-3435.8|0|Towns|Watson Bay|Food & Drink||Ol' Smokey's Seafood Market|Watson Bay
 L902|-4758.3|-3444.2|0|Towns|Watson Bay|Entertainment & Leisure|unconfirmed|Outdoor Movie Screen?|Watson Bay
-L1495|-4088.0|-2424.2|0|Towns|Watson Bay|Transport|enterable|Paradise Garage|Watson Bay
+L1495|-4088.0|-2424.2|0|Towns|Watson Bay|Transport|enterable,shop-repair|Paradise Garage|Watson Bay
 L3597|-5168.6|-3168.6|0|Towns|Watson Bay|Food & Drink||Paul Fisher & Sons Seafood|Watson Bay
 L397|-5025.5|-3255.3|0|Towns|Watson Bay|Hotels & Motels||Pearl Hotel & Restaurant|Watson Bay
 L3587|-5133.6|-3145.2|0|Towns|Watson Bay|Hotels & Motels||Plaza Island Motel|Watson Bay
 L4598|-4930.0|-3429.9|0|Towns|Watson Bay|Shops||Poppers Convenience Store|Watson Bay
 L2406|-4835.9|-3388.8|0|Towns|Watson Bay|Gas Stations|enterable|Randy's Big Gas Mart|Watson Bay
-L5226|-4568.6|-3299.9|0|Towns|Watson Bay|Transport||Royal Bay Marina|Watson Bay
+L5226|-4568.6|-3299.9|0|Towns|Watson Bay|Transport|shop-boat|Royal Bay Marina|Watson Bay
 L780|-4872.5|-3423.2|0|Towns|Watson Bay|Emergency & Government|unconfirmed|Sandy's Scoops-???-Birchers Medical Center|Watson Bay
 L5227|-4807.6|-3453.8|0|Towns|Watson Bay|Shops||Seabreeze Building Supplies & Hardware|Watson Bay
 L4490|-5057.9|-3281.3|0|Towns|Watson Bay|Businesses & Other||Shorefront|Watson Bay
@@ -847,7 +849,7 @@ L4958|1724.8|853.7|0|Vice Beach|Ocean Beach|Businesses & Other||Vapeamin|Thompso
 L5698|1561.2|634.4|0|Vice Beach|Ocean Beach|Businesses & Other||VC Bartending School|Ondas Court, Shorefront Ave, Ocean Beach, Vice Beach
 L4966|1766.0|869.0|0|Vice Beach|Ocean Beach|Shops||VC Gifts|Thompson Ave, Ocean Beach, Vice Beach
 L4994|1727.9|1067.5|0|Vice Beach|Ocean Beach|Businesses & Other||Vespers|Thompson Ave, Ocean Beach, Vice Beach
-L120|1356.7|-111.9|0|Vice Beach|Ocean Beach|Transport||Vice Beach Marina|Ocean Beach, Vice Beach
+L120|1356.7|-111.9|0|Vice Beach|Ocean Beach|Transport|shop-boat|Vice Beach Marina|Ocean Beach, Vice Beach
 L1293|1494.9|400.2|0|Vice Beach|Ocean Beach|Emergency & Government|enterable|Vice Beach Police Department|Shorefront Ave, Ocean Beach, Vice Beach
 L4981|1730.5|947.0|0|Vice Beach|Ocean Beach|Services||Vice City Travel & Tours|Thompson Ave, Ocean Beach, Vice Beach
 L5120|1717.8|1271.8|0|Vice Beach|Ocean Beach|Food & Drink||Vice Fried Chicken|Thompson Ave, Ocean Beach, Vice Beach
@@ -932,13 +934,13 @@ L16|1958.1|1590.8|0|Vice Beach|Washington Beach|Hotels & Motels|enterable|Y Vice
 L5238|1535.9|2085.7|0|Vice Beach|Washington Island|Shops||Caliber Watches & Jewelry|Vineyard Dr, Washington Island, Vice Beach
 L5240|1540.9|2088.7|0|Vice Beach|Washington Island|Services||Dr. John Shunk M.D. Cosmetic Surgeon|Vineyard Dr, Washington Island, Vice Beach
 L5239|1530.7|2082.7|0|Vice Beach|Washington Island|Entertainment & Leisure||Void Gallery|Vineyard Dr, Washington Island, Vice Beach
-L477|-2147.0|-475.7|0|Vice City|Airport|Transport||Allied Air Hangar|Vice City International Airport
+L477|-2147.0|-475.7|0|Vice City|Airport|Transport|shop-air|Allied Air Hangar|Vice City International Airport
 L1275|-2682.1|-83.9|0|Vice City|Airport|Businesses & Other|enterable|Autograph|Vice City International Airport
 L1113|-2426.1|-111.4|0|Vice City|Airport|Transport||Autograph Flight Support Building|Vice City International Airport
-L708|-2604.3|-74.8|0|Vice City|Airport|Transport||Autograph Hangar 1|Vice City International Airport
-L216|-2508.1|-92.2|0|Vice City|Airport|Transport||Autograph Hangar 2|Vice City International Airport
+L708|-2604.3|-74.8|0|Vice City|Airport|Transport|shop-air|Autograph Hangar 1|Vice City International Airport
+L216|-2508.1|-92.2|0|Vice City|Airport|Transport|shop-air|Autograph Hangar 2|Vice City International Airport
 L2436|-1884.3|-1524.1|0|Vice City|Airport|Industrial & Utilities|unconfirmed|Electric Substation|Vice City International Airport
-L2431|-2896.3|-1325.9|0|Vice City|Airport|Transport||Hangars|Vice City International Airport
+L2431|-2896.3|-1325.9|0|Vice City|Airport|Transport|shop-air|Hangars|Vice City International Airport
 L1289|-2860.3|-273.3|0|Vice City|Airport|Transport||Runway|Vice City International Airport
 L2433|-1895.8|-1555.3|0|Vice City|Airport|Businesses & Other||Service Gate|Vice City International Airport
 L2460|-2881.7|-18.7|0|Vice City|Airport|Businesses & Other||VCAR|Vice City International Airport
@@ -946,7 +948,7 @@ L345|-2382.9|-775.3|0|Vice City|Airport|Transport||VCIA Control Tower|Vice City 
 L456|-3767.2|-462.0|0|Vice City|Airport|Nature & Landmarks||Vice City Sign|Vice City International Airport
 L5010|-2525.6|610.2|0|Vice City|Balsero|Services||Buddy's Auto Scrap|Balsero, Vice City
 L3245|-1923.0|730.3|0|Vice City|Balsero|Transport||Docks|Balsero, Vice City
-L2396|-2243.9|287.8|0|Vice City|Balsero|Services|enterable|Lowballers Customs|Balsero, Vice City
+L2396|-2243.9|287.8|0|Vice City|Balsero|Services|enterable,shop-car|Lowballers Customs|Balsero, Vice City
 L2754|-2447.2|385.5|0|Vice City|Balsero|Entertainment & Leisure||Merlin's Palace Casino|Balsero, Vice City
 L1603|-2206.4|668.1|0|Vice City|Balsero|Transport||Railyard|Balsero, Vice City
 L184|-448.6|868.9|0|Vice City|Bayside|Homes & Apartments||Aida Towers|Bayside, Vice City
@@ -989,7 +991,7 @@ L1673|-458.2|1583.0|0|Vice City|Crosstown|Businesses & Other|enterable,unconfirm
 L1675|-498.2|1520.1|0|Vice City|Crosstown|Hotels & Motels||Ozius Hotel|Crosstown, Vice City
 L1932|-370.3|1549.4|0|Vice City|Crosstown|Shops|enterable|Perkins Deli|Catalan Blvd, Crosstown, Vice City
 L1937|-440.1|1521.2|0|Vice City|Crosstown|Nature & Landmarks||Pfister Design|NE 4th Ave, Crosstown, Vice City
-L2375|-870.0|972.5|0|Vice City|Crosstown|Shops|enterable|Rideout Customs|Crosstown, Vice City
+L2375|-870.0|972.5|0|Vice City|Crosstown|Shops|enterable,shop-car|Rideout Customs|Crosstown, Vice City
 L491|-661.6|1431.1|0|Vice City|Crosstown|Businesses & Other||Shunters|Crosstown, Vice City
 L702|-561.9|1467.3|0|Vice City|Crosstown|Shops|enterable|Status Auto Imports|Crosstown, Vice City
 L2376|-829.6|963.3|0|Vice City|Crosstown|Food & Drink||The Flamingrill|Crosstown, Vice City
@@ -1142,7 +1144,7 @@ L3265|-1097.6|1202.8|0|Vice City|La Perle|Shops||Blessed Food Market|La Perle, V
 L4906|-1046.6|1603.3|0|Vice City|La Perle|Food & Drink||Calypso's Crab House|La Perle, Vice City
 L409|-952.2|1554.2|0|Vice City|La Perle|Shops||Conch King|La Perle, Vice City
 L2823|-1303.6|1183.7|0|Vice City|La Perle|Shops||Defeeted-Fashion Boutik|La Perle, Vice City
-L2951|-1125.5|1266.4|0|Vice City|La Perle|Shops||Emmanuel's Auto Body Shop|La Perle, Vice City
+L2951|-1125.5|1266.4|0|Vice City|La Perle|Shops|shop-repair|Emmanuel's Auto Body Shop|La Perle, Vice City
 L2785|-782.7|1739.7|0|Vice City|La Perle|Emergency & Government||Fire Station|La Perle
 L4657|-843.4|1712.6|0|Vice City|La Perle|Businesses & Other||Fwo A Botanica|La Perle, Vice City
 L2796|-1262.5|1197.9|0|Vice City|La Perle|Transport|unconfirmed|Janjak's Garage|La Perle, Vice City
@@ -1163,7 +1165,7 @@ L3780|-1010.8|1355.7|0|Vice City|La Perle|Shops||Prince Mini Market|La Perle, Vi
 L3411|-959.2|1216.9|0|Vice City|La Perle|Businesses & Other||RES TRADE PAINT|La Perle, Vice City
 L3775|-1066.4|1354.1|0|Vice City|La Perle|Food & Drink||Restaurant Anel & Farah Market|La Perle, Vice City
 L3408|-999.4|1311.6|0|Vice City|La Perle|Services||Ricardo's Tires|La Perle, Vice City
-L2952|-1126.5|1220.9|0|Vice City|La Perle|Shops||Ronald's Auto Repair & Body Shop|La Perle, Vice City
+L2952|-1126.5|1220.9|0|Vice City|La Perle|Shops|shop-repair|Ronald's Auto Repair & Body Shop|La Perle, Vice City
 L4659|-616.7|1916.3|0|Vice City|La Perle|Shops||Ruth & Tamar's Market-Ewo A Botanica|La Perle, Vice City
 L3772|-1031.8|1225.2|0|Vice City|La Perle|Services||Saul's Transmission Specialist|223, La Perle, Vice City
 L419|-1054.3|1165.7|0|Vice City|La Perle|Shops||Simon's Tires|La Perle, Vice City
@@ -1171,11 +1173,11 @@ L3774|-1067.1|1336.9|0|Vice City|La Perle|Shops||Ti Bibliyotek Bookstore|La Perl
 L3779|-1009.1|1347.9|0|Vice City|La Perle|Shops||Tropical Thrift|La Perle, Vice City
 L2400|-1007.1|1496.9|0|Vice City|La Perle|Shops|enterable|Vetiver Minimarket|La Perle, Vice City
 L3770|-1112.2|1176.9|0|Vice City|La Perle|Shops||Vice City 99c Store|La Perle, Vice City
-L2947|-1042.2|1190.2|0|Vice City|La Perle|Services||Victor's Autocare|La Perle, Vice City
+L2947|-1042.2|1190.2|0|Vice City|La Perle|Services|shop-repair|Victor's Autocare|La Perle, Vice City
 L5233|-939.7|1268.1|0|Vice City|La Perle|Food & Drink||Vivaneau Seafood|La Perle, Vice City
 L3766|-1079.4|1226.4|0|Vice City|La Perle|Businesses & Other||Woz Kayen Botanica|La Perle, Vice City
 L2397|-1119.1|1320.3|0|Vice City|La Perle|Shops|enterable|Zenon's Pawn Shop|La Perle, Vice City
-L3409|-1021.1|1272.7|0|Vice City|La Perle|Shops||Ziggy's Auto Body Shop|La Perle, Vice City
+L3409|-1021.1|1272.7|0|Vice City|La Perle|Shops|shop-repair|Ziggy's Auto Body Shop|La Perle, Vice City
 L2368|-1233.5|216.5|0|Vice City|Little Cuba|Food & Drink||Ajeja's Cafe|Little Cuba, Vice City
 L4663|-1216.5|89.0|0|Vice City|Little Cuba|Services||Backyard Barbers|Little Cuba, Vice City
 L2301|-1220.3|-4.4|0|Vice City|Little Cuba|Food & Drink||Café Coyote|Little Cuba, Vice City
@@ -1228,7 +1230,7 @@ L2018|-1026.4|-2676.2|0|Vice City|Peacock Estates|Homes & Apartments||Gil Reynol
 L1480|511.3|-649.4|0|Vice City|Port|Transport||Tunnel Entrance|Port Vice City
 L2953|-1077.2|1086.4|0|Vice City|Rockridge|Homes & Apartments|unconfirmed|3 Alta Street Apartments|Rockridge, Vice City
 L1091|-1246.3|636.6|0|Vice City|Rockridge|Shops|enterable,unconfirmed|Ammu-Nation?|Rockridge, Vice City
-L2831|-1202.9|1120.2|0|Vice City|Rockridge|Services||Andre's Auto Repairs|Rockridge, Vice City
+L2831|-1202.9|1120.2|0|Vice City|Rockridge|Services|shop-repair|Andre's Auto Repairs|Rockridge, Vice City
 L2833|-1260.4|1118.0|0|Vice City|Rockridge|Shops||Aniela Fashions|Rockridge, Vice City
 L3138|-1083.7|796.6|0|Vice City|Rockridge|Services||Bailey's Bail Bonds|Rockridge, Vice City
 L1098|-1376.9|782.4|0|Vice City|Rockridge|Food & Drink|enterable|Bite|Rockridge, Vice City
@@ -1311,7 +1313,7 @@ L438|23.7|128.0|0|Vice City|Shoreline|Entertainment & Leisure||Dock Ring|Shoreli
 L187|-306.9|451.0|0|Vice City|Shoreline|Entertainment & Leisure|enterable|Sahara Arena|Catalan Blvd, Shoreline, Vice City
 L883|-332.7|-328.4|0|Vice City|Shoreline|Nature & Landmarks|unconfirmed|Sculpture|Shoreline, Vice City
 L440|-106.1|-9.6|0|Vice City|Shoreline|Entertainment & Leisure||V-Rock Café|Shoreline, Vice City
-L567|-132.5|153.5|0|Vice City|Shoreline|Transport||Vice City Marina|Shoreline, Vice City
+L567|-132.5|153.5|0|Vice City|Shoreline|Transport|shop-boat|Vice City Marina|Shoreline, Vice City
 L2361|-1679.7|-2092.4|0|Vice City|Southside|Shops|enterable|A1 Fashions|El Joven Blvd, Southside, Vice City
 L1587|-1716.5|-2289.4|0|Vice City|Southside|Emergency & Government||Brooks Health Care|Southside, Vice City
 L2451|-1968.5|-1929.3|0|Vice City|Southside|Services||Cash For Scrap Scrapyard|Southside, Vice City
@@ -1323,7 +1325,7 @@ L1596|-1963.6|-2256.1|0|Vice City|Southside|Businesses & Other||Juicy Joes|South
 L2360|-1685.2|-2099.9|0|Vice City|Southside|Shops|enterable|Mami's Grocery Market|El Joven Blvd, Southside, Vice City
 L1599|-1631.7|-1750.6|0|Vice City|Southside|Shops|enterable|Marlin Motors|El Joven Blvd, Southside, Vice City
 L1609|-2037.1|-2207.7|0|Vice City|Southside|Businesses & Other||Mattress Madness|Calderone Ave, Southside, Vice City
-L1608|-2064.1|-2109.7|0|Vice City|Southside|Shops|enterable,unconfirmed|Motorcycle Customs Shop?|Southside, Vice City
+L1608|-2064.1|-2109.7|0|Vice City|Southside|Shops|enterable,unconfirmed,shop-bike|Motorcycle Customs Shop?|Southside, Vice City
 L1382|-1652.2|-2373.1|0|Vice City|Southside|Food & Drink|enterable|Peewees|Southside, Vice City
 L1491|-1714.1|-1826.0|0|Vice City|Southside|Shops||PTT YOUNGIN$ Illegal Goods Store|Southside, Vice City
 L1605|-2021.8|-2055.0|0|Vice City|Southside|Industrial & Utilities|closed,enterable|Schlott Construction|Calderone Ave, Southside, Vice City
