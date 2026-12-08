@@ -1,6 +1,7 @@
 # Cookie Trainer: build on GitHub's Windows machines.
 #   Every push and pull request: build CookieTrainer.asi and both install zips, kept as the run's artifacts.
-#   A pushed tag v<version> (for example v1.0.1-alpha): the same build, published as a GitHub Release with both zips.
+#   A pushed tag v<version> (for example v1.0.1-alpha), or a release published on GitHub for such a tag: the same
+#   build, with both zips attached to the release (made here when there isn't one yet).
 #     The tag must match src/version.h. A version with a tag (-alpha, -beta, -rc1) is marked as a pre-release.
 # ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
 name: Build
@@ -10,6 +11,8 @@ on:
     branches: ['**']
     tags: ['v*']
   pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -60,13 +63,13 @@ jobs:
           path: dist/*.zip
 
       - name: Publish the release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release'
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
           VER: ${{ steps.ver.outputs.version }}
         run: |
-          $tag = "${{ github.ref_name }}"
+          $tag = if ("${{ github.event_name }}" -eq 'release') { "${{ github.event.release.tag_name }}" } else { "${{ github.ref_name }}" }
           if ($tag -ne "v$env:VER") { throw "Tag $tag doesn't match src/version.h ($env:VER): tag v$env:VER instead." }
           # Release notes: this version's section of CHANGELOG.md
           $lines = Get-Content CHANGELOG.md
@@ -85,4 +88,13 @@ jobs:
           $num, $stage = $env:VER -split '-', 2
           $title = if ($stage) { (Get-Culture).TextInfo.ToTitleCase($stage) + " v$num" } else { "v$num" }
           $pre = @(); if ($stage) { $pre = @('--prerelease') }
-          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title $title --notes-file notes.md @pre
+          $zips = (Get-ChildItem dist/*.zip).FullName
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zips --clobber
+            if ($LASTEXITCODE -ne 0) { throw "upload failed" }
+            gh release edit $tag --title $title --notes-file notes.md @pre
+          } else {
+            gh release create $tag $zips --title $title --notes-file notes.md @pre
+          }
+          if ($LASTEXITCODE -ne 0) { throw "release failed" }
