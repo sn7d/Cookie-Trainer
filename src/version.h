@@ -4,9 +4,9 @@
 #define COOKIETRAINER_NAME           "Cookie Trainer"
 #define COOKIETRAINER_VERSION_MAJOR  1
 #define COOKIETRAINER_VERSION_MINOR  0
-#define COOKIETRAINER_VERSION_PATCH  0
+#define COOKIETRAINER_VERSION_PATCH  1
 #define COOKIETRAINER_VERSION_TAG    "alpha"          // "alpha", "beta", "rc1", "" for a release
-#define COOKIETRAINER_VERSION_STRING "1.0.0-alpha"
+#define COOKIETRAINER_VERSION_STRING "1.0.1-alpha"
 #define COOKIETRAINER_BASED_ON       "Kerosene 0.9.2"  // the Kerosene release (ACDevkit, MIT) this is built from
 
 // The one game build every address-free native id in this plugin was checked against.

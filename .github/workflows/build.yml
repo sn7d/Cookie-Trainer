@@ -1,6 +1,6 @@
 # Cookie Trainer: build on GitHub's Windows machines.
 #   Every push and pull request: build CookieTrainer.asi and both install zips, kept as the run's artifacts.
-#   A pushed tag v<version> (for example v1.0.0-alpha): the same build, published as a GitHub Release with both zips.
+#   A pushed tag v<version> (for example v1.0.1-alpha): the same build, published as a GitHub Release with both zips.
 #     The tag must match src/version.h. A version with a tag (-alpha, -beta, -rc1) is marked as a pre-release.
 # ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
 name: Build
@@ -81,5 +81,8 @@ jobs:
                     "- ``CookieTrainer-$env:VER-victory-darner.zip``: VIctory, foxhound, Ocean Drive, darner`n" +
                     "- ``CookieTrainer-$env:VER-larp.zip``: larp and its forks"
           Set-Content -Path notes.md -Value $notes
-          $pre = @(); if ($env:VER -match '-') { $pre = @('--prerelease') }
-          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title "Cookie Trainer $env:VER" --notes-file notes.md @pre
+          # Title: "Alpha v1.0.1" for 1.0.1-alpha, "Beta v1.2.0" for 1.2.0-beta, "v1.0.0" for a plain release
+          $num, $stage = $env:VER -split '-', 2
+          $title = if ($stage) { (Get-Culture).TextInfo.ToTitleCase($stage) + " v$num" } else { "v$num" }
+          $pre = @(); if ($stage) { $pre = @('--prerelease') }
+          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title $title --notes-file notes.md @pre

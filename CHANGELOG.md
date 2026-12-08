@@ -7,7 +7,9 @@ before 1.0.0-alpha is a Kerosene release and is kept as Kerosene's own history. 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
-## 1.0.0-alpha (in progress)
+## 1.0.1-alpha (2026-12-08)
+
+The first Cookie Trainer release.
 
 Changed
 - **Renamed to Cookie Trainer.** `CookieTrainer.asi`, data folder `mods\CookieTrainer\`, log prefix `[CookieTrainer]`,
