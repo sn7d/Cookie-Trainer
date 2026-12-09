@@ -61,6 +61,12 @@ Fixed
   still works, just wider. Field of View is now a percentage of the game's own: 50% to 200%, default 125%. If another
   mod already changes that code, or the game isn't build 1.0.2.1, it falls back to the second camera.
 
+Changed
+- **Installation guides** (`INSTALL.txt` in both packages, README): rewritten as a structured reference:
+  requirements, package contents, automated and manual installation, default bindings per emulator, updating,
+  migration, uninstallation and troubleshooting. The larp guide had Ghost Observer on F6 and First Person on F5; the
+  actual larp defaults are F4 and F12.
+
 Removed
 - **The Flip Phone theme**, with its LCD lettering and icons. If it was your theme, you get Receipt.
 

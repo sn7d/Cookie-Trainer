@@ -32,7 +32,7 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 | **Movement** | Noclip, run speed, unlimited stamina. |
 | **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
 | **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker. |
-| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break). **Go to Repair Shop** and **Go to Specialist Shop** take you and your car to the nearest body shop, customs, bike shop, marina or hangar. |
+| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break). **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
 | **Wardrobe** | Jason's and Lucia's full catalog of 6,311 pieces, applied where they stand. Save outfits. |
@@ -51,42 +51,42 @@ Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't w
 
 ### Themes
 
-Seven looks of its own, picked in **Menu Settings > Theme**: **Receipt** (the default, shown above), **Cookie
-Box**, **Tabloid**, **Trainer Facts**, **Highway**, **Case File** and **Flip Phone**. Each has its own layout, lettering and
+Six looks of its own, picked in **Menu Settings > Theme**: **Receipt** (the default, shown above), **Cookie
+Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has its own layout, lettering and
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
 
 ## Install
 
-You need a Windows PC with one of the emulators listed above, running GTA VI 1.0.2.1.
+**Requirements:** Windows 10/11 x64, one of the emulators above, GTA VI 1.0.2.1. No administrator rights or network
+access needed.
 
-**Easy way**
+| Package | Emulators | Contents |
+|---|---|---|
+| `CookieTrainer-<version>-victory-darner.zip` | VIctory, foxhound, Ocean Drive, darner | `mods\ViceHook.dll`, `mods\CookieTrainer.asi`, `mods\CookieTrainer\` |
+| `CookieTrainer-<version>-larp.zip` | larp (CNF), GIMZZY's build, larp-amd | the above, plus the `bin\xinput1_4.dll` proxy loader |
 
-1. Download the zip for your emulator from [Releases](https://github.com/sn7d/Cookie-Trainer/releases):
-   - `CookieTrainer-<version>-victory-darner.zip` for VIctory, foxhound, Ocean Drive and darner
-   - `CookieTrainer-<version>-larp.zip` for larp and its forks
+Download from [Releases](https://github.com/sn7d/Cookie-Trainer/releases), or build from source (see
+[Building from source](#building-from-source)).
 
-   No release published yet? Build it yourself (see [Building from source](#building-from-source)).
-2. Extract the zip (right-click, *Extract All*).
-3. Close the game, then double-click **`install.bat`**.
+**Automated (recommended):** close the game, extract the archive and run `install.bat`. It locates the emulator's
+mods directory, copies the files, moves any second menu or ViceHook copy (including `Kerosene.asi`) out so exactly one
+loads, and backs up everything it replaces to `CookieTrainer-backup`. Re-run it to update. It's a plain batch script,
+open to review.
 
-`install.bat` finds your emulator's folder and copies Cookie Trainer in. It moves any second menu out of the mods
-folder (an old `Kerosene.asi` too), so only one menu runs. Anything it replaces goes into a `CookieTrainer-backup`
-folder. It needs no admin rights and no internet. It's a plain batch file, so you can read it in Notepad first.
+**Manual:** copy the package's `mods` directory contents into the emulator's mods directory:
 
-**By hand**
+| Emulator | Target |
+|---|---|
+| VIctory, foxhound, Ocean Drive | `%LOCALAPPDATA%\victory\mods` |
+| darner | `%LOCALAPPDATA%\darner\mods` |
+| larp and forks | larp's directory (the one with `series-x.cmd`): copy both `bin` and `mods` |
 
-1. Open your emulator's mods folder (paste the path into Explorer's address bar):
-   - VIctory, foxhound or Ocean Drive: `%LOCALAPPDATA%\victory\mods`
-   - darner: `%LOCALAPPDATA%\darner\mods`
-   - larp: copy the zip's `bin` and `mods` folders into larp's own folder (the one with `series-x.cmd`)
-2. Copy everything from the zip's `mods` folder into it: `ViceHook.dll`, `CookieTrainer.asi` and the
-   `CookieTrainer` folder.
+`ViceHook.dll`, `CookieTrainer.asi` and the `CookieTrainer` data directory must sit side by side. Updating, uninstalling
+and troubleshooting are covered in the `INSTALL.txt` shipped with each package.
 
-`INSTALL.txt` in each zip covers updating, uninstalling and what to check if the menu doesn't open.
-
-**Coming from Kerosene?** Install as above. On its first start, Cookie Trainer copies your Kerosene settings,
-bookmarks, loadouts, saved outfits and themes into its own folder. Your `Kerosene` folder is left as it is.
+**Migrating from Kerosene:** on first start, Cookie Trainer imports Kerosene's settings, bookmarks, loadouts, outfits
+and themes. The `Kerosene` directory is left untouched.
 
 ## Opening the menu
 
@@ -150,7 +150,7 @@ waypoint (EXP); a Garage for saved cars; Profiles; and a first-start tour.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.
 - [Tabler Icons](https://tabler.io/icons) (MIT) and [Font Awesome Free](https://fontawesome.com) (CC BY 4.0): the
-  section icons. Poppins, Courier Prime, VT323, Archivo Black and Overpass (SIL OFL 1.1): the theme lettering.
+  section icons. Poppins, Courier Prime, Archivo Black and Overpass (SIL OFL 1.1): the theme lettering.
 - [GTA VI Landmarks Data](https://map.gtadb.org) (CC BY 4.0) by gtadb.org and contributors: the positions in
   `locations.txt`.
 - [arcalone](https://github.com/arcalone), [KillianG/gta6-mod-sdk](https://github.com/KillianG/gta6-mod-sdk),
@@ -160,6 +160,11 @@ waypoint (EXP); a Garage for saved cars; Profiles; and a first-start tour.
   `release\THIRD-PARTY.txt`.
 
 Not affiliated with Rockstar Games or Take-Two Interactive. This repository contains no game files.
+
+## AI use
+
+Cookie Trainer is developed with AI assistance (Anthropic's Claude), directed and reviewed by the maintainer. Every
+change is run against the bundled game simulator; features not yet confirmed in game are marked **EXP**.
 
 ## Licence
 
