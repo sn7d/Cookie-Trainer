@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and controller &nbsp;·&nbsp; v1.0.1-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and controller &nbsp;·&nbsp; v1.0.2-alpha
 </p>
 
 <p align="center">
@@ -125,11 +125,6 @@ Rows can carry a badge:
 - **EXP:** experimental. The native exists, but its GTA VI arguments aren't confirmed in game. You can lock these
   under *Menu Settings > Experimental Options*.
 - **N/A:** this game build has no native for it yet. The row says what to use instead.
-
-## Coming next
-
-Button prompts for keyboard, Xbox and DualSense; Search the whole menu; Remember toggles across restarts; Auto-drive to
-waypoint (EXP); a Garage for saved cars; Profiles; and a first-start tour.
 
 ## Building from source
 
