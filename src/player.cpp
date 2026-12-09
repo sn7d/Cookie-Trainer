@@ -2,13 +2,17 @@
 //
 // Every option here uses the natives and the re-apply rhythm ViceMenu ships with (tried in game on
 // 2026-11-30): the game's own scripts set these states back, so toggles are re-applied every 500 ms
-// (move rate every frame) and switching one off applies the "off" value once.
+// (move rate and No Ragdoll every frame) and switching one off applies the "off" value once.
+//
+// No Ragdoll (0.10.0): held every frame, every ragdoll cause blocked, and the high-fall recovery, by lemonteaau
+// (github.com/lemonteaau, pull request #16).
 #include "cookietrainer.h"
 
 namespace player {
 namespace {
 State S;
 double g_nextSlow = 0;
+double g_lastTick = 0;  // Run Speed frame time
 int g_savedMaxWanted = -1;
 
 void heal() {
@@ -39,27 +43,81 @@ void neverWantedChanged() {
 }
 }  // namespace
 
-// Run Speed. Why the old slider did nothing: SET_PED_MOVE_RATE_OVERRIDE drops any value above 1.15 (its handler
-// at game+0x4BE35C0 returns early when rate > 1.15f), and Cookie Trainer sent 1.1-3.0. In GTA VI the player's on-foot
-// speed comes from the animation (root motion): SET_ENTITY_VELOCITY is overwritten the next frame and warping the
-// ped every frame stops it dead. What does move a sprinting player is a small relative forward force of type 1
-// (measured in game 2026-12-02: sprint peak 7.0 m/s -> 7.5 m/s at 0.6, 7.8 m/s at 1.0; a type-0 push of 3.0 flung
-// the player 230 m, so pushes are kept small and stop in the air or above the target speed).
-// So: the move rate goes to min(mult, 1.15) and a proportional push holds about mult x the normal speed, up to
-// what the engine allows (roughly +15-20%).
-void runBoost(const Ped& p, float mult) {
+// Run Speed. GTA VI moves a ped on foot by its animation (root motion), so the speed can't simply be set:
+//   - SET_PED_MOVE_RATE_OVERRIDE plays the legs faster, but its handler drops any rate above 1.15;
+//   - SET_ENTITY_VELOCITY is overwritten by the animation the next frame, and warping the ped every frame stops it.
+// What does move a ped on the ground is a relative force of type 1, every frame (measured in game 2026-12-02: sprint
+// 7.0 m/s -> 7.5 at 0.6, 7.8 at 1.0, 8.0-8.4 at 1.5). The animation resets the velocity every frame, so on the ground
+// the push doesn't build up: it adds about 0.8 m/s per unit of force for as long as it lasts. Up to 0.9.2 the force
+// was capped at 1.5, which is why Run Speed only gave +15-20%. Now a controller finds the force that holds mult x the
+// normal speed, up to 5x:
+//   - feed-forward from the measured 0.8 m/s per unit, plus an integral term that corrects for slopes, surfaces, the
+//     frame rate and whatever the measurement got wrong; it ramps in over 0.3 s, so you speed up instead of jumping;
+//   - the push follows the way you're actually moving (strafing while aiming too), not just where you face;
+//   - only on foot, on the ground, walking, running or sprinting, and only while you move at least half the normal
+//     speed: pushing into a wall or a car does nothing, so you can't be squeezed through it;
+//   - in the air the animation stops resetting the velocity, so a push there would add up frame after frame (a type-0
+//     push of 3.0 once flung the player 230 m). So there's no push in the air, and for 0.6 s after the last push any
+//     speed above what you had on the ground is taken off (SET_ENTITY_VELOCITY works in the air), in case the game
+//     says "in the air" a frame late. A jump off a fast run keeps your run speed (at most the target) and never gains on it.
+namespace {
+constexpr float kPerUnit = 0.8f;    // m/s of extra speed per unit of force, on the ground (measured)
+constexpr float kMaxForce = 70.f;   // enough for 5x sprint even if the push turns out half as strong as measured
+constexpr float kIntegral = 2.5f;   // integral gain: about 0.5 s to correct a steady error
+constexpr float kRampTime = 0.3f;
+struct Boost {
+    Ped ped;
+    float integ = 0.f, ramp = 0.f;
+    float groundSpeed = 0.f;      // speed to keep in a jump: the last on-ground speed, never above the target
+    float sincePush = 99.f;       // seconds since the last push
+    bool told = false;            // logged this time in the air
+};
+Boost g_boost;
+
+void boostIdle(Boost& b) { b.integ = 0.f; b.ramp = 0.f; }
+}  // namespace
+
+void runBoost(const Ped& p, float mult, float dt) {
+    Boost& b = g_boost;
+    if (p != b.ped) { b = Boost{}; b.ped = p; }
+    dt = std::max(0.f, std::min(0.1f, dt));
+    b.sincePush += dt;
     PED::SET_PED_MOVE_RATE_OVERRIDE(p, std::min(mult, 1.15f));
-    if (mult <= 1.001f) return;
-    if (!PED::IS_PED_ON_FOOT(p) || ENTITY::IS_ENTITY_IN_AIR(p) || PED::IS_PED_RAGDOLL(p) || PED::IS_PED_SWIMMING(p) ||
-        PED::IS_PED_CLIMBING(p) || PED::IS_PED_FALLING(p))
+    const Vector3 v = vh::invoke<Vector3>(0x95BE623A0D24F67Eull, p, FALSE);  // GET_ENTITY_SPEED_VECTOR, world space (the SDK types its first argument wrong)
+    const float hs = std::sqrt(v.x * v.x + v.y * v.y);
+    const bool air = ENTITY::IS_ENTITY_IN_AIR(p) || PED::IS_PED_FALLING(p) || PED::IS_PED_JUMPING(p);
+    if (air || !PED::IS_PED_ON_FOOT(p) || PED::IS_PED_RAGDOLL(p) || PED::IS_PED_SWIMMING(p) || PED::IS_PED_CLIMBING(p) ||
+        PED::IS_PED_VAULTING(p) || PED::IS_PED_DIVING(p) || TASK::IS_PED_GETTING_UP(p) || noclip::active()) {
+        boostIdle(b);
+        // Just left the ground after a push: take off anything above the speed you had on the ground.
+        if (air && b.sincePush < 0.6f && hs > b.groundSpeed + 0.5f && hs > 0.1f) {
+            const float k = b.groundSpeed / hs;
+            ENTITY::SET_ENTITY_VELOCITY(p, game::vec(v.x * k, v.y * k, v.z));
+            if (!b.told) util::log("run speed: in the air at %.1f m/s, held to the %.1f m/s you had on the ground", hs, b.groundSpeed);
+            b.told = true;
+        }
         return;
+    }
+    b.told = false;
+    b.groundSpeed = hs;  // not boosting: whatever you had (lowered below once a target is known)
     const float base = TASK::IS_PED_SPRINTING(p) ? 7.0f : TASK::IS_PED_RUNNING(p) ? 4.5f : TASK::IS_PED_WALKING(p) ? 1.6f : 0.f;
-    if (base <= 0.f) return;
-    const float hs = ENTITY::GET_ENTITY_SPEED(p);
+    if (mult <= 1.001f || base <= 0.f || hs < 0.5f * base) { boostIdle(b); return; }  // standing, stopping, or blocked
     const float target = base * mult;
-    if (hs < 0.8f || hs > target + 0.5f || hs > 12.f) return;
-    const float f = std::max(0.f, std::min(1.5f, 0.6f * (target - hs) + 0.3f));
-    ENTITY::APPLY_FORCE_TO_ENTITY(p, 1, game::vec(0.f, f, 0.f), game::vec(0, 0, 0), 0, TRUE, TRUE, TRUE, FALSE, TRUE);
+    // The frame you leave the ground can still read as "on the ground" and carry a push; keeping the target here, not
+    // that frame's speed, means the push it got is taken back too.
+    b.groundSpeed = std::min(hs, target);
+    const float ff = (target - base) / kPerUnit;
+    b.integ = std::max(-ff, std::min(kMaxForce, b.integ + kIntegral * (target - hs) * dt / kPerUnit));
+    b.ramp = std::min(1.f, b.ramp + dt / kRampTime);
+    // Faster than asked (downhill) lowers the integral term, down to no push at all. No hard cut-off: switching the push off
+    // and on whenever you pass the target makes it flip between full and none every frame.
+    const float force = std::max(0.f, std::min(kMaxForce, (ff + b.integ) * b.ramp));
+    if (force <= 0.f) return;
+    // The push goes the way you're moving, in your own frame (x right, y forward): the force call measured above is relative.
+    const Vector3 fw = ENTITY::GET_ENTITY_FORWARD_VECTOR(p);
+    const float lx = (v.x * fw.y - v.y * fw.x) / hs, ly = (v.x * fw.x + v.y * fw.y) / hs;
+    ENTITY::APPLY_FORCE_TO_ENTITY(p, 1, game::vec(lx * force, ly * force, 0.f), game::vec(0, 0, 0), 0, TRUE, TRUE, TRUE, FALSE, TRUE);
+    b.sincePush = 0.f;
 }
 
 // The story wallet is inventory item 7C407083 in slot F8248DC6 of your story character; the record's quantity (+0x30) is the
@@ -152,6 +210,115 @@ void cashChange(bool absolute) {
     }
     else util::notify("Cash not changed: %s", wallet::text(r));
 }
+
+// No Ragdoll. SET_PED_CAN_RAGDOLL alone, re-applied every half second, didn't keep you on your feet: at six stars
+// explosions still knocked the player down, then the slow get-up, with God Mode and No Ragdoll both on. So it's held
+// every frame, and the player's bumps and every cause the ragdoll blocking flags name are blocked too (tried in game
+// on 2026-12-07 under larp: 40 bursts of explosions within 20 m at six stars, never a ragdoll or a get-up).
+// The flags are GTA V's eRagdollBlockingFlags (bodyguards' resistKnockdown uses 1 | 16: bullet impacts, bumps):
+// every cause but RBF_ALLOW_BLOCK_DEAD_PED (1 << 12).
+constexpr int kRagdollBlock = 0x3FFFF & ~(1 << 12);
+
+// High-fall recovery while No Ragdoll is on: RAGE's high-fall task normally exits on landing by switching to
+// NM ragdoll. When ragdoll is blocked every frame, a ped landing from a high fall can stay stuck in the
+// mid-air flailing loop on the ground until No Ragdoll is toggled off — and in build 1.0.2.1 IS_PED_FALLING
+// and IS_PED_FALLING_OVER both read false throughout (tested in game on 2026-12-08: 30.4 m and 44.6 m drops).
+// Track high airborne drops via IS_ENTITY_IN_AIR and clear the stuck fall task right after touchdown (plus a
+// stationary-in-air fallback if IS_ENTITY_IN_AIR stays set after landing on a ledge or prop).
+// Never while a Cookie Trainer teleport runs (it holds you in the air while the ground loads, then drops you) or across a
+// jump of more than kTeleportStep in one frame (the game's or a mission's teleport, not a fall). 1.0.2.1 has no
+// cutscene or player-control native, so a mission's own scripted drop of 3.5 m or more is stood up too: this only
+// runs while No Ragdoll is on. A character switch gives the ped left behind its ragdoll back (letGo).
+double g_highLandAt = 0;
+double g_airStuckSince = 0;
+double g_fallClearUntil = 0;
+float g_airPeakZ = 0.f;
+float g_airAnchorZ = 0.f;
+float g_prevAirZ = 0.f;
+bool g_wasInAir = false;
+float g_lastZ = 0.f;      // the last height seen, to tell a teleport from a fall
+bool g_haveLastZ = false;
+Ped g_heldPed;            // the ped No Ragdoll is held on (a character switch moves it)
+
+// More than this between two frames is a teleport (ours, the game's or a mission's), not a fall: even at 15 fps a
+// falling ped covers about 4 m a frame.
+constexpr float kTeleportStep = 15.f;
+
+void resetFallTrack() {
+    g_highLandAt = 0;
+    g_airStuckSince = 0;
+    g_wasInAir = false;
+    g_haveLastZ = false;
+}
+
+void holdUp(const Ped& p) {
+    PED::SET_PED_CAN_RAGDOLL(p, FALSE);
+    PED::SET_PED_CAN_RAGDOLL_FROM_PLAYER_IMPACT(p, FALSE);
+    PED::SET_RAGDOLL_BLOCKING_FLAGS(p, kRagdollBlock);
+}
+
+// No Ragdoll off for a ped: what holdUp set, undone.
+void letGo(const Ped& p) {
+    PED::SET_PED_CAN_RAGDOLL(p, TRUE);
+    PED::SET_PED_CAN_RAGDOLL_FROM_PLAYER_IMPACT(p, TRUE);
+    PED::CLEAR_RAGDOLL_BLOCKING_FLAGS(p, Hash(kRagdollBlock));
+}
+
+void recoverStuckFall(const Ped& p, double now) {
+    if (!PED::IS_PED_ON_FOOT(p) || ENTITY::IS_ENTITY_DEAD(p) || S.freeze || noclip::active() ||
+        ENTITY::IS_ENTITY_IN_WATER(p) || PED::IS_PED_SWIMMING(p) || PED::IS_PED_DIVING(p) ||
+        PED::IS_PED_CLIMBING(p) || PED::IS_PED_VAULTING(p) || PED::IS_PED_IN_PARACHUTE_FREE_FALL(p) || teleport::busy()) {
+        resetFallTrack();  // teleport::busy: a teleport holds you in the air while the ground loads, then drops you
+        return;
+    }
+    const bool inAir = ENTITY::IS_ENTITY_IN_AIR(p) != FALSE;
+    const float z = game::coords(p).z;
+    if (g_haveLastZ && std::fabs(z - g_lastZ) > kTeleportStep) resetFallTrack();  // moved, not fell: start over
+    g_lastZ = z;
+    g_haveLastZ = true;
+    bool recover = false;
+
+    if (inAir) {
+        if (!g_wasInAir) {
+            // Preserve the earlier peak if the ped bounces briefly right after a high landing.
+            if (g_highLandAt == 0.0 || z > g_airPeakZ) g_airPeakZ = z;
+            g_wasInAir = true;
+            g_highLandAt = 0.0;
+            g_airStuckSince = 0.0;
+            g_prevAirZ = z;
+            g_airAnchorZ = z;
+        } else {
+            if (z > g_airPeakZ) g_airPeakZ = z;
+            const float stepDz = std::fabs(z - g_prevAirZ);
+            g_prevAirZ = z;
+            if (g_airPeakZ - z >= 3.5f) {
+                if (g_airStuckSince == 0.0) {
+                    if (stepDz < 0.03f) {
+                        g_airStuckSince = now;
+                        g_airAnchorZ = z;
+                    }
+                } else if (std::fabs(z - g_airAnchorZ) > 0.25f) {
+                    g_airStuckSince = 0.0;
+                } else if (now >= g_fallClearUntil && now - g_airStuckSince >= 0.25) {
+                    recover = true;
+                }
+            }
+        }
+    } else if (g_wasInAir) {
+        g_wasInAir = false;
+        g_airStuckSince = 0.0;
+        if (g_airPeakZ - z >= 3.5f) g_highLandAt = now;
+    }
+
+    if (!recover && g_highLandAt > 0.0 && !inAir && now >= g_fallClearUntil && now - g_highLandAt >= 0.10)
+        recover = true;
+
+    if (!recover) return;
+    TASK::CLEAR_PED_TASKS_IMMEDIATELY(p, FALSE, FALSE);
+    ENTITY::SET_ENTITY_VELOCITY(p, game::vec(0.f, 0.f, 0.f));
+    resetFallTrack();
+    g_fallClearUntil = now + 0.35;
+}
 }  // namespace
 
 State& state() { return S; }
@@ -164,7 +331,12 @@ void applyOffs(const State& b) {
     if (b.freeze && !S.freeze) ENTITY::FREEZE_ENTITY_POSITION(p, FALSE);
     if (b.policeIgnore && !S.policeIgnore) PLAYER::SET_POLICE_IGNORE_PLAYER(p, FALSE);
     if (b.everyoneIgnore && !S.everyoneIgnore) PLAYER::SET_EVERYONE_IGNORE_PLAYER(p, FALSE);
-    if (b.noRagdoll && !S.noRagdoll) PED::SET_PED_CAN_RAGDOLL(p, TRUE);
+    if (b.noRagdoll && !S.noRagdoll) {
+        letGo(p);
+        if (g_heldPed.valid() && g_heldPed != p && game::exists(g_heldPed)) letGo(g_heldPed);
+        g_heldPed = Ped{};
+        resetFallTrack();
+    }
     if (b.neverWanted != S.neverWanted) neverWantedChanged();
     if (std::fabs(b.runSpeed - 1.f) > 0.001f && std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(p, 1.0f);
     g_nextSlow = 0;  // apply the "on" side at once
@@ -220,8 +392,8 @@ int buildMovement() {
     int id = ui::create("Movement", "movement");
     noclip::toggleRow(ui::get(id));
     ui::get(id)
-        .real("Run Speed", &S.runSpeed, 1.0f, 1.5f, 0.05f, "%.2fx", "Walk, run and sprint faster on foot. 1.00x is normal. The game caps it, so the "
-              "real gain tops out around 15-20% even at 1.50x.",
+        .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "Walk, run and sprint faster on foot, up to 5x (2x is a fast sprint, 5x keeps up "
+              "with traffic). 1.00x is normal. A jump keeps your speed but never adds to it.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
         .toggle("Unlimited Stamina", &S.stamina, "Sprint as long as you like without running out of breath.");
     return id;
@@ -272,11 +444,22 @@ void storyRows(ui::Menu& m) {
 void tick(double now) {
     Ped p = game::me();
     if (!p.valid()) return;
-    S.runSpeed = std::max(1.0f, std::min(1.5f, S.runSpeed));  // older settings allowed up to 3.0
-    if (std::fabs(S.runSpeed - 1.f) > 0.001f) runBoost(p, S.runSpeed);
+    S.runSpeed = std::max(1.0f, std::min(5.0f, S.runSpeed));
+    const float dt = g_lastTick > 0 ? float(now - g_lastTick) : 0.f;
+    g_lastTick = now;
+    if (std::fabs(S.runSpeed - 1.f) > 0.001f) runBoost(p, S.runSpeed, dt);
     if (S.neverWanted) {
         PLAYER::CLEAR_PLAYER_WANTED_LEVEL(p);
         PLAYER::_SET_DISABLE_PLAYER_WANTED_LEVEL(p, TRUE);
+    }
+    if (S.noRagdoll) {
+        if (p != g_heldPed) {  // switched character or became another ped: the one left behind can fall again
+            if (g_heldPed.valid() && game::exists(g_heldPed)) letGo(g_heldPed);
+            g_heldPed = p;
+            resetFallTrack();
+        }
+        holdUp(p);  // every frame: see holdUp
+        recoverStuckFall(p, now);
     }
     if (now < g_nextSlow) return;
     g_nextSlow = now + 0.5;
@@ -286,7 +469,6 @@ void tick(double now) {
     if (S.policeIgnore) PLAYER::SET_POLICE_IGNORE_PLAYER(p, TRUE);
     if (S.everyoneIgnore) PLAYER::SET_EVERYONE_IGNORE_PLAYER(p, TRUE);
     if (S.neverWanted) PLAYER::SET_MAX_WANTED_LEVEL(0);
-    if (S.noRagdoll) PED::SET_PED_CAN_RAGDOLL(p, FALSE);
     if (S.stamina) PED::_RESTORE_PED_STAMINA(p, 100.f);
 }
 

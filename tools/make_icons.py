@@ -52,6 +52,7 @@ ICONS = {
     "gear": ("outline", 0xEB20),     # Menu Settings
     "report": ("outline", 0xEA06),   # alert-triangle: Report a Problem
     "search": ("outline", 0xEB1C),   # Search Menu
+    "addons": ("outline", 0xEB10),   # puzzle: Addons
 }
 STROKE = 15    # Tabler's line width at BIG size, for the outlined pistol
 

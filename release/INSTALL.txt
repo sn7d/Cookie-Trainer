@@ -77,6 +77,8 @@ Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrain
 (F1-F3, F7, F8) cannot be bound under darner; Ocean Drive uses F1 for its own settings. Ocean Drive does not detect PlayStation controllers
 natively: run DS4Windows or Steam Input first so the pad is exposed as an XInput device.
 
+Language: Menu Settings > Language > 简体中文 (Simplified Chinese), then restart the game. English is the default.
+
 
 6. MENU CONTROLS
 ----------------
@@ -107,14 +109,29 @@ bookmarks, loadouts, outfits, captured vehicles, location fixes and custom theme
 Kerosene directory is left untouched and can be deleted afterwards.
 
 
-9. UNINSTALLATION
------------------
+9. ADDONS
+---------
+
+Addons are third-party plugins that add their own pages under Addons on the main menu, through the Kerosene addon
+API (Cookie Trainer keeps it unchanged, so Kerosene addons work as they are).
+
+- Install: copy the addon's .asi into the mods directory, next to CookieTrainer.asi and ViceHook.dll, then start the game (or
+  press Insert in game to reload plugins) and open Addons.
+- Addons > Addon Settings switches each addon on or off and shows its crash state. An addon that crashes three times
+  in 30 seconds is disabled until re-enabled there.
+- Remove: delete its .asi. Its saved settings are in CookieTrainer\addons\<addon id>. install.bat leaves addons
+  in place when updating.
+- Addons run inside the game process like any other mod: install only addons from sources you trust.
+
+
+10. UNINSTALLATION
+------------------
 
 Delete CookieTrainer.asi and the CookieTrainer directory from the mods directory. Keep ViceHook.dll if other plugins
 depend on it.
 
 
-10. TROUBLESHOOTING
+11. TROUBLESHOOTING
 -------------------
 
 No "ready" notification
@@ -134,7 +151,7 @@ Collecting logs
    Problem page or directly on GitHub.
 
 
-11. NOTES
+12. NOTES
 ---------
 
 - Row badges: EXP marks experimental features (native present, GTA VI arguments not yet confirmed); N/A marks

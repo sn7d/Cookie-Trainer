@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and controller &nbsp;·&nbsp; v1.0.2-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and controller &nbsp;·&nbsp; v1.1.0-alpha
 </p>
 
 <p align="center">
@@ -29,15 +29,15 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 | **Player** | God mode, invisibility, freeze, heal, no ragdoll. |
 | **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account (EXP). |
 | **Wanted Level** | Never wanted, police ignore you, clear your stars or set exactly how many you have. |
-| **Movement** | Noclip, run speed, unlimited stamina. |
+| **Movement** | Noclip, run speed up to 5x, unlimited stamina. |
 | **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
 | **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker. |
 | **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break). **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
-| **Wardrobe** | Jason's and Lucia's full catalog of 6,311 pieces, applied where they stand. Save outfits. |
+| **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, Character Looks, Body Shape (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
-| **Peds** | Spawn any of 2,319 people and animals beside you, or turn into one with the model changer. |
+| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer (animals can attack, jump and fly). |
 | **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
 | **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
 | **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
@@ -45,7 +45,8 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 | **Time & Weather** | Any time of day, freeze the clock, slow motion, and every weather type, set at once and kept. |
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
 | **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), and bring the other story character to you. |
-| **Menu Settings** | Theme, hotkeys, menu position and size, Clean Recording Mode, diagnostics. |
+| **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
+| **Menu Settings** | Theme, language (English, Simplified Chinese), hotkeys, menu position and size, Clean Recording Mode, diagnostics. |
 
 Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
@@ -99,7 +100,7 @@ Start the game. A notification says **"Cookie Trainer ... ready"** and names the
 | larp and its forks | **F5** (larp uses F7 for its first-person view) |
 | Any, with a controller | **RB + d-pad left** (PlayStation: R1 + left) |
 
-If the menu doesn't show in full screen, switch the game to borderless or windowed full screen (Alt+Enter under larp).
+The bundled ViceHook draws the menu over larp's full screen; an exclusive full screen would still hide it.
 Ocean Drive doesn't detect a PlayStation pad on its own, so start DS4Windows or Steam Input first.
 
 ## Controls
@@ -138,8 +139,17 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene 0.9.2-alpha, and the main source code is theirs. Kerosene's changelog is kept in
-  [CHANGELOG.md](CHANGELOG.md).
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0-alpha merged), and the main source code is theirs. Kerosene's
+  changelog is kept in [CHANGELOG.md](CHANGELOG.md).
+- From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
+  [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
+  the translation system), [nvianin](https://github.com/nvianin) (wardrobe for any ped),
+  [dschmidt10](https://github.com/dschmidt10) (Character Looks, after [Sweet-Victory](https://github.com/Sweet-Victory)'s
+  protagonist swap mod), [lemonteaau](https://github.com/lemonteaau) (No Ragdoll) and
+  [arcalone](https://github.com/arcalone) (Take Off Everything).
+- Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
+  [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
+  SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
   `sdk\vicehook`. The bundled `ViceHook.dll` is the [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) build.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
