@@ -85,6 +85,7 @@ inline BOOL CopyFileW(const wchar_t* a, const wchar_t* b, BOOL failIfExists){
     struct stat st; if(failIfExists && stat(simPath(b).c_str(),&st)==0) return 0;
     FILE* i=fopen(simPath(a).c_str(),"rb"); if(!i) return 0; FILE* o=fopen(simPath(b).c_str(),"wb"); if(!o){ fclose(i); return 0; }
     char buf[4096]; size_t n; while((n=fread(buf,1,sizeof buf,i))>0) fwrite(buf,1,n,o); fclose(i); fclose(o); return 1; }
+inline BOOL RemoveDirectoryW(const wchar_t* p){ return rmdir(simPath(p).c_str())==0; }
 inline BOOL DeleteFileW(const wchar_t* p){ return unlink(simPath(p).c_str())==0; }
 inline int WideCharToMultiByte(unsigned, DWORD, const wchar_t* w, int n, char* out, int, const char*, BOOL*){ if(out) for(int i=0;i<n;i++) out[i]=(char)w[i]; return n; }
 inline int MultiByteToWideChar(unsigned, DWORD, const char* s, int n, wchar_t* out, int){ if(out) for(int i=0;i<n;i++) out[i]=(unsigned char)s[i]; return n; }

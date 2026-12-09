@@ -110,6 +110,7 @@ int buildMenu() {
     int diag = ui::create("Diagnostics", "diagnostics");
     int about = ui::create("About", "about");
     int keysM = ui::create("Hotkeys", "hotkeys");
+    const int profilesM = profiles::buildMenu();
     std::vector<std::string> accents = ui::themeNames();
     ui::Settings& s = ui::settings;
     auto persist = [] { save(); };
@@ -140,6 +141,8 @@ int buildMenu() {
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
                 "For OBS: while the menu is closed, Cookie Trainer draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
+        .link("Profiles", profilesM, "Save your menu settings, favorites and remembered options under a name, and switch "
+              "between them (one for playing, one for filming...).")
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording, Ghost Observer, Noclip and First Person. Press one, then the new key.")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
         .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the CookieTrainer folder.", [] {

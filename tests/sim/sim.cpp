@@ -1273,6 +1273,27 @@ int main() {
       tap(VK_RETURN); frames(150);  // off again, and saved off
       CHECK(iniHas("keep.Player>God Mode=0"), "and switched off, it's kept off");
       tap(VK_BACK); frames(3); CHECK(open("Menu Settings"), "back in Menu Settings"); }
+    printf("== Profiles: save, switch the theme, load it back\n");
+    { auto accent = [&] { FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int a = -1;
+          if (f) { while (fgets(buf, sizeof buf, f)) if (strncmp(buf, "accent=", 7) == 0) a = atoi(buf + 7); fclose(f); } return a; };
+      const int theme = accent();
+      CHECK(open("Profiles") && selectRow("Save Current as Profile..."), "Menu Settings > Profiles");
+      tap(VK_RETURN); frames(2); type("filming"); tap(VK_RETURN); frames(3);
+      FILE* pf = fopen((g_root + "mods/CookieTrainer/profiles/filming/settings.ini").c_str(), "r");
+      CHECK(pf != nullptr, "profiles\\filming\\settings.ini written"); if (pf) fclose(pf);
+      tap(VK_BACK); frames(3);
+      CHECK(selectRow("Theme"), "found Theme"); tap(VK_RIGHT); tap(VK_RIGHT); frames(2);
+      CHECK(accent() == (theme + 2) % ui::themeCount(), "theme changed after saving the profile");
+      CHECK(open("Profiles") && open("filming") && selectRow("Load"), "opened the profile"); tap(VK_RETURN); frames(3);
+      tap(VK_BACK); tap(VK_BACK); frames(3);
+      CHECK(selectRow("Theme"), "found Theme"); tap(VK_RIGHT); frames(2);  // one step from the loaded theme, saved from memory
+      CHECK(accent() == (theme + 1) % ui::themeCount(), "Load: the profile's theme is back in the menu (%d)", accent());
+      tap(VK_LEFT); frames(2);
+      CHECK(open("Profiles"), "Profiles again");
+      CHECK(selectRow("Last Used"), "what you had before the first load is kept as Last Used");
+      CHECK(open("filming") && selectRow("Delete"), "back on the profile"); tap(VK_RETURN); frames(2); tap(VK_RETURN); frames(3);
+      CHECK(!selectRow("filming", 5) && selectRow("Last Used"), "Delete pressed twice: the profile is gone");
+      tap(VK_BACK); frames(3); }
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
 
