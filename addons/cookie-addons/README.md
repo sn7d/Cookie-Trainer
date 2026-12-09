@@ -17,15 +17,16 @@ Switches and values are kept between sessions (Kerosene's saved values). *Turn E
 
 ## Install
 
-Download `CookieAddons-<version>.zip` from a [Cookie Trainer release](https://github.com/sn7d/Cookie-Trainer/releases)
-and copy `mods\CookieAddons.asi` into your mods folder, next to `Kerosene.asi`. Needs Kerosene 0.10.0 or later. Full
+Download `CookieAddons-<version>-addon.zip` from its own release, titled **Addon: Cookie Addons** on the
+[releases page](https://github.com/sn7d/Cookie-Trainer/releases) (tag `addon-v<version>`), and copy `mods\CookieAddons.asi` into your mods folder, next to `Kerosene.asi`. Needs Kerosene 0.10.0 or later. Full
 steps: [release/INSTALL-CookieAddons.txt](../../release/INSTALL-CookieAddons.txt).
 
 ## Build
 
 Double-click `build.bat` (Visual Studio 2022 or newer with *Desktop development with C++*). It uses the ViceHook SDK in
 `..\..\sdk\vicehook` and writes `CookieAddons.asi` here. `release.bat` at the top builds it too, into
-`dist\CookieAddons-<version>.zip`, and GitHub's build attaches that zip to every release.
+`dist\CookieAddons-<version>-addon.zip`, and GitHub's build publishes that zip as a release of its own
+(`addon-v<version>`) next to every Cookie Trainer release.
 
 The shops and the vehicle categories come from Cookie Trainer's `data\locations.txt` and `data\vehicles.txt`; after
 changing those, run `python3 tools/gen_cookie_addons_data.py` to remake `cookie_addons_data.inc`. The simulator

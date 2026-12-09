@@ -2,7 +2,8 @@
 #   Every push and pull request: build CookieTrainer.asi, both install zips and the Cookie Addons zip (Cookie Trainer's
 #   features as a Kerosene addon), kept as the run's artifacts.
 #   A pushed tag v<version> (for example v1.0.1-alpha), or a release published on GitHub for such a tag: the same
-#   build, with the zips attached to the release (made here when there isn't one yet).
+#   build, with the two Cookie Trainer zips attached to the release (made here when there isn't one yet), and the Cookie
+#   Addons zip on a release of its own, addon-v<version>, titled "Addon: Cookie Addons ...".
 #     The tag must match src/version.h. A version with a tag (-alpha, -beta, -rc1) is marked as a pre-release.
 # ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
 name: Build
@@ -84,15 +85,15 @@ jobs:
           $notes += "`n`n**Install:** download the zip for your emulator, extract it, close the game and run ``install.bat``.`n" +
                     "- ``CookieTrainer-$env:VER-victory-darner.zip``: VIctory, foxhound, Ocean Drive, darner`n" +
                     "- ``CookieTrainer-$env:VER-larp.zip``: larp and its forks`n`n" +
-                    "**Playing with Kerosene instead?** ``CookieAddons-$env:VER.zip`` has Cookie Trainer's own features " +
-                    "(Garage, Vehicle Extras, Auto-Drive, Shops, Field of View) as a Kerosene addon: put ``CookieAddons.asi`` " +
-                    "in your mods folder, next to ``Kerosene.asi``. You don't need it with Cookie Trainer."
+                    "Playing with Kerosene instead? Cookie Trainer's own features also come as an addon for Kerosene, in its " +
+                    "own release: [Addon: Cookie Addons](https://github.com/sn7d/Cookie-Trainer/releases/tag/addon-v$env:VER). " +
+                    "You don't need it with Cookie Trainer."
           Set-Content -Path notes.md -Value $notes
           # Title: "Alpha v1.0.1" for 1.0.1-alpha, "Beta v1.2.0" for 1.2.0-beta, "v1.0.0" for a plain release
           $num, $stage = $env:VER -split '-', 2
           $title = if ($stage) { (Get-Culture).TextInfo.ToTitleCase($stage) + " v$num" } else { "v$num" }
           $pre = @(); if ($stage) { $pre = @('--prerelease') }
-          $zips = (Get-ChildItem dist/*.zip).FullName
+          $zips = (Get-ChildItem dist/CookieTrainer-*.zip).FullName  # the menu only: the addon has its own release
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $zips --clobber
@@ -102,3 +103,39 @@ jobs:
             gh release create $tag $zips --title $title --notes-file notes.md @pre
           }
           if ($LASTEXITCODE -ne 0) { throw "release failed" }
+
+      # Cookie Addons, the addon for Kerosene users, gets a release of its own (tag addon-v<version>), labelled as an
+      # addon so nobody takes it for the menu. Never marked as the latest release.
+      - name: Publish the addon release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          $tag = "addon-v$env:VER"
+          $num, $stage = $env:VER -split '-', 2
+          $title = "Addon: Cookie Addons " + $(if ($stage) { (Get-Culture).TextInfo.ToTitleCase($stage) + " v$num" } else { "v$num" })
+          $pre = @(); if ($stage) { $pre = @('--prerelease') }
+          $notes = "**This is an addon for Kerosene, not the Cookie Trainer menu.** If you use Cookie Trainer, you don't need " +
+                   "it: everything here is built in. The menu is [Cookie Trainer v$env:VER](https://github.com/sn7d/Cookie-Trainer/releases/tag/v$env:VER).`n`n" +
+                   "Cookie Addons puts Cookie Trainer's own features into Kerosene (0.10.0 or later), on its Addons page:`n" +
+                   "- **Garage**: save the car you're in, spawn it any time`n" +
+                   "- **Vehicle Extras**: appearance (dirt, lights, indicators, doors, windows, wheelies) and damage options`n" +
+                   "- **Auto-Drive** (EXP): drive to your waypoint, or around the city`n" +
+                   "- **Shops**: teleport with your vehicle to repair shops, customs, motorcycle shops, marinas and hangars`n" +
+                   "- **Field of View** (EXP): a wider camera with no lag (game build 1.0.2.1)`n`n" +
+                   "**Install:** download ``CookieAddons-$env:VER-addon.zip``, close the game, and copy ``mods\CookieAddons.asi`` " +
+                   "into your mods folder, next to ``Kerosene.asi``. Steps: INSTALL.txt in the zip."
+          Set-Content -Path addon-notes.md -Value $notes
+          $zip = (Get-ChildItem dist/CookieAddons-*-addon.zip).FullName
+          if (-not $zip) { throw "the addon zip is missing" }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip --clobber
+            if ($LASTEXITCODE -ne 0) { throw "upload failed" }
+            gh release edit $tag --title $title --notes-file addon-notes.md --latest=false @pre
+          } else {
+            gh release create $tag $zip --target $env:GITHUB_SHA --title $title --notes-file addon-notes.md --latest=false @pre
+          }
+          if ($LASTEXITCODE -ne 0) { throw "addon release failed" }

@@ -61,9 +61,9 @@ icons. The six classic colour themes are there too, and you can make your own in
 
 Playing with [Kerosene](https://github.com/ACDevkit/Kerosene) instead? **Cookie Addons** puts Cookie Trainer's own
 features into it as a Kerosene addon: **Garage**, **Vehicle Extras** (appearance and damage), **Auto-Drive**, **Shops**
-and **Field of View**. Download `CookieAddons-<version>.zip` from the same
-[release](https://github.com/sn7d/Cookie-Trainer/releases) and copy `CookieAddons.asi` into your mods folder, next to
-`Kerosene.asi` (Kerosene 0.10.0 or later). With Cookie Trainer you don't need it: everything in it is built in. More:
+and **Field of View**. It has its own release, titled **Addon: Cookie Addons** (tag `addon-v<version>`) on the
+[releases page](https://github.com/sn7d/Cookie-Trainer/releases): download `CookieAddons-<version>-addon.zip` and copy
+`CookieAddons.asi` into your mods folder, next to `Kerosene.asi` (Kerosene 0.10.0 or later). With Cookie Trainer you don't need it: everything in it is built in. More:
 [addons/cookie-addons](addons/cookie-addons/README.md).
 
 ## Install

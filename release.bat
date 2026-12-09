@@ -7,7 +7,7 @@ rem It builds CookieTrainer.asi (build.bat), then makes two zips of the same bui
 rem   dist\CookieTrainer-<version>-victory-darner.zip  VIctory, foxhound, darner: mods\ (ViceHook.dll, CookieTrainer.asi, CookieTrainer\)
 rem   dist\CookieTrainer-<version>-larp.zip            larp (CNF), laid out like larp's own folder: bin\xinput1_4.dll
 rem                                               (ViceHook's loader for larp) and the same mods\
-rem and dist\CookieAddons-<version>.zip: Cookie Trainer's own features as a Kerosene addon (addons\cookie-addons).
+rem and dist\CookieAddons-<version>-addon.zip: Cookie Trainer's own features as a Kerosene addon (addons\cookie-addons).
 rem each with install.bat (the installer: finds the emulator's folder, copies Cookie Trainer in, moves second copies out),
 rem its install guide, the changelog and the licences; their SHA-256 is printed (GitHub also lists it
 rem beside each release file). ViceHook is not built here:
@@ -81,8 +81,8 @@ for %%N in ("%NAME%" "%LNAME%") do (
 )
 
 rem ---- 5. Cookie Addons: Cookie Trainer's own features as an addon, for Kerosene users -------------------
-rem dist\CookieAddons-<version>.zip: mods\CookieAddons.asi, its install guide and the licences.
-set "ANAME=CookieAddons-%VER%"
+rem dist\CookieAddons-<version>-addon.zip: mods\CookieAddons.asi, its install guide and the licences.
+set "ANAME=CookieAddons-%VER%-addon"
 set "ASTAGE=%~dp0dist\%ANAME%"
 if exist "%ASTAGE%" rmdir /s /q "%ASTAGE%"
 if exist "dist\%ANAME%.zip" del /q "dist\%ANAME%.zip"

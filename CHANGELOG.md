@@ -37,8 +37,9 @@ Added (from Kerosene 0.10.0)
 
 Added
 - **Cookie Addons**, for Kerosene users: Cookie Trainer's own Garage, Vehicle Extras (appearance and damage), Auto-Drive,
-  Shops and Field of View as a Kerosene addon (`CookieAddons.asi`, Kerosene 0.10.0 or later). It comes as its own zip,
-  `CookieAddons-<version>.zip`, with every release; with Cookie Trainer you don't need it. Source in
+  Shops and Field of View as a Kerosene addon (`CookieAddons.asi`, Kerosene 0.10.0 or later). It has a release of its own,
+  labelled as an addon (*Addon: Cookie Addons*, `CookieAddons-<version>-addon.zip`), so it isn't mistaken for the
+  menu; with Cookie Trainer you don't need it. Source in
   [addons/cookie-addons](addons/cookie-addons/README.md), checked by the simulator. By Cookiecodes; Field of View from
   the camera spot found by [ChuangHoward902](https://github.com/ChuangHoward902)
   ([first-person-native](https://github.com/ChuangHoward902/first-person-native), MIT); built on the addon API by
