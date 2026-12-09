@@ -279,6 +279,9 @@ int menuId();
 bool teleportTo(const std::string& idOrName);  // the menu's teleport, by id (L1234) or exact name (lab, simulator)
 int nearest(const std::string& flag, float* dist);  // the closest place with this flag (shop-repair...), -1 none
 std::string nameOf(int i);
+std::string districtOf(int i);                      // its town or neighbourhood ("La Perle", "Key Lento")
+std::vector<int> withFlag(const std::string& flag); // every place with this flag, in file order
+float distanceTo(int i);                            // metres from you (flat)
 bool goTo(int i);                                   // teleport there (you and the vehicle you're in)
 std::vector<std::string> ids(const std::string& category);  // every id, or those of one category (lab tpcheck)
 // lab tpcheck: teleport to each place of a category (part of its name, "" for all; or one id), stand 1.5 s, and log

@@ -7,7 +7,7 @@ needs in another font or shape is a PNG in the colour it is drawn in.
   data/glyphs/<font>/    lettering in another font, one PNG per character and colour (<set>_<code>.png), with
                          metrics.txt (as data/pricedown/): poppins (capitals: c chocolate, y yellow) for the Cookie Box
                          and Tabloid page titles; overpass (w white) for the Highway sign; typewriter (Courier Prime:
-                         i ink, r red) for the Case File; lcd (VT323: d dark, l light) for the Flip Phone screen.
+                         i ink, r red) for the Case File.
   data/styles/           the pictures: wordmarks, the receipt's torn edges and barcode, the nutrition label's headings,
                          the highway shield, the case file's stamp and paperclip.
 
@@ -26,14 +26,12 @@ SEMI = os.path.join(FONTS, "Poppins-SemiBold.ttf")
 ARCHIVO = os.path.join(FONTS, "ArchivoBlack-Regular.ttf")
 OVERPASS = os.path.join(FONTS, "Overpass[wght].ttf")
 COURIER = os.path.join(FONTS, "CourierPrime-Regular.ttf")
-VT323 = os.path.join(FONTS, "VT323-Regular.ttf")
 SS = 4
 
 CHOC, CREAM, CARAMEL = (52, 30, 18), (255, 243, 224), (240, 150, 62)
 INK, PAPER = (40, 38, 46), (250, 248, 240)
 BLACK, WHITE, PINK, YELLOW = (14, 12, 18), (255, 255, 255), (255, 46, 136), (255, 230, 0)
 CASE_INK, CASE_RED = (34, 36, 52), (196, 36, 40)
-LCD_DARK, LCD_LIGHT = (30, 44, 22), (184, 204, 132)
 SHIELD_BLUE, SIGN_RED = (0, 60, 150), (200, 30, 40)
 
 
@@ -267,5 +265,4 @@ if __name__ == "__main__":
     glyph_font("poppins", BOLD, 96, {"c": CHOC, "y": YELLOW}, caps_only=True)
     glyph_font("overpass", OVERPASS, 96, {"w": WHITE}, variation="Bold")
     glyph_font("typewriter", COURIER, 64, {"i": CASE_INK, "r": CASE_RED})
-    glyph_font("lcd", VT323, 64, {"d": LCD_DARK, "l": LCD_LIGHT})
     print("written: data/banner.png, data/styles/, data/glyphs/")

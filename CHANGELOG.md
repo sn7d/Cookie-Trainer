@@ -41,6 +41,16 @@ Added
 - **Check for Updates at Start** (Menu Settings, off by default): once per start, asks GitHub for the latest release
   and tells you if there's a newer one. One HTTPS request to api.github.com on its own thread (5 s timeout); nothing
   about you or your game is sent.
+- **Shops** (Vehicle Options > Shops), replacing Go to Repair Shop and Go to Specialist Shop:
+  - **Teleport: Shop for This Vehicle** works out what you're driving and teleports you, in it, to the nearest shop
+    for it (customs for a car, the motorcycle shop, a marina, a hangar).
+  - **Teleport: Repair Shop** and **Teleport: Specialist Shop** are selectors: Left/Right to pick a shop, shown as
+    "Name - Town", Select to teleport there with your vehicle.
+  - **Sort Shops By**: Nearest or Town (A-Z).
+  - The game's map waypoint can't be set by a mod yet (no native for it is known in GTA VI), so these teleport.
+- **Menu Size** and **Text Size** (Menu Settings, x0.80 to x1.30, on top of the theme's own sizes), next to Position
+  X/Y and Menu Width (now up to 0.40). A selector with a long choice also widens and uses smaller text before
+  anything is cut off.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second
@@ -49,6 +59,9 @@ Fixed
   ChuangHoward902/first-person-native, MIT), so nothing trails, and the game's own zoom (aiming, vehicles, cutscenes)
   still works, just wider. Field of View is now a percentage of the game's own: 50% to 200%, default 125%. If another
   mod already changes that code, or the game isn't build 1.0.2.1, it falls back to the second camera.
+
+Removed
+- **The Flip Phone theme**, with its LCD lettering and icons. If it was your theme, you get Receipt.
 
 ## 1.0.1-alpha (2026-12-08)
 

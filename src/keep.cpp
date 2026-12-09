@@ -18,7 +18,7 @@ namespace {
 const char* const kSkipPages[] = {"Menu Settings", "Hotkeys", "Diagnostics", "About", "World", "Time & Weather",
                                   "Mission Weather", "Story & Mission", "Cash / BuckMe", "Wardrobe", "Wearing Now",
                                   "Outfits", "Animations", "Build a Loadout", "Search Results", "Favorites",
-                                  "Report a Problem"};
+                                  "Report a Problem", "Shops"};
 const char* const kSkipRows[] = {"Freeze Player", "Noclip", "Ghost Observer Mode", "Detached Freecam", "First Person",
                                  "First Person In Vehicles", "Stars", "Lock Tasks", "Riot Mode", "Riot Includes You",
                                  "Freeze Traffic & Peds", "Keep Area Clear", "Stay Undressed", "Gravity",

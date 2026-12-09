@@ -1171,31 +1171,90 @@ void goShop(const char* flag, const char* what) {
     locations::goTo(i);
 }
 
+// ---- Shops (Vehicle Options > Shops) -------------------------------------------------------------
+// Two selectors, Left/Right to choose, Select to teleport there (you and your vehicle): repair shops (body shops and
+// auto repair, to fix or respray it) and specialist shops (customs, motorcycles, marinas, hangars). Each shop reads
+// "Name - Town". Sorted nearest first or by town. The game's own map waypoint can't be set by a mod yet (no native for
+// it is known in GTA VI), so these teleport. Shops come from locations.txt (flags shop-repair, shop-car, ...).
+int g_shopSort = 0;  // 0 nearest first, 1 by town (A-Z)
+int g_repairSel = 0, g_specialSel = 0;
+std::vector<int> g_repairShops, g_specialShops;  // location indices, in the order shown
+
+std::vector<int> sortedShops(std::vector<int> v) {
+    if (g_shopSort == 0) {
+        std::vector<std::pair<float, int>> d;
+        for (int i : v) d.push_back({locations::distanceTo(i), i});
+        std::stable_sort(d.begin(), d.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (size_t k = 0; k < d.size(); ++k) v[k] = d[k].second;
+    } else {
+        std::stable_sort(v.begin(), v.end(), [](int a, int b) {
+            const std::string da = util::lower(locations::districtOf(a)), db = util::lower(locations::districtOf(b));
+            return da != db ? da < db : util::lower(locations::nameOf(a)) < util::lower(locations::nameOf(b));
+        });
+    }
+    return v;
+}
+std::vector<std::string> shopLabels(const std::vector<int>& v) {
+    std::vector<std::string> out;
+    for (int i : v) {
+        const std::string town = locations::districtOf(i);
+        out.push_back(town.empty() ? locations::nameOf(i) : locations::nameOf(i) + " - " + town);  // "Name - Town"
+    }
+    if (out.empty()) out.push_back("none in locations.txt");
+    return out;
+}
+void teleportToShop(const std::vector<int>& v, int sel) {
+    if (sel < 0 || sel >= int(v.size())) return util::notify("No shop to go to");
+    locations::goTo(v[size_t(sel)]);
+}
+
+int buildShops() {
+    const int id = ui::create("Shops", "vehicle_options");
+    ui::get(id).rebuild = [](ui::Menu& m) {
+        std::vector<int> special;
+        for (const char* f : {"shop-car", "shop-bike", "shop-boat", "shop-air"})
+            for (int i : locations::withFlag(f)) special.push_back(i);
+        g_repairShops = sortedShops(locations::withFlag("shop-repair"));
+        g_specialShops = sortedShops(special);
+        g_repairSel = std::max(0, std::min(g_repairSel, int(g_repairShops.size()) - 1));
+        g_specialSel = std::max(0, std::min(g_specialSel, int(g_specialShops.size()) - 1));
+        m.action("Teleport: Shop for This Vehicle", "Works out what you're driving and teleports you, in it, to the "
+                 "nearest shop for it: a customs shop for a car, the motorcycle shop for a bike, a marina for a boat, a "
+                 "hangar or airfield for a plane or helicopter. The value is the shop it picks.", [] {
+             const ShopKind k = specialistFor(game::vehicle());
+             goShop(k.flag, k.what);
+         })
+            .val([] {
+                const Vehicle v = game::vehicle();
+                return v.valid() ? shopValue(specialistFor(v).flag) : std::string("get in a vehicle");
+            })
+            .nofav();
+        m.list("Teleport: Repair Shop", &g_repairSel, shopLabels(g_repairShops), "Body shops and auto repair, to fix or "
+               "respray your car (the Pay 'n' Spray kind). Left/Right to choose, Select to teleport there with your vehicle.")
+            .onPress([] { teleportToShop(g_repairShops, g_repairSel); })
+            .nofav();
+        m.list("Teleport: Specialist Shop", &g_specialSel, shopLabels(g_specialShops), "Customs shops, the motorcycle shop, "
+               "marinas and hangars. Left/Right to choose, Select to teleport there with your vehicle.")
+            .onPress([] { teleportToShop(g_specialShops, g_specialSel); })
+            .nofav();
+        m.list("Sort Shops By", &g_shopSort, {"Nearest", "Town (A-Z)"}, "The order of both lists: nearest to you first, or "
+               "by town.", [] { g_repairSel = g_specialSel = 0; ui::refresh(); });
+    };
+    return id;
+}
+
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
-    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage(), drive = buildAutoDrive();
+    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage(), drive = buildAutoDrive(), shops = buildShops();
     ui::get(id)
         .link("Performance", perf, "Engine and speed: engine power, top speed, a speed boost, an instant stop.")
         .link("Appearance", look, "How the car looks: paint and trim, dirt, headlights, indicators, doors and windows.")
         .link("Damage & Repair", dmg, "Repair it, make it indestructible, choose what can't break, or wreck it on purpose.")
         .link("Auto-Drive", drive, "Let your character drive you to the waypoint, or just cruise around (EXP).")
         .val([] { return std::string(g_drive == DRIVE_OFF ? "" : "On"); })
-        .action("Go to Repair Shop", "Takes you, in the vehicle you're in, to the nearest body shop or auto repair "
-                "garage, to fix it or get it resprayed there. The value is the one it picks and how far it is. Shops come from "
-                "locations.txt (flag shop-repair): add your own the same way, and use Locations > Fix Last Location if you land "
-                "off.", [] { goShop("shop-repair", "repair shop"); })
-        .val([] { return shopValue("shop-repair"); })
-        .action("Go to Specialist Shop", "Takes you, in the vehicle you're in, to the nearest shop for that kind of vehicle: "
-                "a customs shop for a car, the motorcycle shop for a bike, a marina for a boat, a hangar or airfield for a plane "
-                "or helicopter. The value is the one it picks.", [] {
-            const ShopKind k = specialistFor(game::vehicle());
-            goShop(k.flag, k.what);
-        })
-        .val([] {
-            const Vehicle v = game::vehicle();
-            return v.valid() ? shopValue(specialistFor(v).flag) : std::string("get in a vehicle");
-        })
+        .link("Shops", shops, "Teleport to a repair shop or a specialist shop (customs, motorcycles, marinas, hangars), "
+              "or straight to the right one for what you're driving.")
         .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
         .action("Remove Tracker", "Takes the tracker off the car you're in (any car: one you spawned, stole or own) with the "

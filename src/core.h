@@ -155,6 +155,7 @@ struct Item {
     std::string icon;    // section icon left of the label (CookieTrainer\icons\<icon>_<shade>.png), main menu rows
     std::string favKey;  // Favorites key; empty: "<menu title>>label" (see favorites::keyOf)
     bool noFav = false;  // can't be starred (the Favorites row itself, info rows of dynamic pages)
+    std::function<void()> press;  // List/Int: Select on the row (a selector that's also a button), see onPress
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -183,6 +184,7 @@ struct Menu {
     Menu& icon(std::string name);               // section icon for the last item
     Menu& fav(std::string key);                 // Favorites key for the last item (rows a page rebuilds)
     Menu& nofav();                              // the last item can't be starred
+    Menu& onPress(std::function<void()> fn);    // List/Int: Left/Right choose, Select runs fn
 };
 
 int create(const char* title, const char* image = nullptr);
@@ -226,6 +228,7 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
+    float textScale = 1.f, sizeScale = 1.f;  // Menu Settings > Text Size / Menu Size, on top of the theme's own
     int accent = 7;             // kDefaultTheme: Receipt
     bool showLogo = true;
     bool snow = true;           // Christmas (and themes with snow=1): falling snow in the banner
@@ -263,13 +266,14 @@ bool capturingKey();
 // CookieTrainer\themes\*.ini file, in name order. settings.accent indexes this combined list.
 std::vector<std::string> themeNames();
 int themeCount();
+int builtinThemeCount();  // the built-in themes; custom ones (themes\*.ini) come after
 std::string themeFile(int idx);           // "" for a built-in theme
 int themeByFile(const std::string& file); // -1 if that file isn't there
 int reloadThemes();                       // re-scan themes\ (also done whenever the menu opens); returns how many
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
-extern const int kStyleFirst;     // the first of Cookie Trainer's own themes (Cookie Box ... Flip Phone)
+extern const int kStyleFirst;     // the first of Cookie Trainer's own themes (Cookie Box ... Case File)
 extern const int kDefaultTheme;
 }  // namespace ui
 

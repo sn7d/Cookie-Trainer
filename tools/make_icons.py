@@ -10,7 +10,6 @@
                                        facts   Trainer Facts: heavy black (white when selected), like label type
                                        highway Highway: white pictograms on blue service-sign tiles
                                        case    Case File: navy rubber-stamp prints in a stamped frame, tilted and worn
-                                       phone   Flip Phone: pixel art for the LCD (dark, light when selected)
 
 The overlay can't tint an image, so every colour is its own file. Glyphs: Tabler Icons (MIT, tools/fonts/tabler-icons*),
 and Font Awesome Free's pistol (icons CC BY 4.0, tools/fonts/fontawesome-LICENSE.txt), drawn as an outline to match.
@@ -193,17 +192,7 @@ def highway(name, m, seed):
     save_theme("highway", name, "n", img)
 
 
-# ---- Flip Phone: pixel art for the LCD ----
-def phone(name, m, seed):
-    px = 16
-    small = fat(m, 9).resize((px, px), Image.BOX).point(lambda v: 255 if v > 92 else 0)
-    big = small.resize((BIG, BIG), Image.NEAREST)
-    for variant, rgb in (("n", (30, 44, 22)), ("s", (184, 204, 132))):
-        img = colored(big, rgb)
-        img.resize((SIZE, SIZE), Image.NEAREST).save(os.path.join(OUT, "phone", "%s_%s.png" % (name, variant)), optimize=True)
-
-
-THEMES = {"box": box, "receipt": receipt, "tabloid": tabloid, "facts": facts, "highway": highway, "case": case, "phone": phone}
+THEMES = {"box": box, "receipt": receipt, "tabloid": tabloid, "facts": facts, "highway": highway, "case": case}
 
 
 

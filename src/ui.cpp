@@ -46,7 +46,6 @@ const Accent kAccents[] = {
     {"Trainer Facts", 0xF2F2F2FF, 0xFFC640FF},
     {"Highway", 0x1FA05AFF, 0xFFD200FF},
     {"Case File", 0xD9B474FF, 0xC42428FF},
-    {"Flip Phone", 0xB8CC84FF, 0x6E8C3CFF},
 };
 
 // Everything a theme file (CookieTrainer\themes\*.ini) can set. X(variable, default, key in the theme file).
@@ -84,8 +83,8 @@ constexpr float CharW = 0.56f;  // average advance of Segoe UI Semibold, em
 
 // New built-in themes go at the end: settings.ini keeps a built-in theme by its number.
 const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)",
-                                    "Cookie Box", "Receipt", "Tabloid", "Trainer Facts", "Highway", "Case File", "Flip Phone"};
-const int kAccentCount = 13;
+                                    "Cookie Box", "Receipt", "Tabloid", "Trainer Facts", "Highway", "Case File"};
+const int kAccentCount = 12;
 const int kChristmasAccent = 5;
 const int kStyleFirst = 6;      // Cookie Box; the styled themes run to kAccentCount - 1
 const int kDefaultTheme = 7;  // Receipt
@@ -102,7 +101,7 @@ uint32_t g_acc = 0, g_acc2 = 0;
 struct ThemeLook {
     bool snow = false, candy = false, stripes = true, bannerLines = true, site = false, version = true,
          pageTitles = true, selBar = true;
-    int style = 0;  // Cookie Trainer's own themes: 1 Cookie Box ... 7 Flip Phone (ui_styles.inc); 0 the classic drawing
+    int style = 0;  // Cookie Trainer's own themes: 1 Cookie Box ... 6 Case File (ui_styles.inc); 0 the classic drawing
     int logo = -1, banner = -1, background = -1, selection = -1, description = -1, footer = -1;
     float logoAspect = 1.f, logoScale = 1.f, bannerAlpha = 1.f, backgroundAlpha = 1.f, selectionAlpha = 1.f;
 };
@@ -158,15 +157,25 @@ bool fileTime(const std::wstring& p, FILETIME* t) {
 
 // Cookie Trainer's own themes: their row heights and rows per page (everything else is drawn in ui_styles.inc).
 void styleDefaults(int style) {
-    static const float kRowPx[] = {0, 40, 36, 42, 27, 34, 30, 26};
-    static const int kRows[] = {11, 11, 11, 11, 13, 11, 11, 10};
+    static const float kRowPx[] = {0, 40, 36, 42, 27, 34, 30};
+    static const int kRows[] = {11, 11, 11, 11, 13, 11, 11};
     g_look.style = style;
     th::RowH = kRowPx[style] / 1080.f;
     th::MaxVisible = kRows[style];
 }
 
 // Build th:: and the accents for settings.accent: a built-in theme, or a file in themes\.
+void applyThemeBase();
+float g_appliedText = 1.f, g_appliedSize = 1.f;
+// The theme, then Menu Settings' Text Size and Menu Size on top of the theme's own sizes.
 void applyTheme() {
+    applyThemeBase();
+    g_appliedText = settings.textScale;
+    g_appliedSize = settings.sizeScale;
+    for (float* t : {&th::TextTitle, &th::TextRow, &th::TextDesc, &th::TextSmall, &th::TextFooter}) *t *= settings.textScale;
+    for (float* t : {&th::BannerH, &th::TitleH, &th::CrumbH, &th::RowH, &th::FooterRowH}) *t *= settings.sizeScale;
+}
+void applyThemeBase() {
     const int idx = settings.accent;
 #define X(v, d, k) th::v = d;
     COOKIETRAINER_THEME_COLORS(X)
@@ -250,7 +259,7 @@ void applyTheme() {
     }
 }
 void ensureTheme() {
-    if (g_applied != settings.accent) applyTheme();
+    if (g_applied != settings.accent || g_appliedText != settings.textScale || g_appliedSize != settings.sizeScale) applyTheme();
 }
 void watchTheme() {  // drawMenu only
     // Live editing: save the theme file and it's re-read within a second.
@@ -271,6 +280,7 @@ std::vector<std::string> themeNames() {
     return v;
 }
 int themeCount() { return kAccentCount + int(g_custom.size()); }
+int builtinThemeCount() { return kAccentCount; }
 std::string themeFile(int idx) { return idx >= kAccentCount && idx < themeCount() ? g_custom[size_t(idx - kAccentCount)].file : ""; }
 int themeByFile(const std::string& file) {
     for (size_t i = 0; i < g_custom.size(); ++i)
@@ -429,6 +439,7 @@ Menu& Menu::val(std::function<std::string()> v) { if (!items.empty()) items.back
 Menu& Menu::icon(std::string name) { if (!items.empty()) items.back().icon = std::move(name); return *this; }
 Menu& Menu::fav(std::string key) { if (!items.empty()) items.back().favKey = std::move(key); return *this; }
 Menu& Menu::nofav() { if (!items.empty()) items.back().noFav = true; return *this; }
+Menu& Menu::onPress(std::function<void()> fn) { if (!items.empty()) items.back().press = std::move(fn); return *this; }
 
 static void runRebuild(int id) {
     Menu& m = get(id);
@@ -1182,7 +1193,9 @@ void activate(Item& it) {
     case Type::Info:
         if (it.badge == Badge::NA) gateExperimental(it);
         break;
-    default: break;
+    default:
+        if (it.press && gateExperimental(it)) it.press();
+        break;
     }
 }
 
@@ -1287,11 +1300,24 @@ float drawValue(const Item& it, float right, float rowY, float cy, bool sel) {
         break;
     }
     case Type::List: {
-        float bw = th::ListBoxW, bx = right - bw;
+        // A long choice (a shop's "Name - Town") widens the box into the room the label leaves, then gets smaller
+        // text (down to 70%), and only then is cut off.
+        const std::string v = valueText(it);
+        const float pad = PX(30), need = estW(v, th::TextRow) + pad;
+        const float room = settings.width - th::PadX * 2.f - estW(it.label, th::TextRow) - PX(16);
+        float bw = th::ListBoxW, size = th::TextRow;
+        if (need > bw) {
+            bw = std::max(th::ListBoxW, std::min(need, room));
+            if (need > bw) {
+                size = th::TextRow * std::max(0.7f, (bw - pad) / (need - pad));
+                bw = std::max(th::ListBoxW, std::min(bw, estW(v, size) + pad));
+            }
+        }
+        const float bx = right - bw;
         uint32_t chev = sel ? acc : th::TextMuted;
         text("<", bx, cy, th::TextRow, chev, 0);
         text(">", right, cy, th::TextRow, chev, 2);
-        text(fit(valueText(it), bw - PX(30), th::TextRow), bx + bw * 0.5f, cy, th::TextRow, sel ? th::TextSel : th::Text, 1);
+        text(fit(v, bw - pad, size), bx + bw * 0.5f, cy, size, sel ? th::TextSel : th::Text, 1);
         end = bx - PX(8);
         break;
     }

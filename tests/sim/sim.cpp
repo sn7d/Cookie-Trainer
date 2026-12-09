@@ -619,7 +619,7 @@ int main() {
     if (getenv("COOKIETRAINER_SIM_THEMES")) {  // a picture of every own theme: the main menu and the Vehicle Spawner
         tap(VK_F7); frames(10); tap(VK_BACK); frames(3);  // past the Quick Tour
         open("Player"); selectRow("God Mode"); tap(VK_SPACE); frames(2); tap(VK_BACK); frames(3);  // a starred row to show
-        for (int t = ui::kDefaultTheme; t < 13; ++t) {
+        for (int t = ui::kDefaultTheme; t < 12; ++t) {
             frames(3);
             shot("theme_" + std::to_string(t) + "_home");
             open("Vehicle Spawner"); tap(VK_DOWN); frames(30);
@@ -872,12 +872,19 @@ int main() {
           return false; };
       const uint64_t car = g_playerVeh; const float x0 = W[car].x, y0 = W[car].y;
       size_t notes = g_notes.size();
-      CHECK(selectRow("Go to Repair Shop"), "found Go to Repair Shop"); tap(VK_RETURN); frames(240);
+      CHECK(open("Shops"), "opened Vehicle Options > Shops"); shot("15_shops");
+      CHECK(selectRow("Teleport: Repair Shop"), "found the repair shop selector"); tap(VK_RIGHT); frames(2); tap(VK_RETURN); frames(240);
       CHECK(g_playerVeh == car && (W[car].x != x0 || W[car].y != y0) && said(repair, notes),
-            "Go to Repair Shop: you and your car go to the nearest body shop or auto repair");
+            "Repair Shop: Right picks the next one, Select teleports you and your car there");
       notes = g_notes.size();
-      CHECK(selectRow("Go to Specialist Shop"), "found Go to Specialist Shop"); tap(VK_RETURN); frames(240);
-      CHECK(g_playerVeh == car && said(custom, notes), "Go to Specialist Shop: a car goes to a customs shop");
+      CHECK(selectRow("Teleport: Shop for This Vehicle"), "found Shop for This Vehicle"); tap(VK_RETURN); frames(240);
+      CHECK(g_playerVeh == car && said(custom, notes), "Shop for This Vehicle: a car goes to a customs shop");
+      notes = g_notes.size();
+      CHECK(selectRow("Sort Shops By"), "found Sort Shops By"); tap(VK_RIGHT); frames(3);
+      CHECK(selectRow("Teleport: Specialist Shop"), "found the specialist selector"); tap(VK_RETURN); frames(240);
+      CHECK(notedSince("Teleported to", notes), "Specialist Shop: Select teleports there");
+      CHECK(selectRow("Sort Shops By"), "Sort Shops By again"); tap(VK_LEFT); frames(3);
+      tap(VK_BACK); frames(3);
       W[car].x = x0; W[car].y = y0; }
     tap(VK_BACK); frames(3);
 

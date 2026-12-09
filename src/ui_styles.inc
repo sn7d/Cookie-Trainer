@@ -1,6 +1,6 @@
 // Cookie Trainer's own themes (included by ui.cpp, inside its drawing namespace).
 //
-// Each one draws the whole menu its own way: Cookie Box, Receipt, Tabloid, Trainer Facts, Highway, Case File, Flip Phone.
+// Each one draws the whole menu its own way: Cookie Box, Receipt, Tabloid, Trainer Facts, Highway, Case File.
 // Same items, navigation, fade and highlight animation as the classic drawMenu; only the drawing differs.
 // Sizes are in pixels at 1080p (UX / UY), so the look keeps its proportions at any resolution. Lettering in another
 // font comes from data/glyphs (tools/make_style_assets.py), the pictures from data/styles, the icons in each theme's
@@ -21,8 +21,7 @@ struct Font {
     int tex[4][128];
     std::map<int, float> kern;
 };
-Font poppins{"glyphs\\poppins", "cy"}, overpass{"glyphs\\overpass", "w"}, typewriter{"glyphs\\typewriter", "ir"},
-    lcd{"glyphs\\lcd", "dl"};
+Font poppins{"glyphs\\poppins", "cy"}, overpass{"glyphs\\overpass", "w"}, typewriter{"glyphs\\typewriter", "ir"};
 
 bool load(Font& f) {
     if (f.state) return f.state > 0;
@@ -109,6 +108,24 @@ void draw(Font& f, int set, const std::string& s, float x, float cy, float capH,
 }  // namespace gf
 
 // ---- shared pieces ----
+// A selector with a long choice (a shop's "Name - Town"): it gets the room its label leaves (at least minW), smaller
+// text down to 70% of `size`, and only then is cut off. `w(text, size)` measures in the theme's font.
+template <typename W>
+float choiceRoom(const Item& it, float labelSize, float minW, W w) {
+    return std::max(minW, settings.width - w(it.label, labelSize) * 1.1f - UX(100));
+}
+template <typename W>
+float choiceSize(const Item& it, float size, float labelSize, float minW, W w) {
+    if (it.type != Type::List || it.badge == Badge::NA) return size;
+    const float need = w(valueText(it), size), room = choiceRoom(it, labelSize, minW, w);
+    return need <= room ? size : size * std::max(0.6f, room / need);
+}
+template <typename W, typename F>
+std::string choiceText(const Item& it, float size, float labelSize, float minW, W w, F fitFn) {
+    return fitFn(valueText(it), choiceRoom(it, labelSize, minW, w), choiceSize(it, size, labelSize, minW, w));
+}
+auto kEst = [](const std::string& t, float sz) { return estW(t, sz); };
+auto kFit = [](const std::string& t, float maxW, float sz) { return fit(t, maxW, sz); };
 // Faux bold for the overlay's one weight: the text again one pixel to the right.
 void bold(const std::string& s, float x, float cy, float size, uint32_t c, int align) {
     text(s, x, cy, size, c, align);
@@ -325,9 +342,10 @@ float value(const Item& it, float R, float cy, bool sel) {
         break;
     }
     case Type::List: {
-        const std::string v = "\xE2\x80\xB9 " + fit(valueText(it), UX(150), UY(16)) + " \xE2\x80\xBA";
-        bold(v, R, cy, UY(16), tc, 2);
-        end = R - estW(v, UY(16)) - UX(12);
+        const float vs = choiceSize(it, UY(16), UY(16), UX(150), kEst);
+        const std::string v = "\xE2\x80\xB9 " + choiceText(it, UY(16), UY(16), UX(150), kEst, kFit) + " \xE2\x80\xBA";
+        bold(v, R, cy, vs, tc, 2);
+        end = R - estW(v, vs) - UX(12);
         break;
     }
     case Type::Link: {
@@ -450,7 +468,7 @@ std::string valueStr(const Item& it) {
     if (it.badge == Badge::NA) return "N/A";
     switch (it.type) {
     case Type::Toggle: return *it.b ? "[X] ON" : "[ ] OFF";
-    case Type::List: return "< " + util::upper(fit(valueText(it), UX(140), UY(15))) + " >";
+    case Type::List: return "< " + util::upper(choiceText(it, UY(15), UY(15), UX(140), kEst, kFit)) + " >";
     case Type::Int:
     case Type::Float: return util::upper(valueText(it));
     case Type::Link: { const std::string v = it.value ? it.value() : std::string(); return v.empty() ? ">" : v + (v == "1" ? " ITEM  >" : " ITEMS  >"); }
@@ -504,8 +522,9 @@ void draw(SCtx& c) {
             const uint32_t vc = sel ? Paper : (it.type == Type::Toggle && *it.b && it.badge != Badge::NA) ? Red : tc;
             float end = right;
             if (!v.empty()) {
-                if (sel) bold(v, right, cy, UY(15), vc, 2); else text(v, right, cy, UY(15), vc, 2);
-                end = right - estW(v, UY(15)) * 1.08f - UX(10);
+                const float vs = choiceSize(it, UY(15), UY(15), UX(140), kEst);
+                if (sel) bold(v, right, cy, vs, vc, 2); else text(v, right, cy, vs, vc, 2);
+                end = right - estW(v, vs) * 1.08f - UX(10);
             }
             if (it.badge == Badge::Exp) { text("*EXP", end, cy, UY(11), sel ? Paper : Grey, 2); end -= estW("*EXP", UY(11)) + UX(10); }
             const float lx = styleMarks("receipt", sel ? 's' : 'n', c.m, it, x + UX(22), cy, &end, 18.f, tc);
@@ -571,9 +590,10 @@ float value(const Item& it, float R, float cy, bool sel) {
         break;
     }
     case Type::List: {
-        const std::string v = "\xE2\x80\xB9 " + fit(valueText(it), UX(150), UY(16)) + " \xE2\x80\xBA";
-        bold(v, R, cy, UY(16), Black, 2);
-        end = R - estW(v, UY(16)) - UX(12);
+        const float vs = choiceSize(it, UY(16), UY(16), UX(150), kEst);
+        const std::string v = "\xE2\x80\xB9 " + choiceText(it, UY(16), UY(16), UX(150), kEst, kFit) + " \xE2\x80\xBA";
+        bold(v, R, cy, vs, Black, 2);
+        end = R - estW(v, vs) - UX(12);
         break;
     }
     case Type::Link: {
@@ -674,7 +694,7 @@ std::string valueStr(const Item& it) {
     case Type::Toggle: return *it.b ? "100%" : "0%";
     case Type::Int:
     case Type::Float: return valueText(it) + "    " + util::fmt("%d%%", int(std::round(fraction(it) * 100.f)));
-    case Type::List: return "\xE2\x80\xB9 " + fit(valueText(it), UX(140), UY(14)) + " \xE2\x80\xBA";
+    case Type::List: return "\xE2\x80\xB9 " + choiceText(it, UY(14), UY(14), UX(140), kEst, kFit) + " \xE2\x80\xBA";
     case Type::Link: { const std::string v = it.value ? it.value() : std::string(); return v.empty() ? "\xE2\x80\xBA" : v + (v == "1" ? " variety \xE2\x80\xBA" : " varieties \xE2\x80\xBA"); }
     default: return fit(it.value ? it.value() : std::string(), UX(170), UY(14));
     }
@@ -720,7 +740,11 @@ void draw(SCtx& c) {
             const uint32_t tc = sel ? White : it.badge == Badge::NA ? Grey : Black;
             std::string v = valueStr(it);
             float end = right;
-            if (!v.empty()) { bold(v, right, cy, UY(14), tc, 2); end = right - estW(v, UY(14)) - UX(10); }
+            if (!v.empty()) {
+                const float vs = choiceSize(it, UY(14), UY(14), UX(140), kEst);
+                bold(v, right, cy, vs, tc, 2);
+                end = right - estW(v, vs) - UX(10);
+            }
             if (it.badge == Badge::Exp) { text("EXP\xE2\x80\xA0", end, cy, UY(10), sel ? White : Grey, 2); end -= estW("EXP+", UY(10)) + UX(8); }
             const bool sub = it.type == Type::Info;  // indented, regular weight: like the label's sub-rows
             const float lx = styleMarks("facts", sel ? 's' : 'n', c.m, it, x0 + (sub ? UX(18) : UX(2)), cy, &end, 16.f, tc);
@@ -780,9 +804,10 @@ float value(const Item& it, float R, float cy, bool sel) {
         break;
     }
     case Type::List: {
-        const std::string v = "\xE2\x80\xB9 " + fit(valueText(it), UX(150), UY(16)) + " \xE2\x80\xBA";
-        bold(v, R, cy, UY(16), tc, 2);
-        end = R - estW(v, UY(16)) - UX(12);
+        const float vs = choiceSize(it, UY(16), UY(16), UX(150), kEst);
+        const std::string v = "\xE2\x80\xB9 " + choiceText(it, UY(16), UY(16), UX(150), kEst, kFit) + " \xE2\x80\xBA";
+        bold(v, R, cy, vs, tc, 2);
+        end = R - estW(v, vs) - UX(12);
         break;
     }
     case Type::Link: {
@@ -871,99 +896,6 @@ void draw(SCtx& c) {
 }  // namespace highway
 
 // =============================================================================================
-//  G: Flip Phone. An old phone: a dark body, a green LCD with a status bar (signal, VICE MOBILE, battery), the page
-//  title in an inverted bar, numbered rows in pixel lettering, the description under them, Select / Back soft keys.
-// =============================================================================================
-namespace phone {
-constexpr uint32_t Body = 0x32343AFF, BodyEdge = 0x1C1E22FF, Bezel = 0x121416FF, Lcd = 0xACBE78FF, Dark = 0x1E2C16FF,
-                   Light = 0xB8CC84FF, Key = 0x24262BFF, Label = 0x9A9CA4FF;
-constexpr int D = 0, L = 1;  // lcd sets
-gf::Font& f = gf::lcd;
-
-std::string valueStr(const Item& it) {
-    if (it.badge == Badge::NA) return "N/A";
-    switch (it.type) {
-    case Type::Toggle: return *it.b ? "[x]" : "[ ]";
-    case Type::Int:
-    case Type::Float: {
-        const int on = int(std::round(fraction(it) * 6.f));
-        return std::string(size_t(on), '|') + std::string(size_t(6 - on), '.') + " " + valueText(it);
-    }
-    case Type::List: { std::string v = valueText(it); if (v.size() > 12) v = v.substr(0, 11) + "~"; return "<" + v + ">"; }
-    case Type::Link: return ">>";
-    default: { std::string v = it.value ? it.value() : std::string(); if (v.size() > 16) v = v.substr(0, 15) + "~"; return v; }
-    }
-}
-
-void draw(SCtx& c) {
-    const float x = c.x, w = c.w, y = c.y;
-    const float rh = th::RowH, listH = float(std::max(c.vis, 1)) * rh;
-    const float sx = x + UX(26), sw = w - UX(52), sy = y + UY(48);   // the screen (bezel)
-    const float lx0 = sx + UX(8), lw = sw - UX(16), ly0 = sy + UY(8);  // the LCD
-    const float cap = UY(9.5f), capS = UY(7.5f);
-    const std::string desc = descOf(c.cur);
-    const auto& lines = cachedWrap(0, desc, lw - UX(20), 3, [&](const std::string& t) { return gf::width(f, t, capS); });
-    const float ry = ly0 + UY(50);
-    const float dy = ry + listH + UY(10), dH = float(std::max<size_t>(lines.size(), 1)) * UY(15);
-    const float lcdH = dy + dH + UY(34) - ly0;
-    const float sh = lcdH + UY(16), H = (sy - y) + sh + UY(96);
-    // body
-    roundRect(x + UX(6), y + UY(8), w, H, 0x00000060, 36.f);
-    roundRect(x, y, w, H, BodyEdge, 36.f);
-    roundRect(x + UX(4), y + UY(4), w - UX(8), H - UY(8), Body, 32.f);
-    text("COOKIE-TEL", x + w * 0.5f, y + UY(28), UY(12), Label, 1);
-    roundRect(sx, sy, sw, sh, Bezel, 10.f);
-    rect(lx0, ly0, lw, lcdH, Lcd);
-    // status bar: signal, carrier, battery
-    for (int i = 0; i < 4; ++i) rect(lx0 + UX(8 + i * 5.f), ly0 + UY(17 - i * 3.f), UX(3), UY(5 + i * 3.f), Dark);
-    gf::draw(f, D, "VICE MOBILE", lx0 + lw * 0.5f, ly0 + UY(13), capS, Dark, 1);
-    frameRect(lx0 + lw - UX(30), ly0 + UY(7), UX(20), UY(11), UX(2), UY(2), Dark);
-    rect(lx0 + lw - UX(26), ly0 + UY(10), UX(12), UY(5), Dark);
-    rect(lx0 + lw - UX(10), ly0 + UY(10), UX(2), UY(5), Dark);
-    // title bar
-    rect(lx0, ly0 + UY(24), lw, UY(24), Dark);
-    const std::string cnt = counter(c, "%d/%d");
-    gf::draw(f, L, cnt, lx0 + lw - UX(8), ly0 + UY(36), cap, Light, 2);
-    gf::draw(f, L, gf::fitTo(f, util::upper(pageTitle(c)), cap, lw - gf::width(f, cnt, cap) - UX(28)), lx0 + UX(8), ly0 + UY(36), cap, Light, 0);
-    // rows
-    const float right = lx0 + lw - UX(8) - (c.scroll ? UX(6) : 0.f);
-    if (c.n == 0) gf::draw(f, D, util::upper(emptyText(c)), lx0 + UX(8), ry + rh * 0.5f, cap, WithA(Dark, 0x99), 0);
-    else {
-        const float hy = selY(ry, rh);
-        rect(lx0 + UX(2), hy, lw - UX(4), rh, Dark);
-        int number = c.f.top + 1;
-        eachRow(c, ry, rh, [&](const Item& it, bool sel, float, float cy) {
-            const int set = sel ? L : D;
-            const uint32_t col = WithA(sel ? Light : Dark, it.badge == Badge::NA ? 0x80 : 0xFF);
-            const std::string v = valueStr(it);
-            float end = right;
-            if (!v.empty()) { gf::draw(f, set, v, right, cy, cap, col, 2); end = right - gf::width(f, v, cap) - UX(8); }
-            if (it.badge == Badge::Exp) { gf::draw(f, set, "!", end, cy, cap, col, 2); end -= UX(12); }
-            gf::draw(f, set, std::to_string(number++), lx0 + UX(8), cy, capS, WithA(col, 0x90), 0);
-            const float lx = styleMarks("phone", sel ? 's' : 'n', c.m, it, lx0 + UX(28), cy, &end, 16.f, col);
-            gf::draw(f, set, gf::fitTo(f, it.label, cap, end - lx), lx, cy, cap, col, 0);
-        });
-        scrollBar(c, lx0 + lw - UX(5), ry, listH, 3.f, WithA(Dark, 0x30), Dark);
-    }
-    rect(lx0 + UX(6), dy - UY(5), lw - UX(12), UY(1), Dark);
-    for (size_t i = 0; i < lines.size(); ++i) gf::draw(f, D, lines[i], lx0 + UX(10), dy + UY(15) * (float(i) + 0.5f), capS, Dark, 0);
-    gf::draw(f, D, "Select", lx0 + UX(10), ly0 + lcdH - UY(12), cap, Dark, 0);
-    gf::draw(f, D, "Back", lx0 + lw - UX(10), ly0 + lcdH - UY(12), cap, Dark, 2);
-    if (settings.showHints) {  // the keys under the screen: soft keys, the d-pad, and what the keyboard does
-        const float ky = sy + sh + UY(20);
-        roundRect(x + UX(34), ky, UX(70), UY(26), Key, 13.f);
-        roundRect(x + w - UX(104), ky, UX(70), UY(26), Key, 13.f);
-        roundRect(x + w * 0.5f - UX(44), ky - UY(4), UX(88), UY(34), Key, 17.f);
-        const Keys k = keys(false);
-        const std::string h = hintLine({k.select + " SELECT", k.back + " BACK", k.star + " FAVE", k.close + " CLOSE"}, "   ", w - UX(40),
-                                       [](const std::string& t) { return estW(t, UY(11)); });
-        text(h, x + w * 0.5f, ky + UY(52), UY(11), Label, 1);
-    }
-    entryBox(x, w, ry + UY(20), Dark, Lcd, Light, Dark, WithA(Dark, 0x99));
-}
-}  // namespace phone
-
-// =============================================================================================
 //  F: Case File. A manila folder with a typed page in it: blue-lined paper and a red margin, a CLASSIFIED stamp and a
 //  paperclip; rows typed in Courier, the selected one run over with a highlighter, red X ticks, a NOTES line.
 // =============================================================================================
@@ -1000,9 +932,12 @@ float value(const Item& it, float right, float cy, bool sel) {
         break;
     }
     case Type::List: {
-        const std::string v = "< " + gf::fitTo(tw, valueText(it), cap, UX(150)) + " >";
-        ink(v, right, 2);
-        end = right - gf::width(tw, v, cap) - UX(10);
+        auto gw = [](const std::string& t, float sz) { return gf::width(tw, t, sz); };
+        auto gfit = [](const std::string& t, float maxW, float sz) { return gf::fitTo(tw, t, sz, maxW); };
+        const float vs = choiceSize(it, cap, cap, UX(150), gw);
+        const std::string v = "< " + choiceText(it, cap, cap, UX(150), gw, gfit) + " >";
+        gf::draw(tw, I, v, right, cy, vs, Ink, 2);
+        end = right - gf::width(tw, v, vs) - UX(10);
         break;
     }
     case Type::Link: {
@@ -1102,7 +1037,7 @@ void draw(SCtx& c) {
 // =============================================================================================
 //  Dispatch
 // =============================================================================================
-enum Style { StyleNone, StyleCookieBox, StyleReceipt, StyleTabloid, StyleFacts, StyleHighway, StyleCaseFile, StylePhone };
+enum Style { StyleNone, StyleCookieBox, StyleReceipt, StyleTabloid, StyleFacts, StyleHighway, StyleCaseFile };
 
 void drawMenuStyled(int style) {
     Frame& f = g_nav.back();
@@ -1121,7 +1056,6 @@ void drawMenuStyled(int style) {
     case StyleFacts: facts::draw(c); break;
     case StyleHighway: highway::draw(c); break;
     case StyleCaseFile: casefile::draw(c); break;
-    case StylePhone: phone::draw(c); break;
     default: break;
     }
 }
