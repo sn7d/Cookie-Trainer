@@ -7,6 +7,7 @@ rem It builds CookieTrainer.asi (build.bat), then makes two zips of the same bui
 rem   dist\CookieTrainer-<version>-victory-darner.zip  VIctory, foxhound, darner: mods\ (ViceHook.dll, CookieTrainer.asi, CookieTrainer\)
 rem   dist\CookieTrainer-<version>-larp.zip            larp (CNF), laid out like larp's own folder: bin\xinput1_4.dll
 rem                                               (ViceHook's loader for larp) and the same mods\
+rem and dist\CookieAddons-<version>.zip: Cookie Trainer's own features as a Kerosene addon (addons\cookie-addons).
 rem each with install.bat (the installer: finds the emulator's folder, copies Cookie Trainer in, moves second copies out),
 rem its install guide, the changelog and the licences; their SHA-256 is printed (GitHub also lists it
 rem beside each release file). ViceHook is not built here:
@@ -79,8 +80,25 @@ for %%N in ("%NAME%" "%LNAME%") do (
   powershell -NoProfile -Command "'%%~N.zip  sha256:' + (Get-FileHash -Algorithm SHA256 '%~dp0dist\%%~N.zip').Hash.ToLower()" || goto fail
 )
 
+rem ---- 5. Cookie Addons: Cookie Trainer's own features as an addon, for Kerosene users -------------------
+rem dist\CookieAddons-<version>.zip: mods\CookieAddons.asi, its install guide and the licences.
+set "ANAME=CookieAddons-%VER%"
+set "ASTAGE=%~dp0dist\%ANAME%"
+if exist "%ASTAGE%" rmdir /s /q "%ASTAGE%"
+if exist "dist\%ANAME%.zip" del /q "dist\%ANAME%.zip"
+cmd /d /c "addons\cookie-addons\build.bat < nul"
+if errorlevel 1 goto fail
+mkdir "%ASTAGE%\mods" "%ASTAGE%\licenses" || goto fail
+move /y addons\cookie-addons\CookieAddons.asi "%ASTAGE%\mods\CookieAddons.asi" >nul || goto fail
+copy /y release\INSTALL-CookieAddons.txt "%ASTAGE%\INSTALL.txt" >nul || goto fail
+copy /y LICENSE "%ASTAGE%\licenses\CookieTrainer-LICENSE.txt" >nul || goto fail
+copy /y release\THIRD-PARTY.txt "%ASTAGE%\licenses\THIRD-PARTY.txt" >nul || goto fail
+powershell -NoProfile -Command "$p='%ASTAGE%\INSTALL.txt'; (Get-Content -Raw $p).Replace('{VERSION}','%VER%') | Set-Content -NoNewline $p" || goto fail
+tar -a -c -f "%~dp0dist\%ANAME%.zip" -C "%ASTAGE%" INSTALL.txt mods licenses || goto fail
+powershell -NoProfile -Command "'%ANAME%.zip  sha256:' + (Get-FileHash -Algorithm SHA256 '%~dp0dist\%ANAME%.zip').Hash.ToLower()" || goto fail
+
 echo.
-echo Made dist\%NAME%.zip and dist\%LNAME%.zip
+echo Made dist\%NAME%.zip, dist\%LNAME%.zip and dist\%ANAME%.zip
 goto done
 
 :fail

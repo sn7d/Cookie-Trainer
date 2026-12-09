@@ -1,7 +1,8 @@
 # Cookie Trainer: build on GitHub's Windows machines.
-#   Every push and pull request: build CookieTrainer.asi and both install zips, kept as the run's artifacts.
+#   Every push and pull request: build CookieTrainer.asi, both install zips and the Cookie Addons zip (Cookie Trainer's
+#   features as a Kerosene addon), kept as the run's artifacts.
 #   A pushed tag v<version> (for example v1.0.1-alpha), or a release published on GitHub for such a tag: the same
-#   build, with both zips attached to the release (made here when there isn't one yet).
+#   build, with the zips attached to the release (made here when there isn't one yet).
 #     The tag must match src/version.h. A version with a tag (-alpha, -beta, -rc1) is marked as a pre-release.
 # ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
 name: Build
@@ -45,7 +46,7 @@ jobs:
           if not exist build\ViceHook.dll (echo ViceHook.dll was not built & exit /b 1)
           if not exist build\xinput1_4.dll (echo xinput1_4.dll was not built & exit /b 1)
 
-      - name: Build Cookie Trainer and the install zips
+      - name: Build Cookie Trainer, Cookie Addons and the zips
         shell: cmd
         run: cmd /d /c "release.bat < nul"
 
@@ -82,7 +83,10 @@ jobs:
           }
           $notes += "`n`n**Install:** download the zip for your emulator, extract it, close the game and run ``install.bat``.`n" +
                     "- ``CookieTrainer-$env:VER-victory-darner.zip``: VIctory, foxhound, Ocean Drive, darner`n" +
-                    "- ``CookieTrainer-$env:VER-larp.zip``: larp and its forks"
+                    "- ``CookieTrainer-$env:VER-larp.zip``: larp and its forks`n`n" +
+                    "**Playing with Kerosene instead?** ``CookieAddons-$env:VER.zip`` has Cookie Trainer's own features " +
+                    "(Garage, Vehicle Extras, Auto-Drive, Shops, Field of View) as a Kerosene addon: put ``CookieAddons.asi`` " +
+                    "in your mods folder, next to ``Kerosene.asi``. You don't need it with Cookie Trainer."
           Set-Content -Path notes.md -Value $notes
           # Title: "Alpha v1.0.1" for 1.0.1-alpha, "Beta v1.2.0" for 1.2.0-beta, "v1.0.0" for a plain release
           $num, $stage = $env:VER -split '-', 2

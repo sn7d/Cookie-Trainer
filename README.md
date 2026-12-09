@@ -57,6 +57,15 @@ Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has i
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
 
+## Cookie Addons, for Kerosene users
+
+Playing with [Kerosene](https://github.com/ACDevkit/Kerosene) instead? **Cookie Addons** puts Cookie Trainer's own
+features into it as a Kerosene addon: **Garage**, **Vehicle Extras** (appearance and damage), **Auto-Drive**, **Shops**
+and **Field of View**. Download `CookieAddons-<version>.zip` from the same
+[release](https://github.com/sn7d/Cookie-Trainer/releases) and copy `CookieAddons.asi` into your mods folder, next to
+`Kerosene.asi` (Kerosene 0.10.0 or later). With Cookie Trainer you don't need it: everything in it is built in. More:
+[addons/cookie-addons](addons/cookie-addons/README.md).
+
 ## Install
 
 **Requirements:** Windows 10/11 x64, one of the emulators above, GTA VI 1.0.2.1. No administrator rights or network
@@ -133,7 +142,7 @@ Rows can carry a badge:
    with the **Desktop development with C++** workload.
 2. Double-click `build.bat`. It builds against the ViceHook SDK in `sdk\vicehook` and writes `build\CookieTrainer.asi`.
 
-`release.bat` does the same, then makes the two install zips in `dist\`. How the code is organised:
+`release.bat` does the same, then makes the two install zips and the Cookie Addons zip in `dist\`. How the code is organised:
 [docs/DEVELOPING.md](docs/DEVELOPING.md). `tests/sim/run_sim.sh` runs the menu against a simulated game on Linux.
 
 ## Credits

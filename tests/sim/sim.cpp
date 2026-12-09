@@ -656,6 +656,7 @@ static int tpRun() {
 
 void addonsTest(int& pass, int& fail, void (*frames)(int), const std::vector<std::string>& logs, const std::vector<std::string>& notes);  // addons_test.cpp
 void bodyshapeTest(int& pass, int& fail, void (*frames)(int));  // bodyshape_test.cpp
+void cookieAddonsTest(int& pass, int& fail, void (*frames)(int), const std::vector<std::string>& notes, int (*calls)(const char*));  // cookie_addons_test.cpp
 void simTap(int vk) { tap(vk); }                // for addons_test.cpp
 void simType(const char* s) { type(s); }
 
@@ -2309,6 +2310,9 @@ int main() {
 
     printf("== addons\n");
     addonsTest(g_pass, g_fail, frames, g_logs, g_notes);
+
+    printf("== Cookie Addons\n");
+    cookieAddonsTest(g_pass, g_fail, frames, g_notes, [](const char* n) { return countCalls(n); });
 
     printf("== body shape\n");
     bodyshapeTest(g_pass, g_fail, frames);

@@ -35,6 +35,15 @@ Added (from Kerosene 0.10.0)
 - **Take Off Everything** uses the game's own removal routine, found by [arcalone](https://github.com/arcalone)
   ([Kerosene issue #13](https://github.com/ACDevkit/Kerosene/issues/13)), built in by [ACDevkit](https://github.com/ACDevkit) (Kerosene).
 
+Added
+- **Cookie Addons**, for Kerosene users: Cookie Trainer's own Garage, Vehicle Extras (appearance and damage), Auto-Drive,
+  Shops and Field of View as a Kerosene addon (`CookieAddons.asi`, Kerosene 0.10.0 or later). It comes as its own zip,
+  `CookieAddons-<version>.zip`, with every release; with Cookie Trainer you don't need it. Source in
+  [addons/cookie-addons](addons/cookie-addons/README.md), checked by the simulator. By Cookiecodes; Field of View from
+  the camera spot found by [ChuangHoward902](https://github.com/ChuangHoward902)
+  ([first-person-native](https://github.com/ChuangHoward902/first-person-native), MIT); built on the addon API by
+  [NaVAWU](https://github.com/NaVAWU) and Kerosene by [ACDevkit](https://github.com/ACDevkit).
+
 Fixed (from Kerosene 0.10.0)
 - **The menu didn't show in full screen** on larp, LarpCity and larp-amd: the bundled ViceHook now covers whichever
   game window is in front, on any monitor and scaling. Fixed in ViceHook's larp-support build by

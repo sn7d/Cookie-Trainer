@@ -310,7 +310,7 @@ this off with *Addon Settings > Save Addon Values*; then every row starts from y
 ### Vehicles, peds, scenarios, locations and themes
 
 An addon can add models to the spawner and the model changer, scenarios to the NPC Inspector, places to Locations and
-themes to *Menu Settings > Accent Color*, in two ways: files in its data folder (`mods\CookieTrainer\addons\<id>\`), or
+themes to *Menu Settings > Theme*, in two ways: files in its data folder (`mods\CookieTrainer\addons\<id>\`), or
 `add_data` and `add_location` calls. The files use the same formats as Cookie Trainer's own:
 
 - `vehicles.txt` and `peds.txt`: `category|model name` or `category|model name|0xKEY`
@@ -318,7 +318,7 @@ themes to *Menu Settings > Accent Color*, in two ways: files in its data folder 
 - `locations.txt`: `id|x|y|z|region|district|category|flags|name|area` (the format of Cookie Trainer's own `locations.txt`).
   Ids are prefixed with your addon id, so they can't clash; `add_location` does the same from code.
 - `themes\*.ini`: theme files as described in `themes\README.txt`, with their images next to them. They appear in
-  *Menu Settings > Accent Color* as *`<addon name>: <theme name>`*; up to 50 per addon.
+  *Menu Settings > Theme* as *`<addon name>: <theme name>`*; up to 50 per addon.
 
 Models and places appear under the category *`<addon name>: <category>`* (*Other* when there is none), so they never
 mix with Cookie Trainer's own or replace them. Cookie Trainer checks every added model like its own and hides the ones the game
