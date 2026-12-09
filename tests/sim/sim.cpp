@@ -373,6 +373,7 @@ uint64_t* nativeCall() {
     else if (n == "GET_SCREEN_COORD_FROM_WORLD_COORD") { writeFloat(E(2), 0.52f); writeFloat(E(3), 0.41f); g_ret[0] = 1; }
     else if (n == "GET_ENTITY_PLAYER_IS_FREE_AIMING_AT") { uint64_t* o = (uint64_t*)E(1); for (auto& [id, e] : W) if (e.kind == 0 && id != PLAYER && !e.deleted) { o[0] = id; o[1] = 0xBEEF; g_ret[0] = 1; break; } }
     else if (n == "GET_GAMEPLAY_CAM_ROT") retVec(g_camPitch, 0, g_camYaw);
+    else if (n == "GET_GAMEPLAY_CAM_FOV") { const float f = 50.f; g_ret[0] = 0; memcpy(&g_ret[0], &f, 4); }
     else if (n == "GET_GAMEPLAY_CAM_COORD") { Ent& p = W[PLAYER]; float k = 0.0174533f; float fx = -std::sin(g_camYaw * k) * std::cos(g_camPitch * k), fy = std::cos(g_camYaw * k) * std::cos(g_camPitch * k), fz = std::sin(g_camPitch * k);
         retVec(p.x + 0.4f * 0 - fx * 4.f, p.y - fy * 4.f, p.z + 0.4f - fz * 4.f); }
     else if (n == "IS_GAMEPLAY_CAM_RENDERING") g_ret[0] = !g_renderScript;
@@ -1130,8 +1131,11 @@ int main() {
     printf("== custom field of view\n");
     CHECK(selectRow("Custom Field of View", 10), "found Custom Field of View"); tap(VK_RETURN); frames(5);
     { const Call* c = lastCall("SET_CAM_FOV");
-      CHECK(g_renderScript && c && std::fabs(fcell(c->cells[1]) - 75.f) < 0.01f, "a script camera renders with FOV 75 (%.1f)",
-            c ? fcell(c->cells[1]) : -1.f); }
+      const float want = float(std::atan(std::tan(25.0 * 3.14159265358979 / 180.0) * 1.25) * 360.0 / 3.14159265358979);
+      CHECK(g_renderScript && c && std::fabs(fcell(c->cells[1]) - want) < 0.05f,
+            "no hook in the simulator: the fallback camera renders the game's 50 deg widened by 125%% (%.1f, want %.1f)",
+            c ? fcell(c->cells[1]) : -1.f, want);
+      CHECK(loggedSince("fovhook: not used", 0) == 1, "the hook says once why it isn't used"); }
     tap(VK_RETURN); frames(5);
     CHECK(!g_renderScript, "Custom Field of View off: the game's camera is back");
 

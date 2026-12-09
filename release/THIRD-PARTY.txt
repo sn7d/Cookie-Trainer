@@ -32,6 +32,8 @@ First-person view method (MIT) - ChuangHoward902/first-person-native
   First Person uses its finding for game build 1.0.2.1: the camera component's view-mode fields (+0x98 current,
   +0xA8 requested, 2 = first person) and the call at RVA 0x4224457 that passes the component to the view-mode
   switch. Cookie Trainer's code (src/firstperson.cpp) is its own. https://github.com/ChuangHoward902/first-person-native
+  Custom Field of View uses the same project's finding: the camera frame copy's FOV store at RVA 0x53AFAC5 and
+  the lens maths (tan(fov/2) * scale). Cookie Trainer's hook (src/fovhook.cpp) follows its layout.
 
 Clear Area flags (MIT) - oakboat/gta6master (src/game_features.cpp, src/world_features.cpp)
   World > Clear Area passes CLEAR_AREA the flags 0x0B5C0583 that gta6master passes (taken there from a reference

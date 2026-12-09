@@ -168,6 +168,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         break;
     case DLL_PROCESS_DETACH:
         firstperson::shutdown();  // puts the game's camera call and view request back (no natives)
+        fovhook::shutdown();      // puts the game's field of view code back (no natives)
         keyboardHandlerUnregister(ui::onKeyboard);
         scriptUnregister(module);
         instance::release();      // a copy that waits can take the game over (no natives)

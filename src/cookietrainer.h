@@ -230,6 +230,13 @@ void off();                   // switch off at once
 void recoverAfterReload();
 }  // namespace noclip
 // First Person: the game's own first-person view (firstperson.cpp). Build 1.0.2.1 only, checked and guarded.
+// Custom Field of View inside the game's own camera code (fovhook.cpp, game build 1.0.2.1).
+namespace fovhook {
+bool available(std::string* why = nullptr);  // installs on first call; false: use the script-camera fallback
+void setScale(float s);                      // lens scale: 1 the game's own, 1.25 a quarter wider
+float widenBy(float degrees, float scale);   // the same lens maths, for the fallback camera
+void shutdown();                             // puts the game's code back (Unload, no natives)
+}  // namespace fovhook
 namespace firstperson {
 bool supported(std::string* why = nullptr);
 bool on();

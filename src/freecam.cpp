@@ -31,7 +31,7 @@ player::State g_preGhost;
 // script camera takes its place: every frame it is put where the gameplay camera is, turned the same way, with your
 // FOV. You still steer the normal camera; this one only changes the lens. It steps aside while the freecam runs.
 bool g_fovOn = false;
-float g_fovWant = 75.f;
+int g_fovPct = 125;     // Custom Field of View: 100 the game's own, 150 half as wide again (lens scale)
 int g_fovCam = -1;
 const wchar_t* kStateFile = L"state.ini";
 
@@ -117,7 +117,7 @@ void fovTick() {
     }
     CAM::SET_CAM_COORD(g_fovCam, CAM::GET_GAMEPLAY_CAM_COORD(), FALSE);
     CAM::SET_CAM_ROT(g_fovCam, CAM::GET_GAMEPLAY_CAM_ROT(2), 2, FALSE);
-    CAM::SET_CAM_FOV(g_fovCam, g_fovWant);
+    CAM::SET_CAM_FOV(g_fovCam, fovhook::widenBy(CAM::GET_GAMEPLAY_CAM_FOV(), g_fovPct / 100.f));
 }
 
 void enterNoclip() {
@@ -267,13 +267,14 @@ int buildMenu() {
     int id = ui::create("Camera & Freecam", "creator_freecam");
     ui::get(id)
         .toggle("Custom Field of View", &g_fovOn,
-                "Zoom your normal camera out (wider, see more around you) or in (narrower), on foot and in vehicles. A second "
-                "camera copies the game's camera every frame with the Field of View below, so it can trail a frame behind "
-                "in fast turns. Switch it off for cutscenes: it would cover them.",
-                [] { if (!g_fovOn) fovRelease(); })
+                "Zoom your normal camera out (wider, see more around you) or in, on foot and in vehicles, by the Field of "
+                "View below. It's done inside the game's own camera, so it never lags behind, and the game's own zoom "
+                "(aiming, cars, cutscenes) still works, just wider. If another mod already changes the game's field of "
+                "view, Cookie Trainer uses a second camera instead, which can trail a little in fast turns.",
+                [] { if (!g_fovOn) { fovhook::setScale(1.f); fovRelease(); } })
         .exp()
-        .real("Field of View", &g_fovWant, 20.f, 120.f, 5.f, "%.0f\xC2\xB0", "How wide the camera sees, in degrees, with Custom Field of View "
-              "on. Higher: wider, more fits on screen. Lower: zoomed in.")
+        .integer("Field of View", &g_fovPct, 50, 200, 5, "%d%%", "How wide the camera sees with Custom Field of View on: "
+                 "100% is the game's own, 150% is half as wide again, under 100% zooms in.")
         .exp()
         .info("Game's Own Field of View", "What the game's camera uses right now, to compare (while Custom Field of View is "
               "on, the game still reports its own).", [] { return util::fmt("%.0f\xC2\xB0", CAM::GET_GAMEPLAY_CAM_FOV()); });
@@ -308,8 +309,13 @@ void tick(double now, float dt) {
     if (ui::keyPressed(ui::hotkey(ui::Hotkey::Ghost)) && !ui::textInputActive() && !ui::capturingKey()) ghost(!g_ghost);
 
     // The FOV camera first: it must be gone before the freecam makes its own, and back once the freecam stops.
-    if (g_fovOn && !g_wantOn && g_mode == OFF && ui::settings.experimental) fovTick();
-    else fovRelease();
+    if (g_fovOn && !g_wantOn && g_mode == OFF && ui::settings.experimental) {
+        if (fovhook::available()) { fovhook::setScale(g_fovPct / 100.f); fovRelease(); }  // in the game's camera: no lag
+        else fovTick();                                                                  // fallback: a script camera
+    } else {
+        fovhook::setScale(1.f);
+        fovRelease();
+    }
     if (g_wantOn && g_mode == OFF) start();
     if (!g_wantOn && g_mode != OFF) stop();
     if (g_mode == OFF) return;

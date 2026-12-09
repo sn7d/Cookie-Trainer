@@ -13,6 +13,14 @@ Added
 - **Report a Problem** (main menu, warning-sign icon): Open Issues on GitHub and Open the GitHub Page open the page in
   your browser; the page also shows your version and which log file to attach.
 
+Fixed
+- **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second
+  camera every frame, and a script only sees where the camera was the frame before, so it trailed in turns at any
+  setting. Now the field of view is widened inside the game's own camera code (the frame copy's FOV store, found by
+  ChuangHoward902/first-person-native, MIT), so nothing trails, and the game's own zoom (aiming, vehicles, cutscenes)
+  still works, just wider. Field of View is now a percentage of the game's own: 50% to 200%, default 125%. If another
+  mod already changes that code, or the game isn't build 1.0.2.1, it falls back to the second camera.
+
 ## 1.0.1-alpha (2026-12-08)
 
 The first Cookie Trainer release.
