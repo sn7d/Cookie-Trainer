@@ -797,6 +797,22 @@ int main() {
     shot("04_search");
     CHECK(selectRow("Dominator", 20), "search \"dom\" lists the Dominators");
 
+    printf("== Garage\n");
+    tap(VK_BACK); frames(3);
+    CHECK(open("Garage"), "opened Vehicle Spawner > Garage");
+    { char buf[256]; const uint64_t key = W[g_playerVeh].model; const uint64_t car = g_playerVeh;
+      CHECK(selectRow("Save Current Vehicle..."), "found Save Current Vehicle"); tap(VK_RETURN); frames(2);
+      for (int i = 0; i < 40; ++i) tap(VK_BACK);
+      type("weekend car"); tap(VK_RETURN); frames(5);
+      FILE* gf = fopen((g_root + "mods/CookieTrainer/garage.txt").c_str(), "r"); bool saved = false;
+      if (gf) { while (fgets(buf, sizeof buf, gf)) { unsigned long long k = 0;
+          if (sscanf(buf, "weekend car|0x%llx|", &k) == 1) saved = k == key; } fclose(gf); }
+      CHECK(saved, "garage.txt has \"weekend car\" with its model key");
+      CHECK(open("weekend car") && selectRow("Spawn"), "the saved car has its own page");
+      tap(VK_RETURN); frames(60);
+      CHECK(g_playerVeh != car && W[g_playerVeh].model == key, "Spawn: a new one of the same model, you inside");
+      CHECK(selectRow("Delete"), "found Delete"); tap(VK_RETURN); frames(2); tap(VK_RETURN); frames(3);
+      CHECK(selectRow("No saved cars yet"), "Delete pressed twice: gone, back on the Garage page"); }
     tap(VK_BACK); tap(VK_BACK); frames(3);
     printf("== Vehicle Options: Performance, Appearance, Damage & Repair\n");
     CHECK(open("Vehicle Options"), "opened Vehicle Options");

@@ -623,10 +623,160 @@ std::string placementProbe(const std::string& model) {
 
 float baseHeight(const Entity& v) { return footprint(game::modelOf(v)).bottom; }
 
+// ---- Garage: your saved cars (Vehicle Spawner > Garage), in CookieTrainer\garage.txt ----
+// name|0xKEY|setup|engine power|top speed boost|flags (1 indestructible, 2 auto repair). The setup is the same as Add
+// Current Vehicle to List keeps (its preset, so a police car spawns as the police car). Paint is the preset's: custom
+// colours are N/A (KNOWN-LIMITS).
+struct GarageCar {
+    std::string name, setup;
+    uint64_t key = 0;
+    int power = 0, top = 0, flags = 0;
+};
+std::vector<GarageCar> g_garage;
+int g_garageSel = -1, g_garageMenu = -1, g_garageCarMenu = -1;
+double g_garageDeleteArmed = 0;
+bool g_garageLoaded = false;
+
+std::wstring garagePath() { return util::dataDir() + L"garage.txt"; }
+std::string garageClean(std::string n) {
+    for (char& c : n) if (c == '|' || c == '\r' || c == '\n') c = ' ';
+    n = util::trim(n);
+    return n.empty() ? std::string("My Car") : n.substr(0, 48);
+}
+void garageLoad() {
+    g_garageLoaded = true;
+    g_garage.clear();
+    for (const std::string& line : util::readLines(garagePath())) {
+        if (line.empty() || line[0] == '#') continue;
+        const std::vector<std::string> p = util::split(line, '|');
+        if (p.size() < 2) continue;
+        GarageCar c;
+        c.name = garageClean(p[0]);
+        c.key = strtoull(p[1].c_str() + (p[1].rfind("0x", 0) == 0 ? 2 : 0), nullptr, 16);
+        if (!c.key) continue;
+        if (p.size() > 2) c.setup = p[2];
+        if (p.size() > 3) c.power = std::max(0, std::min(int(std::size(kPower)) - 1, atoi(p[3].c_str())));
+        if (p.size() > 4) c.top = std::max(0, std::min(100, atoi(p[4].c_str())));
+        if (p.size() > 5) c.flags = atoi(p[5].c_str());
+        g_garage.push_back(c);
+    }
+}
+void garageSave() {
+    std::string out = "# Cookie Trainer garage: name|model key|version|engine power|top speed boost|flags (1 indestructible, 2 auto repair)\n";
+    for (const GarageCar& c : g_garage)
+        out += util::fmt("%s|0x%016llX|%s|%d|%d|%d\n", c.name.c_str(), (unsigned long long)c.key, c.setup.c_str(), c.power, c.top, c.flags);
+    if (!util::writeFile(garagePath(), out)) util::notify("Couldn't write garage.txt");
+}
+// The car you're in, with its version and your current performance settings. False: not in a vehicle.
+bool garageRead(GarageCar* c) {
+    Vehicle v = game::vehicle();
+    if (!v.valid()) return false;
+    c->key = game::modelOf(v);
+    vpresets::Setup s;
+    s.preset = presetOf(v);
+    s.presets = vpresets::possible(v);
+    s.items = vpresets::items(v);
+    c->setup = s.empty() ? std::string() : vpresets::encode(s);
+    c->power = g_power;
+    c->top = g_topSpeed;
+    c->flags = (g_god ? 1 : 0) | (g_autoRepair ? 2 : 0);
+    return true;
+}
+void garageSpawn(const GarageCar& c) {
+    g_power = c.power;
+    g_topSpeed = c.top;
+    g_god = (c.flags & 1) != 0;
+    g_autoRepair = (c.flags & 2) != 0;
+    spawn(c.key, c.name, c.setup);
+}
+std::string garageModel(const GarageCar& c) {
+    const models::Model* m = models::find(models::VEHICLES, c.key);
+    return m ? models::prettyName(m->name) : util::fmt("0x%016llX", (unsigned long long)c.key);
+}
+
+int buildGarage() {
+    g_garageMenu = ui::create("Garage", "vehicle_spawner");
+    g_garageCarMenu = ui::create("Saved Car", "vehicle_spawner");
+    ui::get(g_garageMenu).rebuild = [](ui::Menu& m) {
+        if (!g_garageLoaded) garageLoad();
+        m.action("Save Current Vehicle...", "Sit in a car and press this: its model, its version (a police car's lightbar and "
+                 "livery, the factory paint it has) and your Engine Power, Top Speed Boost, Indestructible and Auto Repair "
+                 "settings are saved under a name you give it, in garage.txt.", [] {
+             GarageCar c;
+             if (!garageRead(&c)) return util::notify("Get in the car you want to save first");
+             ui::textInput("Name it:", garageModel(c), [c](const std::string& typed) mutable {
+                 c.name = garageClean(typed);
+                 g_garage.push_back(c);
+                 garageSave();
+                 util::notify("Saved \"%s\" in your garage", c.name.c_str());
+                 ui::refresh();
+             });
+         }).nofav();
+        if (g_garage.empty()) {
+            m.info("No saved cars yet", "Get in a car you like and press Save Current Vehicle.").nofav();
+            return;
+        }
+        for (size_t i = 0; i < g_garage.size(); ++i) {
+            const int idx = int(i);
+            const GarageCar& c = g_garage[i];
+            m.link(c.name, g_garageCarMenu, garageModel(c) + (c.power || c.top || c.flags ? ", with your performance settings" : ""),
+                   [idx] { g_garageSel = idx; })
+                .val([] { return std::string(">"); })
+                .nofav();
+        }
+    };
+    ui::get(g_garageCarMenu).noIndex = true;
+    ui::get(g_garageCarMenu).rebuild = [](ui::Menu& m) {
+        if (g_garageSel < 0 || g_garageSel >= int(g_garage.size())) return;
+        m.title = g_garage[size_t(g_garageSel)].name;
+        m.action("Spawn", "Spawns it the way the Vehicle Spawner does (Spawn Inside, Placement, No Trackers, Despawn Previous), "
+                 "in its saved version, and switches its saved Engine Power, Top Speed Boost, Indestructible and Auto Repair "
+                 "back on.", [] { garageSpawn(g_garage[size_t(g_garageSel)]); }).nofav()
+            .action("Rename...", "Give it a new name.", [] {
+                ui::textInput("New name:", g_garage[size_t(g_garageSel)].name, [](const std::string& s) {
+                    g_garage[size_t(g_garageSel)].name = garageClean(s);
+                    garageSave();
+                    ui::refresh();
+                });
+            }).nofav()
+            .action("Overwrite With Current Vehicle", "Replace it with the car you're in now and your current performance "
+                    "settings, keeping the name.", [] {
+                GarageCar c;
+                if (!garageRead(&c)) return util::notify("Get in a car first");
+                c.name = g_garage[size_t(g_garageSel)].name;
+                g_garage[size_t(g_garageSel)] = c;
+                garageSave();
+                util::notify("Updated \"%s\"", c.name.c_str());
+            }).nofav()
+            .action("Delete", "Press twice to delete this car from your garage.", [] {
+                const double t = util::now();
+                if (t > g_garageDeleteArmed) { g_garageDeleteArmed = t + 3.0; return util::notify("Press Delete again to confirm"); }
+                g_garageDeleteArmed = 0;
+                const std::string n = g_garage[size_t(g_garageSel)].name;
+                g_garage.erase(g_garage.begin() + g_garageSel);
+                g_garageSel = -1;
+                garageSave();
+                util::notify("Deleted \"%s\"", n.c_str());
+                ui::pop();
+            }).nofav()
+            .info("Model", "", [] {
+                return g_garageSel >= 0 && g_garageSel < int(g_garage.size()) ? garageModel(g_garage[size_t(g_garageSel)]) : std::string();
+            }).nofav()
+            .info("Performance", "Engine power, top speed boost and protection saved with it.", [] {
+                if (g_garageSel < 0 || g_garageSel >= int(g_garage.size())) return std::string();
+                const GarageCar& c = g_garage[size_t(g_garageSel)];
+                return util::fmt("%s, +%d%%%s%s", kPowerNames[c.power], c.top, c.flags & 1 ? ", indestructible" : "",
+                                 c.flags & 2 ? ", auto repair" : "");
+            }).nofav();
+    };
+    return g_garageMenu;
+}
+
 int buildSpawner() {
     int id = ui::create("Vehicle Spawner", "vehicle_spawner");
     g_catMenu = ui::create("Category", "vehicle_category");
     g_searchMenu = ui::create("Search Vehicles", "vehicle_search");
+    buildGarage();
     favorites::addResolver("veh", resolveFavorite);
 
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
@@ -647,6 +797,9 @@ int buildSpawner() {
     };
 
     ui::get(id).rebuild = [](ui::Menu& m) {
+        m.link("Garage", g_garageMenu, "Your saved cars: save the one you're in (with its version and your performance "
+               "settings) and spawn it again any time.")
+            .val([] { if (!g_garageLoaded) garageLoad(); return g_garage.empty() ? std::string() : util::fmt("%zu", g_garage.size()); });
         m.toggle("Spawn Inside", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
                  "nearest clear spot in front of you.")
             .toggle("Despawn Previous", &g_despawnPrev, "One spawned vehicle at a time: the one you spawned before is deleted "

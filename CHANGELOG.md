@@ -27,6 +27,10 @@ Added
   Rushed, Ignore Lights). It stops when you arrive (within 15 m), press accelerate or brake (W / S or a trigger),
   leave the car or remove the waypoint, and follows the waypoint if you move it. Built on TASK_VEHICLE_DRIVE_TO_COORD
   and TASK_VEHICLE_DRIVE_WANDER, not yet checked in game.
+- **Garage** (Vehicle Spawner > Garage): Save Current Vehicle... keeps the car you're in under a name you type, with
+  its version (a police car stays the police car) and your Engine Power, Top Speed Boost, Indestructible and Auto
+  Repair settings. Each saved car has Spawn, Rename..., Overwrite With Current Vehicle and Delete (press twice).
+  Stored in `garage.txt`. Custom paint and plates aren't saved yet.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second
