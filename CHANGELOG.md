@@ -6,7 +6,9 @@ release and is kept as Kerosene's own history. (Kerosene was called Vice VI up t
 0.4.2-alpha; entries before 0.5.0 use the old names.)
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
-`src/version.h`; bump it and add an entry here for every build you hand out.
+`src/version.h`; bump it and add an entry here for every build you hand out. An entry lists only what that version
+adds and fixes (Added, Fixed, Changed), with credits; it doesn't repeat earlier entries. The release notes are the
+version's entry, as written here.
 
 ## 1.1.0-alpha (2026-12-09)
 
