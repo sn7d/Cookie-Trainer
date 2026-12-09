@@ -105,7 +105,7 @@ static bool g_removeWorks = true;
 static int g_removeCalls = 0;
 static const uint32_t kIntegratedTracker = 0x3A402C7Eu;
 namespace wardrobe { void testWear(uint32_t id); void testRemove(uint32_t id); }
-namespace ui { extern const int kDefaultTheme; int themeCount(); std::string selectedLabel(); }  // ui.cpp
+namespace ui { extern const int kDefaultTheme; int themeCount(); std::string selectedLabel(); int currentMenu(); }  // ui.cpp
 namespace simcat {  // the wardrobe catalog, to pick real pieces by category
 struct CatCategory { const char* name; int group; };
 struct CatItem { uint32_t id; uint16_t cat; uint16_t name, variant; uint8_t gender; };
@@ -118,6 +118,8 @@ static uint32_t pick(const char* cat, int nth = 0) {
 namespace vtrackers { bool presetHasTracker(uint32_t preset); void watch(const Vehicle& v, bool fixedVersion, const std::string& label, bool loud); }
 namespace util { int migrateFromKerosene(); }  // as in core.h
 namespace favorites { void load(); int count(); }  // as in core.h
+namespace keep { int apply(); }
+namespace updates { bool newer(const std::string& latest, const std::string& current); }
 namespace metaped {  // as in cookietrainer.h (metaped.cpp)
 struct StripResult {
     bool ok = false, base = false, baseKept = true, bodyAssumed = false;
@@ -317,6 +319,7 @@ uint64_t* nativeCall() {
     if (n == "PLAYER_PED_ID") retEnt(g_playerPed);
     else if (n == "_0x0AB768C90340657C") { if (alive(E(1)) && W[E(1)].kind == 0) { g_playerPed = E(1); g_ret[0] = 1; } }
     else if (n == "GET_PLAYER_INDEX") g_ret[0] = 0;
+    else if (n == "GET_PED_IN_VEHICLE_SEAT") retEnt(E(0) == g_playerVeh && alive(g_playerVeh) && int32_t(uint32_t(E(2))) == -1 ? g_playerPed : 0);
     else if (n == "GET_VEHICLE_PED_IS_USING") retEnt(E(0) == PLAYER && alive(g_playerVeh) ? g_playerVeh : 0);
     else if (n == "DOES_ENTITY_EXIST") g_ret[0] = alive(E(0));
     else if (n == "IS_ENTITY_A_PED") g_ret[0] = alive(E(0)) && W[E(0)].kind == 0;
@@ -373,6 +376,7 @@ uint64_t* nativeCall() {
     else if (n == "GET_SCREEN_COORD_FROM_WORLD_COORD") { writeFloat(E(2), 0.52f); writeFloat(E(3), 0.41f); g_ret[0] = 1; }
     else if (n == "GET_ENTITY_PLAYER_IS_FREE_AIMING_AT") { uint64_t* o = (uint64_t*)E(1); for (auto& [id, e] : W) if (e.kind == 0 && id != PLAYER && !e.deleted) { o[0] = id; o[1] = 0xBEEF; g_ret[0] = 1; break; } }
     else if (n == "GET_GAMEPLAY_CAM_ROT") retVec(g_camPitch, 0, g_camYaw);
+    else if (n == "GET_GAMEPLAY_CAM_FOV") { const float f = 50.f; g_ret[0] = 0; memcpy(&g_ret[0], &f, 4); }
     else if (n == "GET_GAMEPLAY_CAM_COORD") { Ent& p = W[PLAYER]; float k = 0.0174533f; float fx = -std::sin(g_camYaw * k) * std::cos(g_camPitch * k), fy = std::cos(g_camYaw * k) * std::cos(g_camPitch * k), fz = std::sin(g_camPitch * k);
         retVec(p.x + 0.4f * 0 - fx * 4.f, p.y - fy * 4.f, p.z + 0.4f - fz * 4.f); }
     else if (n == "IS_GAMEPLAY_CAM_RENDERING") g_ret[0] = !g_renderScript;
@@ -613,9 +617,9 @@ int main() {
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);  // issue #9: the host starts the plugin's scripts a second time
     frames(5);
     if (getenv("COOKIETRAINER_SIM_THEMES")) {  // a picture of every own theme: the main menu and the Vehicle Spawner
-        tap(VK_F7); frames(10);
+        tap(VK_F7); frames(10); tap(VK_BACK); frames(3);  // past the Quick Tour
         open("Player"); selectRow("God Mode"); tap(VK_SPACE); frames(2); tap(VK_BACK); frames(3);  // a starred row to show
-        for (int t = ui::kDefaultTheme; t < 13; ++t) {
+        for (int t = ui::kDefaultTheme; t < 12; ++t) {
             frames(3);
             shot("theme_" + std::to_string(t) + "_home");
             open("Vehicle Spawner"); tap(VK_DOWN); frames(30);
@@ -661,8 +665,29 @@ int main() {
     CHECK(pchk >= 2319, "every ped checked (%d IS_MODEL_A_PED calls)", pchk);
     { const Call* c = lastCall("IS_MODEL_A_PED"); CHECK(c && c->cells.size() == 1 && (c->cells[0] >> 32) != 0, "model natives get the full 64-bit key (0x%016llX)", c ? (unsigned long long)c->cells[0] : 0ull); }
 
-    printf("== menu open, home\n");
+    printf("== first open: the Quick Tour\n");
     tap(VK_F7); frames(20);
+    CHECK(ui::selectedLabel() == "Welcome to Cookie Trainer", "the first open shows the Quick Tour (%s)", ui::selectedLabel().c_str());
+    shot("14_tour");
+    tap(VK_RETURN); frames(3);
+    CHECK(ui::selectedLabel() == "Getting around the menu", "Select: the next page");
+    tap(VK_RETURN); tap(VK_RETURN); tap(VK_RETURN); frames(3);
+    CHECK(ui::selectedLabel() == "Theme", "the last page picks the theme");
+    { auto accent = [&] { std::string ini = slurp(g_root + "mods/CookieTrainer/settings.ini"); size_t at = ini.find("\naccent=");
+          return at == std::string::npos ? -1 : atoi(ini.c_str() + at + 8); };
+      const int dimDraws = drawsThisFrame();
+      shot("16_tour_theme");
+      tap(VK_RIGHT); frames(3);
+      CHECK(accent() == (ui::kDefaultTheme + 1) % ui::themeCount(), "Right: the next theme, on the spot and saved (%d)", accent());
+      tap(VK_LEFT); frames(3);
+      CHECK(accent() == ui::kDefaultTheme && dimDraws > 0, "Left: back to Receipt");
+      tap(VK_RETURN); frames(3); }
+    CHECK(ui::currentMenu() == 0 && (g_block & VH_BLOCK_KEYBOARD), "Select keeps it: the tour closes onto the main menu");
+    CHECK(slurp(g_root + "mods/CookieTrainer/settings.ini").find("tour_done=1") != std::string::npos, "settings.ini: tour_done=1, so it's shown once");
+    tap(VK_F7); frames(20); tap(VK_F7); frames(20);
+    CHECK(ui::currentMenu() == 0, "opened again: straight to the main menu");
+
+    printf("== menu open, home\n");
     shot("01_home");
     CHECK(g_block & VH_BLOCK_KEYBOARD, "game keyboard blocked while the menu is open");
     int before = g_drawCount; (void)before;
@@ -794,6 +819,22 @@ int main() {
     shot("04_search");
     CHECK(selectRow("Dominator", 20), "search \"dom\" lists the Dominators");
 
+    printf("== Garage\n");
+    tap(VK_BACK); frames(3);
+    CHECK(open("Garage"), "opened Vehicle Spawner > Garage");
+    { char buf[256]; const uint64_t key = W[g_playerVeh].model; const uint64_t car = g_playerVeh;
+      CHECK(selectRow("Save Current Vehicle..."), "found Save Current Vehicle"); tap(VK_RETURN); frames(2);
+      for (int i = 0; i < 40; ++i) tap(VK_BACK);
+      type("weekend car"); tap(VK_RETURN); frames(5);
+      FILE* gf = fopen((g_root + "mods/CookieTrainer/garage.txt").c_str(), "r"); bool saved = false;
+      if (gf) { while (fgets(buf, sizeof buf, gf)) { unsigned long long k = 0;
+          if (sscanf(buf, "weekend car|0x%llx|", &k) == 1) saved = k == key; } fclose(gf); }
+      CHECK(saved, "garage.txt has \"weekend car\" with its model key");
+      CHECK(open("weekend car") && selectRow("Spawn"), "the saved car has its own page");
+      tap(VK_RETURN); frames(60);
+      CHECK(g_playerVeh != car && W[g_playerVeh].model == key, "Spawn: a new one of the same model, you inside");
+      CHECK(selectRow("Delete"), "found Delete"); tap(VK_RETURN); frames(2); tap(VK_RETURN); frames(3);
+      CHECK(selectRow("No saved cars yet"), "Delete pressed twice: gone, back on the Garage page"); }
     tap(VK_BACK); tap(VK_BACK); frames(3);
     printf("== Vehicle Options: Performance, Appearance, Damage & Repair\n");
     CHECK(open("Vehicle Options"), "opened Vehicle Options");
@@ -821,6 +862,18 @@ int main() {
     tap(VK_BACK); frames(3);
     CHECK(open("Performance") && selectRow("Engine Power") && selectRow("Top Speed Boost"), "Performance has engine power and top speed");
     tap(VK_BACK); frames(3);
+    CHECK(open("Auto-Drive"), "opened Auto-Drive");
+    { const float x0 = W[g_playerVeh].x, y0 = W[g_playerVeh].y; const double t = g_simTime;
+      CHECK(selectRow("Drive to Waypoint"), "found Drive to Waypoint"); tap(VK_RETURN); frames(3);
+      const Call* c = lastCall("TASK_VEHICLE_DRIVE_TO_COORD");
+      CHECK(c && c->t >= t && c->cells.size() == 12 && fcell(c->cells[4]) == 500.f && fcell(c->cells[4], 1) == 600.f &&
+            std::fabs(fcell(c->cells[6]) - 80.f / 3.6f) < 0.01f,
+            "the driving task goes to the waypoint (500, 600) at 80 km/h, 12 cells as the NativeDB lists");
+      W[g_playerVeh].x = 495.f; W[g_playerVeh].y = 598.f; frames(30);
+      CHECK(loggedSince("Auto-Drive: you've arrived", t) == 1 && lastCall("CLEAR_PED_TASKS") && lastCall("CLEAR_PED_TASKS")->t >= t,
+            "within 15 m of the waypoint it stops and gives you the wheel back");
+      W[g_playerVeh].x = x0; W[g_playerVeh].y = y0; }
+    tap(VK_BACK); frames(3);
     { const std::vector<std::string> repair = {"Body Shop", "Auto Repair", "Autocare", "Repair & Salvage", "Garage"},
                                      custom = {"Customs"};
       auto said = [&](const std::vector<std::string>& names, size_t from) {
@@ -829,14 +882,41 @@ int main() {
           return false; };
       const uint64_t car = g_playerVeh; const float x0 = W[car].x, y0 = W[car].y;
       size_t notes = g_notes.size();
-      CHECK(selectRow("Go to Repair Shop"), "found Go to Repair Shop"); tap(VK_RETURN); frames(240);
+      CHECK(open("Shops"), "opened Vehicle Options > Shops"); shot("15_shops");
+      CHECK(selectRow("Teleport: Repair Shop"), "found the repair shop selector"); tap(VK_RIGHT); frames(2); tap(VK_RETURN); frames(240);
       CHECK(g_playerVeh == car && (W[car].x != x0 || W[car].y != y0) && said(repair, notes),
-            "Go to Repair Shop: you and your car go to the nearest body shop or auto repair");
+            "Repair Shop: Right picks the next one, Select teleports you and your car there");
       notes = g_notes.size();
-      CHECK(selectRow("Go to Specialist Shop"), "found Go to Specialist Shop"); tap(VK_RETURN); frames(240);
-      CHECK(g_playerVeh == car && said(custom, notes), "Go to Specialist Shop: a car goes to a customs shop");
+      CHECK(selectRow("Teleport: Shop for This Vehicle"), "found Shop for This Vehicle"); tap(VK_RETURN); frames(240);
+      CHECK(g_playerVeh == car && said(custom, notes), "Shop for This Vehicle: a car goes to a customs shop");
+      notes = g_notes.size();
+      CHECK(selectRow("Sort Shops By"), "found Sort Shops By"); tap(VK_RIGHT); frames(3);
+      CHECK(selectRow("Teleport: Specialist Shop"), "found the specialist selector"); tap(VK_RETURN); frames(240);
+      CHECK(notedSince("Teleported to", notes), "Specialist Shop: Select teleports there");
+      CHECK(selectRow("Sort Shops By"), "Sort Shops By again"); tap(VK_LEFT); frames(3);
+      tap(VK_BACK); frames(3);
       W[car].x = x0; W[car].y = y0; }
     tap(VK_BACK); frames(3);
+
+    printf("== Report a Problem opens GitHub\n");
+    { const double t = g_simTime;
+      CHECK(open("Report a Problem"), "opened Report a Problem");
+      CHECK(selectRow("Open Issues on GitHub"), "found Open Issues on GitHub"); tap(VK_RETURN); frames(2);
+      CHECK(loggedSince("opened https://github.com/sn7d/Cookie-Trainer/issues in the browser", t) == 1, "the issues page opens in the browser");
+      CHECK(selectRow("Your Version"), "the version to report is shown");
+      tap(VK_BACK); frames(3); }
+
+    printf("== Search Menu: find an option and jump to it, without running it\n");
+    { const double t = g_simTime; const int invBefore = countCalls("SET_PLAYER_INVINCIBLE");
+      CHECK(selectRow("Search Menu..."), "found Search Menu..."); tap(VK_RETURN); frames(2);
+      type("god"); tap(VK_RETURN); frames(3);
+      CHECK(loggedSince("search: ", t) >= 1 && loggedSince("options indexed", t) == 1, "the menu is indexed once");
+      CHECK(selectRow("God Mode", 30), "God Mode is in the results");
+      tap(VK_RETURN); frames(3);
+      CHECK(ui::selectedLabel() == "God Mode" && countCalls("SET_PLAYER_INVINCIBLE") == invBefore,
+            "the result opens the Player page with God Mode selected, and doesn't switch it on");
+      tap(VK_BACK); frames(3);
+      CHECK(ui::currentMenu() == 0, "Back from there goes to the main menu"); }
 
     printf("== hold-to-scroll never skips a row\n");
     CHECK(open("Peds"), "opened Peds");
@@ -1122,8 +1202,11 @@ int main() {
     printf("== custom field of view\n");
     CHECK(selectRow("Custom Field of View", 10), "found Custom Field of View"); tap(VK_RETURN); frames(5);
     { const Call* c = lastCall("SET_CAM_FOV");
-      CHECK(g_renderScript && c && std::fabs(fcell(c->cells[1]) - 75.f) < 0.01f, "a script camera renders with FOV 75 (%.1f)",
-            c ? fcell(c->cells[1]) : -1.f); }
+      const float want = float(std::atan(std::tan(25.0 * 3.14159265358979 / 180.0) * 1.25) * 360.0 / 3.14159265358979);
+      CHECK(g_renderScript && c && std::fabs(fcell(c->cells[1]) - want) < 0.05f,
+            "no hook in the simulator: the fallback camera renders the game's 50 deg widened by 125%% (%.1f, want %.1f)",
+            c ? fcell(c->cells[1]) : -1.f, want);
+      CHECK(loggedSince("fovhook: not used", 0) == 1, "the hook says once why it isn't used"); }
     tap(VK_RETURN); frames(5);
     CHECK(!g_renderScript, "Custom Field of View off: the game's camera is back");
 
@@ -1205,6 +1288,49 @@ int main() {
     FILE* sf = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int acc = -1;
     if (sf) { while (fgets(buf, sizeof buf, sf)) if (strncmp(buf, "accent=", 7) == 0) acc = atoi(buf + 7); fclose(sf); }
     CHECK(acc == (ui::kDefaultTheme + 1) % ui::themeCount(), "settings.ini has the theme one step after the default (%d)", acc);
+    printf("== Remember Toggles: saved, and put back through the row's own handler\n");
+    { CHECK(selectRow("Remember Toggles"), "found Remember Toggles"); tap(VK_RETURN); frames(2);
+      tap(VK_BACK); frames(3);
+      CHECK(open("Player") && selectRow("God Mode"), "Player > God Mode"); tap(VK_RETURN); frames(150);
+      auto iniHas = [&](const char* line) { FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); bool hit = false;
+          if (f) { while (fgets(buf, sizeof buf, f)) if (strncmp(buf, line, strlen(line)) == 0) hit = true; fclose(f); } return hit; };
+      CHECK(iniHas("keep.Player>God Mode=1") && iniHas("remember_toggles=1"), "settings.ini keeps God Mode on");
+      CHECK(!iniHas("keep.Movement>Noclip=") && !iniHas("keep.Player>Freeze Player="), "noclip and freeze are never kept");
+      tap(VK_RETURN); frames(2);  // God Mode off, put back before the next save
+      const double t = g_simTime; const int n = keep::apply();
+      CHECK(n >= 1 && loggedSince("keep: Player > God Mode = 1", t) == 1, "on the next start God Mode is switched back on (%d option%s)", n, n == 1 ? "" : "s");
+      tap(VK_RETURN); frames(150);  // off again, and saved off
+      CHECK(iniHas("keep.Player>God Mode=0"), "and switched off, it's kept off");
+      tap(VK_BACK); frames(3); CHECK(open("Menu Settings"), "back in Menu Settings"); }
+    printf("== update notice\n");
+    CHECK(updates::newer("v1.0.3-alpha", "1.0.2-alpha") && updates::newer("v1.0.2", "1.0.2-alpha") && updates::newer("v1.0.2-beta", "1.0.2-alpha") &&
+          updates::newer("v1.1.0-alpha", "1.0.9") && updates::newer("v1.0.2-rc2", "1.0.2-rc1"),
+          "newer releases are newer (patch, minor, alpha < beta < rc < release)");
+    CHECK(!updates::newer("v1.0.2-alpha", "1.0.2-alpha") && !updates::newer("v1.0.1-alpha", "1.0.2-alpha") && !updates::newer("v1.0.2-alpha", "1.0.2"),
+          "the same or an older release isn't");
+    { int checks = 0; for (auto& l : g_logs) checks += l.find("updates: checking GitHub") != std::string::npos;
+      CHECK(checks == 0, "Check for Updates at Start is off by default: no request made"); }
+    printf("== Profiles: save, switch the theme, load it back\n");
+    { auto accent = [&] { FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int a = -1;
+          if (f) { while (fgets(buf, sizeof buf, f)) if (strncmp(buf, "accent=", 7) == 0) a = atoi(buf + 7); fclose(f); } return a; };
+      const int theme = accent();
+      CHECK(open("Profiles") && selectRow("Save Current as Profile..."), "Menu Settings > Profiles");
+      tap(VK_RETURN); frames(2); type("filming"); tap(VK_RETURN); frames(3);
+      FILE* pf = fopen((g_root + "mods/CookieTrainer/profiles/filming/settings.ini").c_str(), "r");
+      CHECK(pf != nullptr, "profiles\\filming\\settings.ini written"); if (pf) fclose(pf);
+      tap(VK_BACK); frames(3);
+      CHECK(selectRow("Theme"), "found Theme"); tap(VK_RIGHT); tap(VK_RIGHT); frames(2);
+      CHECK(accent() == (theme + 2) % ui::themeCount(), "theme changed after saving the profile");
+      CHECK(open("Profiles") && open("filming") && selectRow("Load"), "opened the profile"); tap(VK_RETURN); frames(3);
+      tap(VK_BACK); tap(VK_BACK); frames(3);
+      CHECK(selectRow("Theme"), "found Theme"); tap(VK_RIGHT); frames(2);  // one step from the loaded theme, saved from memory
+      CHECK(accent() == (theme + 1) % ui::themeCount(), "Load: the profile's theme is back in the menu (%d)", accent());
+      tap(VK_LEFT); frames(2);
+      CHECK(open("Profiles"), "Profiles again");
+      CHECK(selectRow("Last Used"), "what you had before the first load is kept as Last Used");
+      CHECK(open("filming") && selectRow("Delete"), "back on the profile"); tap(VK_RETURN); frames(2); tap(VK_RETURN); frames(3);
+      CHECK(!selectRow("filming", 5) && selectRow("Last Used"), "Delete pressed twice: the profile is gone");
+      tap(VK_BACK); frames(3); }
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
 

@@ -46,7 +46,6 @@ const Accent kAccents[] = {
     {"Trainer Facts", 0xF2F2F2FF, 0xFFC640FF},
     {"Highway", 0x1FA05AFF, 0xFFD200FF},
     {"Case File", 0xD9B474FF, 0xC42428FF},
-    {"Flip Phone", 0xB8CC84FF, 0x6E8C3CFF},
 };
 
 // Everything a theme file (CookieTrainer\themes\*.ini) can set. X(variable, default, key in the theme file).
@@ -84,8 +83,8 @@ constexpr float CharW = 0.56f;  // average advance of Segoe UI Semibold, em
 
 // New built-in themes go at the end: settings.ini keeps a built-in theme by its number.
 const char* const kAccentNames[] = {"Vice Violet", "Neon Pink", "Ocean Cyan", "Sunset Drive", "Miami Mint", "Christmas (Limited)",
-                                    "Cookie Box", "Receipt", "Tabloid", "Trainer Facts", "Highway", "Case File", "Flip Phone"};
-const int kAccentCount = 13;
+                                    "Cookie Box", "Receipt", "Tabloid", "Trainer Facts", "Highway", "Case File"};
+const int kAccentCount = 12;
 const int kChristmasAccent = 5;
 const int kStyleFirst = 6;      // Cookie Box; the styled themes run to kAccentCount - 1
 const int kDefaultTheme = 7;  // Receipt
@@ -102,7 +101,7 @@ uint32_t g_acc = 0, g_acc2 = 0;
 struct ThemeLook {
     bool snow = false, candy = false, stripes = true, bannerLines = true, site = false, version = true,
          pageTitles = true, selBar = true;
-    int style = 0;  // Cookie Trainer's own themes: 1 Cookie Box ... 7 Flip Phone (ui_styles.inc); 0 the classic drawing
+    int style = 0;  // Cookie Trainer's own themes: 1 Cookie Box ... 6 Case File (ui_styles.inc); 0 the classic drawing
     int logo = -1, banner = -1, background = -1, selection = -1, description = -1, footer = -1;
     float logoAspect = 1.f, logoScale = 1.f, bannerAlpha = 1.f, backgroundAlpha = 1.f, selectionAlpha = 1.f;
 };
@@ -158,15 +157,25 @@ bool fileTime(const std::wstring& p, FILETIME* t) {
 
 // Cookie Trainer's own themes: their row heights and rows per page (everything else is drawn in ui_styles.inc).
 void styleDefaults(int style) {
-    static const float kRowPx[] = {0, 40, 36, 42, 27, 34, 30, 26};
-    static const int kRows[] = {11, 11, 11, 11, 13, 11, 11, 10};
+    static const float kRowPx[] = {0, 40, 36, 42, 27, 34, 30};
+    static const int kRows[] = {11, 11, 11, 11, 13, 11, 11};
     g_look.style = style;
     th::RowH = kRowPx[style] / 1080.f;
     th::MaxVisible = kRows[style];
 }
 
 // Build th:: and the accents for settings.accent: a built-in theme, or a file in themes\.
+void applyThemeBase();
+float g_appliedText = 1.f, g_appliedSize = 1.f;
+// The theme, then Menu Settings' Text Size and Menu Size on top of the theme's own sizes.
 void applyTheme() {
+    applyThemeBase();
+    g_appliedText = settings.textScale;
+    g_appliedSize = settings.sizeScale;
+    for (float* t : {&th::TextTitle, &th::TextRow, &th::TextDesc, &th::TextSmall, &th::TextFooter}) *t *= settings.textScale;
+    for (float* t : {&th::BannerH, &th::TitleH, &th::CrumbH, &th::RowH, &th::FooterRowH}) *t *= settings.sizeScale;
+}
+void applyThemeBase() {
     const int idx = settings.accent;
 #define X(v, d, k) th::v = d;
     COOKIETRAINER_THEME_COLORS(X)
@@ -250,7 +259,7 @@ void applyTheme() {
     }
 }
 void ensureTheme() {
-    if (g_applied != settings.accent) applyTheme();
+    if (g_applied != settings.accent || g_appliedText != settings.textScale || g_appliedSize != settings.sizeScale) applyTheme();
 }
 void watchTheme() {  // drawMenu only
     // Live editing: save the theme file and it's re-read within a second.
@@ -271,6 +280,7 @@ std::vector<std::string> themeNames() {
     return v;
 }
 int themeCount() { return kAccentCount + int(g_custom.size()); }
+int builtinThemeCount() { return kAccentCount; }
 std::string themeFile(int idx) { return idx >= kAccentCount && idx < themeCount() ? g_custom[size_t(idx - kAccentCount)].file : ""; }
 int themeByFile(const std::string& file) {
     for (size_t i = 0; i < g_custom.size(); ++i)
@@ -347,6 +357,34 @@ static void refreshThemeLists(const std::vector<std::string>& names) {
             if (it.i == &settings.accent) it.opts = names;
 }
 int currentMenu() { return g_nav.empty() ? -1 : g_nav.back().menu; }
+namespace {
+std::vector<int> g_gotoPath;
+std::string g_gotoLabel;
+bool g_gotoPending = false;
+}  // namespace
+void goTo(const std::vector<int>& path, const std::string& label) {
+    g_gotoPath = path;
+    g_gotoLabel = label;
+    g_gotoPending = !path.empty();
+}
+static void runRebuild(int id);
+static void applyGoTo() {
+    g_gotoPending = false;
+    g_nav.clear();
+    for (int id : g_gotoPath) {
+        if (id < 0 || id >= int(g_menus.size())) break;
+        runRebuild(id);
+        g_nav.push_back({id, 0, 0});
+    }
+    if (g_nav.empty()) { push(0); return; }
+    Frame& f = g_nav.back();
+    const std::vector<Item>& items = get(f.menu).items;
+    for (size_t i = 0; i < items.size(); ++i)
+        if (items[i].label == g_gotoLabel) { f.sel = int(i); break; }
+    f.top = std::max(0, f.sel - th::MaxVisible / 2);
+    clampScroll(f, int(items.size()));
+    g_snap = true;
+}
 std::string selectedLabel() {
     if (g_nav.empty()) return std::string();
     const Menu& m = get(g_nav.back().menu);
@@ -401,6 +439,7 @@ Menu& Menu::val(std::function<std::string()> v) { if (!items.empty()) items.back
 Menu& Menu::icon(std::string name) { if (!items.empty()) items.back().icon = std::move(name); return *this; }
 Menu& Menu::fav(std::string key) { if (!items.empty()) items.back().favKey = std::move(key); return *this; }
 Menu& Menu::nofav() { if (!items.empty()) items.back().noFav = true; return *this; }
+Menu& Menu::onPress(std::function<void()> fn) { if (!items.empty()) items.back().press = std::move(fn); return *this; }
 
 static void runRebuild(int id) {
     Menu& m = get(id);
@@ -450,6 +489,8 @@ bool g_down[256];
 int g_presses[256];       // presses since last frame (a tap shorter than a frame still counts)
 bool g_pressedNow[256];   // this frame's view
 bool g_usingPad = false;
+bool g_spot = false;   // Spotlight (spotArrows): the Quick Tour's theme step
+float g_selCy = 0.f;   // the selected row's centre, from the last drawn frame
 DWORD g_pollPressAt[256] = {};      // when the direct pad poll counted a press (GetTickCount)
 DWORD g_handlerPressAt[256] = {};   // when ViceHook's keyboard handler counted one
 
@@ -1154,7 +1195,9 @@ void activate(Item& it) {
     case Type::Info:
         if (it.badge == Badge::NA) gateExperimental(it);
         break;
-    default: break;
+    default:
+        if (it.press && gateExperimental(it)) it.press();
+        break;
     }
 }
 
@@ -1259,11 +1302,24 @@ float drawValue(const Item& it, float right, float rowY, float cy, bool sel) {
         break;
     }
     case Type::List: {
-        float bw = th::ListBoxW, bx = right - bw;
+        // A long choice (a shop's "Name - Town") widens the box into the room the label leaves, then gets smaller
+        // text (down to 70%), and only then is cut off.
+        const std::string v = valueText(it);
+        const float pad = PX(30), need = estW(v, th::TextRow) + pad;
+        const float room = settings.width - th::PadX * 2.f - estW(it.label, th::TextRow) - PX(16);
+        float bw = th::ListBoxW, size = th::TextRow;
+        if (need > bw) {
+            bw = std::max(th::ListBoxW, std::min(need, room));
+            if (need > bw) {
+                size = th::TextRow * std::max(0.7f, (bw - pad) / (need - pad));
+                bw = std::max(th::ListBoxW, std::min(bw, estW(v, size) + pad));
+            }
+        }
+        const float bx = right - bw;
         uint32_t chev = sel ? acc : th::TextMuted;
         text("<", bx, cy, th::TextRow, chev, 0);
         text(">", right, cy, th::TextRow, chev, 2);
-        text(fit(valueText(it), bw - PX(30), th::TextRow), bx + bw * 0.5f, cy, th::TextRow, sel ? th::TextSel : th::Text, 1);
+        text(fit(v, bw - pad, size), bx + bw * 0.5f, cy, size, sel ? th::TextSel : th::Text, 1);
         end = bx - PX(8);
         break;
     }
@@ -1354,6 +1410,32 @@ void snowCap(float x, float y, float w) {
 
 #include "ui_styles.inc"
 
+// Spotlight (the Quick Tour's theme step): the screen dims around the menu, and arrows either side of the selected
+// row bob outwards to say Left / Right changes it.
+void spotDim(float ease) { rect(0.f, 0.f, 1.f, 1.f, uint32_t(float(0xB4) * ease)); }
+void spotArrows(float x, float w, float ease) {
+    const float bob = PX(5.f + 5.f * std::sin(float(util::now()) * 5.f));
+    const uint32_t c = WithA(accent(), uint32_t(255.f * ease)), o = uint32_t(255.f * ease);  // o: black outline
+    const float H = PX(22.f), gap = PX(40.f);  // arrow length; its tip's distance from the menu's edge
+    for (int side = 0; side < 2; ++side) {
+        // An arrowhead from pixel rows, its point outwards: each row starts further from the point as it leaves
+        // the middle row, and all of them end on the flat back next to the menu.
+        const float tip = side == 0 ? x - gap - bob : x + w + gap + bob;
+        for (int r = -14; r <= 14; ++r) {
+            const float in = H * float(std::abs(r)) / 14.f, len = H - in, ry = g_selCy + PY(float(r) * 1.4f);
+            const float x0 = side == 0 ? tip + in : tip - H;
+            rect(x0 - PX(2), ry - PY(1), len + PX(4), PY(3.4f), o);  // outline
+        }
+        for (int r = -13; r <= 13; ++r) {
+            const float in = H * float(std::abs(r)) / 14.f, len = H - in, ry = g_selCy + PY(float(r) * 1.4f);
+            rect(side == 0 ? tip + in : tip - H, ry, len, PY(1.4f), c);
+        }
+        const char* cap = g_usingPad ? (side == 0 ? "D-pad Left" : "D-pad Right") : (side == 0 ? "Left" : "Right");
+        const float cx = side == 0 ? tip + H * 0.5f : tip - H * 0.5f;
+        text(cap, cx, g_selCy + PY(34), th::TextSmall, WithA(0xFFFFFF00, uint32_t(255.f * ease)), 1);
+    }
+}
+
 void drawMenu() {
     if (g_nav.empty()) return;
     ensureTheme();
@@ -1362,8 +1444,10 @@ void drawMenu() {
     const uint32_t selc = th::Sel ? th::Sel : acc;
     const float ease = 1.f - (1.f - g_fade) * (1.f - g_fade);
     g_alpha = ease;
+    if (g_spot) spotDim(ease);
     if (g_look.style) {
         drawMenuStyled(g_look.style);
+        if (g_spot) spotArrows(settings.x, settings.width, ease);
         g_alpha = 1.f;
         return;
     }
@@ -1469,6 +1553,7 @@ void drawMenu() {
         text(m.filter.empty() ? "(empty)" : "(no matches)", x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
     } else {
         float hy = y + g_hl * th::RowH;
+        g_selCy = hy + th::RowH * 0.5f;
         if (g_look.selection >= 0) drawImage(g_look.selection, x, hy, w, th::RowH, g_alpha * g_look.selectionAlpha);
         else hgrad(x, hy, w, th::RowH, WithA(selc, 0x58), WithA(selc, 0x1C));
         if (g_look.selBar) {
@@ -1576,9 +1661,12 @@ void drawMenu() {
         text(fit(g_text.value, bw - PX(48), th::TextRow) + (caret ? "|" : " "), bx + PX(20), by + PY(46), th::TextRow, th::TextSel, 0);
         text("Type, Enter to save, Esc to cancel", bx + bw - PX(12), by + PY(74), th::TextFooter, th::TextMuted, 2);
     }
+    if (g_spot) spotArrows(x, w, ease);
     g_alpha = 1.f;
 }
 }  // namespace
+
+void spotlight(bool on) { g_spot = on; }
 
 // ---------------------------------------------------------------------------------------------
 //  Frame
@@ -1640,6 +1728,7 @@ void tick(double now, float dt) {
     updateInput(now);
     captureTick(now);
 
+    if (g_gotoPending && !g_text.active) applyGoTo();
     if (g_text.active) {
         textInputFrame();
         blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);

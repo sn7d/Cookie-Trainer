@@ -73,6 +73,7 @@ int migrateFromKerosene();
 std::vector<std::string> readLines(const std::wstring& path);
 bool writeFile(const std::wstring& path, const std::string& text);
 double now();                                  // seconds, high resolution
+bool openUrl(const char* url);                 // opens a web page in the default browser (one log line)
 // Every pad, merged, in XINPUT_GAMEPAD's layout: buttons (XINPUT_GAMEPAD_* bits), triggers 0..255, sticks with up
 // positive. From ViceHook's getPadState when it has one (XInput pads, and under larp the pads larp reads through
 // SDL, PlayStation pads included), else from XInput. False without a pad.
@@ -154,6 +155,7 @@ struct Item {
     std::string icon;    // section icon left of the label (CookieTrainer\icons\<icon>_<shade>.png), main menu rows
     std::string favKey;  // Favorites key; empty: "<menu title>>label" (see favorites::keyOf)
     bool noFav = false;  // can't be starred (the Favorites row itself, info rows of dynamic pages)
+    std::function<void()> press;  // List/Int: Select on the row (a selector that's also a button), see onPress
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -164,6 +166,7 @@ struct Menu {
     std::vector<Item> items;
     std::function<void(Menu&)> rebuild;  // dynamic menus: run on enter and on ui::refresh()
     std::string filter;                  // search text for long lists
+    bool noIndex = false;                // Search Menu leaves this page out (long model lists, per-entity pages)
 
     Menu& action(std::string label, std::string desc, std::function<void()> fn);
     Menu& toggle(std::string label, bool* v, std::string desc, std::function<void()> onChange = {});
@@ -181,6 +184,7 @@ struct Menu {
     Menu& icon(std::string name);               // section icon for the last item
     Menu& fav(std::string key);                 // Favorites key for the last item (rows a page rebuilds)
     Menu& nofav();                              // the last item can't be starred
+    Menu& onPress(std::function<void()> fn);    // List/Int: Left/Right choose, Select runs fn
 };
 
 int create(const char* title, const char* image = nullptr);
@@ -194,6 +198,9 @@ bool isOpen();
 void refresh();  // re-run the current menu's rebuild()
 int currentMenu();
 std::string selectedLabel();  // the selected row's label on the open page ("" if none)
+// Opens the menu at a row: the pages in `path` (menu ids from the main menu down, 0 first), with the row whose label
+// is `label` selected on the last one. Nothing is run. Takes effect at the start of the next frame.
+void goTo(const std::vector<int>& path, const std::string& label);
 void textInput(const std::string& prompt, const std::string& initial, std::function<void(const std::string&)> done);
 bool textInputActive();
 
@@ -204,6 +211,7 @@ bool keyPressed(int vk);  // went down this frame
 
 void tick(double now, float dt);  // input, navigation, menu drawing
 bool hidden();                    // clean recording mode: draw nothing
+void spotlight(bool on);          // dim the screen around the menu, arrows beside the selected row (Quick Tour)
 // Hide From Capture: ask Windows to leave ViceHook's overlay window (the menu, HUDs and visuals) out of screen
 // capture (OBS display capture, screenshots, screen sharing) while you still see it. Windows 10 2004 or later.
 // Re-applied every 2 s, as ViceHook can recreate the window.
@@ -221,6 +229,7 @@ uint32_t accent2();
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
+    float textScale = 1.f, sizeScale = 1.f;  // Menu Settings > Text Size / Menu Size, on top of the theme's own
     int accent = 7;             // kDefaultTheme: Receipt
     bool showLogo = true;
     bool snow = true;           // Christmas (and themes with snow=1): falling snow in the banner
@@ -228,6 +237,8 @@ struct Settings {
     bool experimental = true;   // allow features built on unverified natives
     bool cleanMode = false;     // clean recording: hide all Cookie Trainer drawing and notifications
     bool showHints = true;      // footer key hints
+    bool remember = false;      // Remember Toggles: options come back after a restart (keep.cpp)
+    bool checkUpdates = false;  // Check for Updates at Start: asks GitHub once per start (updates.cpp)
     bool pricedown = false;     // page titles in Pricedown (CookieTrainer\pricedown letter images); off by default
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
@@ -256,13 +267,14 @@ bool capturingKey();
 // CookieTrainer\themes\*.ini file, in name order. settings.accent indexes this combined list.
 std::vector<std::string> themeNames();
 int themeCount();
+int builtinThemeCount();  // the built-in themes; custom ones (themes\*.ini) come after
 std::string themeFile(int idx);           // "" for a built-in theme
 int themeByFile(const std::string& file); // -1 if that file isn't there
 int reloadThemes();                       // re-scan themes\ (also done whenever the menu opens); returns how many
 extern const char* const kAccentNames[];
 extern const int kAccentCount;
 extern const int kChristmasAccent;
-extern const int kStyleFirst;     // the first of Cookie Trainer's own themes (Cookie Box ... Flip Phone)
+extern const int kStyleFirst;     // the first of Cookie Trainer's own themes (Cookie Box ... Case File)
 extern const int kDefaultTheme;
 }  // namespace ui
 

@@ -7,6 +7,69 @@ before 1.0.0-alpha is a Kerosene release and is kept as Kerosene's own history. 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 1.0.2-alpha (2026-12-09)
+
+Added
+- **Report a Problem** (main menu, warning-sign icon): Open Issues on GitHub and Open the GitHub Page open the page in
+  your browser; the page also shows your version and which log file to attach.
+- **Search Menu...** (main menu, second row): type a word ("god", "speed", "rain") and get every option whose name or
+  description has it, with where it is (Player > God Mode). Picking one opens its page with the option selected;
+  nothing is switched on. Long model lists (vehicles, peds, locations, wardrobe) have their own search and are left
+  out.
+- **Remember Toggles** (Menu Settings, off by default): your options come back as you left them the next time you play,
+  about 180 of them (god mode, wanted level, movement, weapon, vehicle spawner and vehicle options, bodyguards, field of
+  view, every ESP, radar, crosshair and info panel setting). They're saved in `settings.ini` (`keep.<page>><option>`)
+  within 2 s of a change and put back 5 s after your character appears, through each option's own switch. Never
+  brought back: noclip, freecam, Ghost, freeze, riot, world, time and weather settings, the wardrobe and the mission
+  rows. Experimental options only come back while Experimental Options is on.
+- **Auto-Drive** (Vehicle Options, EXP): Drive to Waypoint has your character drive you there with the game's own
+  driving AI, and Wander cruises around. Auto-Drive Speed (20 to 200 km/h) and Driving Style (Careful, Normal,
+  Rushed, Ignore Lights). It stops when you arrive (within 15 m), press accelerate or brake (W / S or a trigger),
+  leave the car or remove the waypoint, and follows the waypoint if you move it. Built on TASK_VEHICLE_DRIVE_TO_COORD
+  and TASK_VEHICLE_DRIVE_WANDER, not yet checked in game.
+- **Garage** (Vehicle Spawner > Garage): Save Current Vehicle... keeps the car you're in under a name you type, with
+  its version (a police car stays the police car) and your Engine Power, Top Speed Boost, Indestructible and Auto
+  Repair settings. Each saved car has Spawn, Rename..., Overwrite With Current Vehicle and Delete (press twice).
+  Stored in `garage.txt`. Custom paint and plates aren't saved yet.
+- **Profiles** (Menu Settings > Profiles): Save Current as Profile... keeps your menu settings (theme, position,
+  hotkeys), your favorites and your remembered options under a name, in `profiles\<name>\`. Load switches to it at
+  once; the first load of a session keeps what you had as "Last Used". Also Overwrite With Current (press twice),
+  Rename... and Delete (press twice).
+- **Quick Tour**: the first time you open the menu, four short pages show how to open it, move around, star
+  favorites and search, then the last one picks your theme: the screen dims around the menu, and arrows beside the
+  row show that Left / Right tries each theme on the spot; Select keeps it. Select goes on, Back skips it. Shown once (`tour_done=1` in `settings.ini`); Menu Settings >
+  Show Tour Again brings it back.
+- **Check for Updates at Start** (Menu Settings, off by default): once per start, asks GitHub for the latest release
+  and tells you if there's a newer one. One HTTPS request to api.github.com on its own thread (5 s timeout); nothing
+  about you or your game is sent.
+- **Shops** (Vehicle Options > Shops), replacing Go to Repair Shop and Go to Specialist Shop:
+  - **Teleport: Shop for This Vehicle** works out what you're driving and teleports you, in it, to the nearest shop
+    for it (customs for a car, the motorcycle shop, a marina, a hangar).
+  - **Teleport: Repair Shop** and **Teleport: Specialist Shop** are selectors: Left/Right to pick a shop, shown as
+    "Name - Town", Select to teleport there with your vehicle.
+  - **Sort Shops By**: Nearest or Town (A-Z).
+  - The game's map waypoint can't be set by a mod yet (no native for it is known in GTA VI), so these teleport.
+- **Menu Size** and **Text Size** (Menu Settings, x0.80 to x1.30, on top of the theme's own sizes), next to Position
+  X/Y and Menu Width (now up to 0.40). A selector with a long choice also widens and uses smaller text before
+  anything is cut off.
+
+Fixed
+- **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second
+  camera every frame, and a script only sees where the camera was the frame before, so it trailed in turns at any
+  setting. Now the field of view is widened inside the game's own camera code (the frame copy's FOV store, found by
+  ChuangHoward902/first-person-native, MIT), so nothing trails, and the game's own zoom (aiming, vehicles, cutscenes)
+  still works, just wider. Field of View is now a percentage of the game's own: 50% to 200%, default 125%. If another
+  mod already changes that code, or the game isn't build 1.0.2.1, it falls back to the second camera.
+
+Changed
+- **Installation guides** (`INSTALL.txt` in both packages, README): rewritten as a structured reference:
+  requirements, package contents, automated and manual installation, default bindings per emulator, updating,
+  migration, uninstallation and troubleshooting. The larp guide had Ghost Observer on F6 and First Person on F5; the
+  actual larp defaults are F4 and F12.
+
+Removed
+- **The Flip Phone theme**, with its LCD lettering and icons. If it was your theme, you get Receipt.
+
 ## 1.0.1-alpha (2026-12-08)
 
 The first Cookie Trainer release.

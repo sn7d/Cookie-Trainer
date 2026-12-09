@@ -47,16 +47,21 @@ void load() {
     ui::Settings& s = ui::settings;
     s.x = std::max(0.f, std::min(0.75f, ini.getf("menu_x", s.x)));
     s.y = std::max(0.f, std::min(0.40f, ini.getf("menu_y", s.y)));
-    s.width = std::max(0.20f, std::min(0.34f, ini.getf("menu_width", s.width)));
+    s.width = std::max(0.20f, std::min(0.40f, ini.getf("menu_width", s.width)));
+    s.textScale = std::max(0.8f, std::min(1.3f, ini.getf("text_size", s.textScale)));
+    s.sizeScale = std::max(0.8f, std::min(1.3f, ini.getf("menu_size", s.sizeScale)));
     ui::reloadThemes();
     s.accent = std::max(0, std::min(ui::themeCount() - 1, ini.geti("accent", s.accent)));
     if (int t = ui::themeByFile(ini.get("theme_file")); t >= 0) s.accent = t;  // custom themes are kept by file name
+    else if (s.accent >= ui::builtinThemeCount()) s.accent = ui::kDefaultTheme;  // Flip Phone (12, removed in 1.0.2) or a lost file
     s.showLogo = ini.geti("show_logo", s.showLogo) != 0;
     s.snow = ini.geti("snow", s.snow) != 0;
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
+    s.remember = ini.geti("remember_toggles", s.remember) != 0;
+    s.checkUpdates = ini.geti("check_updates", s.checkUpdates) != 0;
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
         const ui::Hotkey h = ui::Hotkey(i);
         const std::string v = util::lower(util::trim(ini.get(ui::hotkeyIniKey(h), "auto")));
@@ -87,6 +92,8 @@ void save() {
     ini.setf("menu_x", s.x);
     ini.setf("menu_y", s.y);
     ini.setf("menu_width", s.width);
+    ini.setf("text_size", s.textScale);
+    ini.setf("menu_size", s.sizeScale);
     ini.seti("accent", s.accent);
     ini.set("theme_file", ui::themeFile(s.accent));
     ini.seti("show_logo", s.showLogo);
@@ -95,6 +102,8 @@ void save() {
     ini.seti("pricedown_headings", s.pricedown);
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
+    ini.seti("remember_toggles", s.remember);
+    ini.seti("check_updates", s.checkUpdates);
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
     ini.save(path(), "# Cookie Trainer settings (written by the menu; safe to edit while the game is closed)\n"
@@ -108,6 +117,7 @@ int buildMenu() {
     int diag = ui::create("Diagnostics", "diagnostics");
     int about = ui::create("About", "about");
     int keysM = ui::create("Hotkeys", "hotkeys");
+    const int profilesM = profiles::buildMenu();
     std::vector<std::string> accents = ui::themeNames();
     ui::Settings& s = ui::settings;
     auto persist = [] { save(); };
@@ -115,15 +125,24 @@ int buildMenu() {
     ui::get(id)
         .real("Position X", &s.x, 0.0f, 0.75f, 0.005f, "%.3f", "Horizontal position (0 = left edge). Saved automatically.", persist)
         .real("Position Y", &s.y, 0.0f, 0.40f, 0.005f, "%.3f", "Vertical position (0 = top edge).", persist)
-        .real("Menu Width", &s.width, 0.20f, 0.34f, 0.005f, "%.3f", "Width as a fraction of the screen.", persist)
+        .real("Menu Width", &s.width, 0.20f, 0.40f, 0.005f, "%.3f", "Width as a fraction of the screen.", persist)
+        .real("Menu Size", &s.sizeScale, 0.8f, 1.3f, 0.05f, "x%.2f", "The height of the rows, header and footer, on top of "
+              "the theme's own (x1.00). Bigger rows are easier to read from the couch; smaller ones fit more on screen.", persist)
+        .real("Text Size", &s.textScale, 0.8f, 1.3f, 0.05f, "x%.2f", "The size of all the menu's text, on top of the "
+              "theme's own (x1.00). Smaller text fits long names (shops, vehicles) without cutting them off.", persist)
         .list("Theme", &s.accent, accents, "How the whole menu looks. Cookie Trainer's own: Cookie Box (a bakery box), Receipt (a till "
-              "receipt), Tabloid (a gossip magazine), Trainer Facts (a nutrition label), Highway (a road sign), Case File (a police "
-              "file) and Flip Phone (an old phone screen). The classic ones are dark with a neon colour; Christmas (Limited) adds snow. "
+              "receipt), Tabloid (a gossip magazine), Trainer Facts (a nutrition label), Highway (a road sign) and Case "
+              "File (a police file). The classic ones are dark with a neon colour; Christmas (Limited) adds snow. "
               "Your own: drop a .ini file in CookieTrainer\\themes and it's listed here (see themes\\README.txt).", persist)
         .action("Reload Themes", "Re-scan CookieTrainer\\themes for theme files (also done every time the menu opens).", [] {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");
         })
+        .toggle("Remember Toggles", &s.remember, "Your options come back as you left them the next time you play: god mode, "
+                "vehicle and weapon options, ESP, field of view and the rest. Saved in settings.ini within 2 s of a change; "
+                "put back 5 s after your character appears. Never brought back: noclip, freecam, Ghost, freeze, riot, the "
+                "world and time settings, the wardrobe and the mission rows.", [] { save(); keep::save(); })
+        .val([] { return util::fmt("%d options", keep::count()); })
         .toggle("Show Logo Banner", &s.showLogo, "The Cookie Trainer banner (CookieTrainer\\banner.png) in the header, or the drawn wordmark.", persist)
         .toggle("Snow", &s.snow, "Falling snow in the banner on the Christmas theme (and custom themes with snow=1). Off: the menu is completely still while you aren't moving through it.", persist)
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
@@ -133,12 +152,20 @@ int buildMenu() {
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
                 "For OBS: while the menu is closed, Cookie Trainer draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
+        .link("Profiles", profilesM, "Save your menu settings, favorites and remembered options under a name, and switch "
+              "between them (one for playing, one for filming...).")
+        .toggle("Check for Updates at Start", &s.checkUpdates, "Once per start, ask GitHub for the latest Cookie Trainer "
+                "release and say so if there's a newer one. One request to api.github.com; nothing about you or your game "
+                "is sent. Off by default.", persist)
+        .action("Show Tour Again", "The Quick Tour from your first start: opening the menu, moving around, "
+                "favorites, search, and picking a theme.", [] { tour::show(); })
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording, Ghost Observer, Noclip and First Person. Press one, then the new key.")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
         .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the CookieTrainer folder.", [] {
             models::load();
             bookmarks::load();
             favorites::load();
+            search::invalidate();
             locations::load();
             util::notify("Data files reloaded");
         })

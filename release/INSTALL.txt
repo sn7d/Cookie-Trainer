@@ -1,128 +1,145 @@
-COOKIE TRAINER {VERSION}  -  install guide
-==========================================
+COOKIE TRAINER {VERSION}  -  Installation Guide (VIctory, foxhound, Ocean Drive, darner)
+=======================================================================================
 
-A story-mode mod menu for GTA VI (Xbox Series 1.0.2.1), for VIctory, foxhound, darner and Ocean Drive.
-Offline only. It never touches online play.
+Cookie Trainer is a story-mode mod menu for GTA VI, Xbox Series build 1.0.2.1. It is an ASI plugin loaded by the
+ViceHook script hook and operates offline only.
 
-Playing under larp (CNF), GIMZZY's larp build or larp-amd? Download CookieTrainer-{VERSION}-larp.zip instead: it is laid out for larp
-and has its own install guide.
-
-
-EASY INSTALL
-------------
-
-Close the game, then double-click install.bat (in the folder you extracted this zip to).
-It finds VIctory's (also foxhound's and Ocean Drive's) and darner's mods folder, asks which one if
-you have both, copies Cookie Trainer in, and moves any second copy of Cookie Trainer or ViceHook out, so
-nothing runs twice. Whatever it replaces is saved in a CookieTrainer-backup folder next to the mods
-folder. Run it again to update. No admin rights, no internet; open it in Notepad to see what it does.
-
-Rather do it yourself? Follow the steps below.
+This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), GIMZZY's larp build or larp-amd, use
+CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide.
 
 
-INSTALL BY HAND (2 minutes)
----------------------------
+1. REQUIREMENTS
+---------------
+
+- Windows 10 or 11 (x64).
+- One of the supported emulators, running GTA VI 1.0.2.1. Other game builds are reported as untested at start-up.
+- No administrator rights and no network connection are required.
+
+
+2. PACKAGE CONTENTS
+-------------------
+
+   install.bat                    Automated installer (plain batch script; review it in any text editor).
+   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.2).
+   mods\CookieTrainer.asi         The menu plugin.
+   mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
+   CHANGELOG.md                   Release notes.
+   licenses\                      Licences for Cookie Trainer, ViceHook and bundled data.
+
+
+3. AUTOMATED INSTALLATION (RECOMMENDED)
+---------------------------------------
 
 1. Close the game.
+2. Extract the archive to any folder.
+3. Run install.bat.
 
-2. Open your emulator's mods folder. Paste the line for your emulator into the
-   address bar of any File Explorer window and press Enter:
+The installer:
+- Locates the mods directory of VIctory / foxhound / Ocean Drive (%LOCALAPPDATA%\victory\mods) and of darner
+  (%LOCALAPPDATA%\darner\mods). If both exist, it asks which one to use.
+- Copies ViceHook.dll, CookieTrainer.asi and the CookieTrainer data directory into it.
+- Moves any other copy of Cookie Trainer, Kerosene or ViceHook out of the mods directory, so exactly one menu loads.
+- Backs up every file it replaces to a CookieTrainer-backup directory next to the mods directory.
 
-      VIctory, foxhound or Ocean Drive:   %LOCALAPPDATA%\victory\mods
-                             (Ocean Drive loads mods from there, not from its own folder)
-      darner:                %LOCALAPPDATA%\darner\mods
-
-   No mods folder yet? Create a folder named "mods" there.
-
-3. Open the "mods" folder in this zip and copy EVERYTHING in it into that folder:
-
-      ViceHook.dll        the script hook Cookie Trainer runs on (larp-support build, reports 0.3.2)
-      CookieTrainer.asi   the menu
-      CookieTrainer\      its data folder (keep the name)
-
-   If Windows asks, choose "Replace the files in the destination".
-
-4. Start the game. A message says "Cookie Trainer ... ready" and names the key that opens the menu:
-
-      VIctory / foxhound / Ocean Drive:   F7
-      darner:               F6      (darner uses F7 itself)
-      Controller:           RB + d-pad left   (PlayStation: R1 + left)
-
-   You can change the keys in Menu Settings > Hotkeys. darner's own keys (F1-F3, F7, F8) can't be
-   picked under darner.
-
-   Ocean Drive keeps F1 for its own settings. It doesn't pick up a PlayStation pad by itself: start
-   DS4Windows (or Steam Input) before the game, so the pad shows up as an Xbox pad. Xbox pads work as they are.
+Re-running install.bat from a newer package performs an in-place update.
 
 
-CONTROLS
---------
+4. MANUAL INSTALLATION
+----------------------
 
-   Move               Up / Down
-   Change a value     Left / Right   (also pages through long lists)
-   Select             Enter          (controller: A / cross)
-   Back               Backspace      (controller: B / circle)
-   Ghost Observer     F9
-   Noclip             F11
-   First Person       F5
-   Clean recording    F8  (F10 under darner): hides everything Cookie Trainer draws, for OBS
+1. Close the game.
+2. Open the emulator's mods directory (paste the path into the File Explorer address bar):
 
+      VIctory, foxhound, Ocean Drive   %LOCALAPPDATA%\victory\mods
+      darner                           %LOCALAPPDATA%\darner\mods
 
-UPDATING
---------
-
-Run install.bat from the new zip. Or copy the new "mods" folder over the old one and replace the files. Your settings, bookmarks
-and saved outfits are not in the zip, so they are kept. Don't delete the CookieTrainer folder first.
+   Ocean Drive loads plugins from the VIctory path above, not from its own install directory. Create the "mods"
+   directory if it does not exist.
+3. Copy the full contents of the package's "mods" directory into it, replacing existing files when prompted:
+   ViceHook.dll, CookieTrainer.asi and the CookieTrainer directory. The three must sit side by side, and the data
+   directory must keep the name "CookieTrainer".
 
 
+5. VERIFICATION
+---------------
 
-MOVING FROM KEROSENE
---------------------
+Start the game. On load, a notification reads "Cookie Trainer ... ready" and names the key that opens the menu.
 
-Cookie Trainer is built from Kerosene. install.bat moves Kerosene.asi out of the mods folder (into
-CookieTrainer-backup), so only one menu runs. On its first start Cookie Trainer copies your Kerosene
-settings, bookmarks, loadouts, saved outfits, captured vehicles, location fixes and themes from the
-Kerosene folder into the CookieTrainer folder. The Kerosene folder itself is left as it is: delete it
-when you no longer want it.
+   Default bindings                  VIctory / foxhound / Ocean Drive    darner
+   Open / close menu                 F7                                  F6
+   Clean Recording Mode              F8                                  F10
+   Ghost Observer                    F9                                  F9
+   Noclip                            F11                                 F11
+   First Person                      F5                                  F5
+   Controller (any emulator)         RB + d-pad left (PlayStation: R1 + left)
+
+Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrainer\settings.ini. darner's own keys
+(F1-F3, F7, F8) cannot be bound under darner; Ocean Drive uses F1 for its own settings. Ocean Drive does not detect PlayStation controllers
+natively: run DS4Windows or Steam Input first so the pad is exposed as an XInput device.
 
 
-UNINSTALL
+6. MENU CONTROLS
+----------------
+
+   Navigate              Up / Down               d-pad
+   Adjust / page         Left / Right            d-pad left / right
+   Select                Enter                   A (cross)
+   Back                  Backspace               B (circle)
+   Add to Favorites      Space                   X (square)
+
+On first launch, a short Quick Tour introduces the controls and lets you pick a theme. It can be shown again from Menu
+Settings > Show Tour Again.
+
+
+7. UPDATING
+-----------
+
+Run install.bat from the new package, or copy the new "mods" directory over the existing one. User data (settings,
+favorites, bookmarks, outfits, garage, profiles) is not part of the package and is preserved. Do not delete the
+CookieTrainer directory before updating.
+
+
+8. MIGRATING FROM KEROSENE
+--------------------------
+
+install.bat moves Kerosene.asi into CookieTrainer-backup. On first start, Cookie Trainer imports Kerosene's settings,
+bookmarks, loadouts, outfits, captured vehicles, location fixes and custom themes into its own data directory. The
+Kerosene directory is left untouched and can be deleted afterwards.
+
+
+9. UNINSTALLATION
+-----------------
+
+Delete CookieTrainer.asi and the CookieTrainer directory from the mods directory. Keep ViceHook.dll if other plugins
+depend on it.
+
+
+10. TROUBLESHOOTING
+-------------------
+
+No "ready" notification
+   ViceHook.dll, CookieTrainer.asi and the CookieTrainer directory must be in the same mods directory. Under darner,
+   use the ViceHook.dll from this package: older ViceHook builds cannot locate the game process.
+
+"Untested game build" notification
+   Cookie Trainer targets Xbox Series 1.0.2.1. Other builds may fail partially or entirely.
+
+Every action happens twice (two vehicles per spawn, duplicate notifications)
+   Two copies of the menu or of ViceHook are loaded. Keep exactly one CookieTrainer.asi and one ViceHook.dll; Kerosene.asi
+   or a renamed older copy counts as a second menu. Only one copy stays active and a notification names the other
+   file. Status: Menu Settings > Diagnostics > One Copy Check.
+
+Collecting logs
+   ViceHook.log in the mods directory records start-up and errors. Attach it to bug reports, from the menu's Report a
+   Problem page or directly on GitHub.
+
+
+11. NOTES
 ---------
 
-Delete CookieTrainer.asi and the CookieTrainer folder from your mods folder. Leave ViceHook.dll if
-other mods use it.
+- Row badges: EXP marks experimental features (native present, GTA VI arguments not yet confirmed); N/A marks
+  features this game build cannot support yet. Menu Settings > Diagnostics checks every feature live.
+- Not affiliated with Rockstar Games or Take-Two Interactive. This package contains no game files.
 
-
-IF THE MENU DOESN'T OPEN
-------------------------
-
-- No "Cookie Trainer ... ready" message: ViceHook.dll and CookieTrainer.asi must be in the SAME mods
-  folder, and the CookieTrainer folder must sit next to them.
-- Under darner, use the ViceHook.dll from this zip. Older ViceHook builds can't find the game there.
-- The message says "untested game build": Cookie Trainer is made for Xbox Series 1.0.2.1. Other
-  builds may not work.
-- Still stuck? ViceHook.log in the mods folder shows what happened. Include it when you report
-  a problem.
-
-
-IF EVERYTHING HAPPENS TWICE
----------------------------
-
-Two cars per spawn, every message twice: there are two copies of Cookie Trainer (or of ViceHook) in the game.
-install.bat moves extra copies out for you. Keep exactly one CookieTrainer.asi and one ViceHook.dll in the
-mods folder: Kerosene.asi, an older CookieTrainer.asi kept under another name, or a menu repackaged from
-Cookie Trainer counts as a copy. Only one copy runs: Kerosene (or an older copy) is stopped, and a
-notification names its file so you can delete it. Menu Settings >
-Diagnostics > One Copy Check shows the state.
-
-
-GOOD TO KNOW
-------------
-
-- Rows marked EXP are experimental. Rows marked N/A can't work in this game build yet; the row
-  says what to use instead. Menu Settings > Diagnostics checks everything live.
-- Not affiliated with Rockstar Games or Take-Two Interactive. This zip contains no game files.
-- Licences for Cookie Trainer, ViceHook and the data they use are in the "licenses" folder.
-
-Source and help:  https://github.com/sn7d/Cookie-Trainer
+Source and issue tracker:  https://github.com/sn7d/Cookie-Trainer
 Based on Kerosene by ACDevkit (MIT):  https://github.com/ACDevkit/Kerosene

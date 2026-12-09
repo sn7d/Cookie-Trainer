@@ -261,6 +261,18 @@ int nearest(const std::string& flag, float* dist) {
     if (dist) *dist = best < 0 ? 0.f : std::sqrt(bd);
     return best;
 }
+std::vector<int> withFlag(const std::string& flag) {
+    std::vector<int> out;
+    for (size_t i = 0; i < g_locs.size(); ++i)
+        if (hasFlag(g_locs[i], flag.c_str())) out.push_back(int(i));
+    return out;
+}
+float distanceTo(int i) {
+    if (i < 0 || i >= int(g_locs.size())) return 0.f;
+    const Vector3 at = game::coords(game::mover()), t = target(g_locs[size_t(i)]);
+    return std::sqrt((t.x - at.x) * (t.x - at.x) + (t.y - at.y) * (t.y - at.y));
+}
+std::string districtOf(int i) { return i < 0 || i >= int(g_locs.size()) ? std::string() : g_locs[size_t(i)].sub; }
 std::string nameOf(int i) { return i < 0 || i >= int(g_locs.size()) ? std::string() : g_locs[size_t(i)].name; }
 bool goTo(int i) { return go(i); }
 

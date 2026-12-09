@@ -623,10 +623,160 @@ std::string placementProbe(const std::string& model) {
 
 float baseHeight(const Entity& v) { return footprint(game::modelOf(v)).bottom; }
 
+// ---- Garage: your saved cars (Vehicle Spawner > Garage), in CookieTrainer\garage.txt ----
+// name|0xKEY|setup|engine power|top speed boost|flags (1 indestructible, 2 auto repair). The setup is the same as Add
+// Current Vehicle to List keeps (its preset, so a police car spawns as the police car). Paint is the preset's: custom
+// colours are N/A (KNOWN-LIMITS).
+struct GarageCar {
+    std::string name, setup;
+    uint64_t key = 0;
+    int power = 0, top = 0, flags = 0;
+};
+std::vector<GarageCar> g_garage;
+int g_garageSel = -1, g_garageMenu = -1, g_garageCarMenu = -1;
+double g_garageDeleteArmed = 0;
+bool g_garageLoaded = false;
+
+std::wstring garagePath() { return util::dataDir() + L"garage.txt"; }
+std::string garageClean(std::string n) {
+    for (char& c : n) if (c == '|' || c == '\r' || c == '\n') c = ' ';
+    n = util::trim(n);
+    return n.empty() ? std::string("My Car") : n.substr(0, 48);
+}
+void garageLoad() {
+    g_garageLoaded = true;
+    g_garage.clear();
+    for (const std::string& line : util::readLines(garagePath())) {
+        if (line.empty() || line[0] == '#') continue;
+        const std::vector<std::string> p = util::split(line, '|');
+        if (p.size() < 2) continue;
+        GarageCar c;
+        c.name = garageClean(p[0]);
+        c.key = strtoull(p[1].c_str() + (p[1].rfind("0x", 0) == 0 ? 2 : 0), nullptr, 16);
+        if (!c.key) continue;
+        if (p.size() > 2) c.setup = p[2];
+        if (p.size() > 3) c.power = std::max(0, std::min(int(std::size(kPower)) - 1, atoi(p[3].c_str())));
+        if (p.size() > 4) c.top = std::max(0, std::min(100, atoi(p[4].c_str())));
+        if (p.size() > 5) c.flags = atoi(p[5].c_str());
+        g_garage.push_back(c);
+    }
+}
+void garageSave() {
+    std::string out = "# Cookie Trainer garage: name|model key|version|engine power|top speed boost|flags (1 indestructible, 2 auto repair)\n";
+    for (const GarageCar& c : g_garage)
+        out += util::fmt("%s|0x%016llX|%s|%d|%d|%d\n", c.name.c_str(), (unsigned long long)c.key, c.setup.c_str(), c.power, c.top, c.flags);
+    if (!util::writeFile(garagePath(), out)) util::notify("Couldn't write garage.txt");
+}
+// The car you're in, with its version and your current performance settings. False: not in a vehicle.
+bool garageRead(GarageCar* c) {
+    Vehicle v = game::vehicle();
+    if (!v.valid()) return false;
+    c->key = game::modelOf(v);
+    vpresets::Setup s;
+    s.preset = presetOf(v);
+    s.presets = vpresets::possible(v);
+    s.items = vpresets::items(v);
+    c->setup = s.empty() ? std::string() : vpresets::encode(s);
+    c->power = g_power;
+    c->top = g_topSpeed;
+    c->flags = (g_god ? 1 : 0) | (g_autoRepair ? 2 : 0);
+    return true;
+}
+void garageSpawn(const GarageCar& c) {
+    g_power = c.power;
+    g_topSpeed = c.top;
+    g_god = (c.flags & 1) != 0;
+    g_autoRepair = (c.flags & 2) != 0;
+    spawn(c.key, c.name, c.setup);
+}
+std::string garageModel(const GarageCar& c) {
+    const models::Model* m = models::find(models::VEHICLES, c.key);
+    return m ? models::prettyName(m->name) : util::fmt("0x%016llX", (unsigned long long)c.key);
+}
+
+int buildGarage() {
+    g_garageMenu = ui::create("Garage", "vehicle_spawner");
+    g_garageCarMenu = ui::create("Saved Car", "vehicle_spawner");
+    ui::get(g_garageMenu).rebuild = [](ui::Menu& m) {
+        if (!g_garageLoaded) garageLoad();
+        m.action("Save Current Vehicle...", "Sit in a car and press this: its model, its version (a police car's lightbar and "
+                 "livery, the factory paint it has) and your Engine Power, Top Speed Boost, Indestructible and Auto Repair "
+                 "settings are saved under a name you give it, in garage.txt.", [] {
+             GarageCar c;
+             if (!garageRead(&c)) return util::notify("Get in the car you want to save first");
+             ui::textInput("Name it:", garageModel(c), [c](const std::string& typed) mutable {
+                 c.name = garageClean(typed);
+                 g_garage.push_back(c);
+                 garageSave();
+                 util::notify("Saved \"%s\" in your garage", c.name.c_str());
+                 ui::refresh();
+             });
+         }).nofav();
+        if (g_garage.empty()) {
+            m.info("No saved cars yet", "Get in a car you like and press Save Current Vehicle.").nofav();
+            return;
+        }
+        for (size_t i = 0; i < g_garage.size(); ++i) {
+            const int idx = int(i);
+            const GarageCar& c = g_garage[i];
+            m.link(c.name, g_garageCarMenu, garageModel(c) + (c.power || c.top || c.flags ? ", with your performance settings" : ""),
+                   [idx] { g_garageSel = idx; })
+                .val([] { return std::string(">"); })
+                .nofav();
+        }
+    };
+    ui::get(g_garageCarMenu).noIndex = true;
+    ui::get(g_garageCarMenu).rebuild = [](ui::Menu& m) {
+        if (g_garageSel < 0 || g_garageSel >= int(g_garage.size())) return;
+        m.title = g_garage[size_t(g_garageSel)].name;
+        m.action("Spawn", "Spawns it the way the Vehicle Spawner does (Spawn Inside, Placement, No Trackers, Despawn Previous), "
+                 "in its saved version, and switches its saved Engine Power, Top Speed Boost, Indestructible and Auto Repair "
+                 "back on.", [] { garageSpawn(g_garage[size_t(g_garageSel)]); }).nofav()
+            .action("Rename...", "Give it a new name.", [] {
+                ui::textInput("New name:", g_garage[size_t(g_garageSel)].name, [](const std::string& s) {
+                    g_garage[size_t(g_garageSel)].name = garageClean(s);
+                    garageSave();
+                    ui::refresh();
+                });
+            }).nofav()
+            .action("Overwrite With Current Vehicle", "Replace it with the car you're in now and your current performance "
+                    "settings, keeping the name.", [] {
+                GarageCar c;
+                if (!garageRead(&c)) return util::notify("Get in a car first");
+                c.name = g_garage[size_t(g_garageSel)].name;
+                g_garage[size_t(g_garageSel)] = c;
+                garageSave();
+                util::notify("Updated \"%s\"", c.name.c_str());
+            }).nofav()
+            .action("Delete", "Press twice to delete this car from your garage.", [] {
+                const double t = util::now();
+                if (t > g_garageDeleteArmed) { g_garageDeleteArmed = t + 3.0; return util::notify("Press Delete again to confirm"); }
+                g_garageDeleteArmed = 0;
+                const std::string n = g_garage[size_t(g_garageSel)].name;
+                g_garage.erase(g_garage.begin() + g_garageSel);
+                g_garageSel = -1;
+                garageSave();
+                util::notify("Deleted \"%s\"", n.c_str());
+                ui::pop();
+            }).nofav()
+            .info("Model", "", [] {
+                return g_garageSel >= 0 && g_garageSel < int(g_garage.size()) ? garageModel(g_garage[size_t(g_garageSel)]) : std::string();
+            }).nofav()
+            .info("Performance", "Engine power, top speed boost and protection saved with it.", [] {
+                if (g_garageSel < 0 || g_garageSel >= int(g_garage.size())) return std::string();
+                const GarageCar& c = g_garage[size_t(g_garageSel)];
+                return util::fmt("%s, +%d%%%s%s", kPowerNames[c.power], c.top, c.flags & 1 ? ", indestructible" : "",
+                                 c.flags & 2 ? ", auto repair" : "");
+            }).nofav();
+    };
+    return g_garageMenu;
+}
+
 int buildSpawner() {
     int id = ui::create("Vehicle Spawner", "vehicle_spawner");
     g_catMenu = ui::create("Category", "vehicle_category");
     g_searchMenu = ui::create("Search Vehicles", "vehicle_search");
+    buildGarage();
     favorites::addResolver("veh", resolveFavorite);
 
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
@@ -647,6 +797,9 @@ int buildSpawner() {
     };
 
     ui::get(id).rebuild = [](ui::Menu& m) {
+        m.link("Garage", g_garageMenu, "Your saved cars: save the one you're in (with its version and your performance "
+               "settings) and spawn it again any time.")
+            .val([] { if (!g_garageLoaded) garageLoad(); return g_garage.empty() ? std::string() : util::fmt("%zu", g_garage.size()); });
         m.toggle("Spawn Inside", &g_spawnInside, "Seat you in the driver's seat as soon as it spawns. Off: it appears in the "
                  "nearest clear spot in front of you.")
             .toggle("Despawn Previous", &g_despawnPrev, "One spawned vehicle at a time: the one you spawned before is deleted "
@@ -903,6 +1056,94 @@ int buildDamage() {
     return id;
 }
 
+// ---- Auto-Drive (EXP): your character drives you, with the game's own driving AI ----
+// TASK_VEHICLE_DRIVE_TO_COORD / TASK_VEHICLE_DRIVE_WANDER (corroborated in ScriptHook VI's NativeDB, not yet checked in
+// game, hence EXP). Driving styles are GTA V's flag values, which the NativeDB's signature fit suggests are the same.
+enum DriveMode { DRIVE_OFF, DRIVE_WAYPOINT, DRIVE_WANDER };
+DriveMode g_drive = DRIVE_OFF;
+int g_driveKmh = 80;
+int g_driveStyle = 1;  // index into kDriveStyles
+const char* const kDriveStyleNames[] = {"Careful", "Normal", "Rushed", "Ignore Lights"};
+const int kDriveStyles[] = {786468, 786603, 1074528293, 2883621};
+Vector3 g_driveTo{};
+double g_driveSince = 0, g_driveNext = 0;
+Vehicle g_driveCar;
+
+void driveIssue(Vehicle v) {
+    const float mps = g_driveKmh / 3.6f;
+    const int style = kDriveStyles[std::max(0, std::min(3, g_driveStyle))];
+    if (g_drive == DRIVE_WAYPOINT)
+        TASK::TASK_VEHICLE_DRIVE_TO_COORD(game::me(), v, g_driveTo, mps, style, 0, 0, 15.f, 0.f);
+    else
+        TASK::TASK_VEHICLE_DRIVE_WANDER(game::me(), v, mps, Hash(uint32_t(style)), FALSE);
+}
+void driveStop(const char* why) {
+    if (g_drive == DRIVE_OFF) return;
+    g_drive = DRIVE_OFF;
+    TASK::CLEAR_PED_TASKS(game::me(), FALSE, FALSE);
+    if (why) util::notify("Auto-Drive: %s", why);
+}
+void driveStart(DriveMode mode) {
+    Vehicle v = needVehicle();
+    if (!v.valid()) return;
+    if (VEHICLE::GET_PED_IN_VEHICLE_SEAT(v, -1) != game::me()) return util::notify("Auto-Drive: sit in the driver's seat");
+    if (mode == DRIVE_WAYPOINT) {
+        if (!HUD::IS_WAYPOINT_ACTIVE()) return util::notify("Set a waypoint on the map first");
+        g_driveTo = MAP::_GET_WAYPOINT_COORDS();
+    }
+    g_drive = mode;
+    g_driveCar = v;
+    g_driveSince = util::now();
+    driveIssue(v);
+    util::log("autodrive: %s at %d km/h, %s", mode == DRIVE_WAYPOINT ? "to the waypoint" : "wander", g_driveKmh,
+              kDriveStyleNames[g_driveStyle]);
+    util::notify(mode == DRIVE_WAYPOINT ? "Auto-Drive: on the way to your waypoint" : "Auto-Drive: cruising around");
+}
+// Arrived, left the car, waypoint gone or moved, or you touched the pedals.
+void driveTick(double now) {
+    if (g_drive == DRIVE_OFF || now < g_driveNext) return;
+    g_driveNext = now + 0.25;
+    const Vehicle v = game::vehicle();
+    if (!v.valid() || v != g_driveCar) return driveStop("stopped, you left the car");
+    if (now - g_driveSince > 1.0) {
+        util::Pad pad{};
+        const bool padPedal = util::padState(&pad) && (pad.leftTrigger > 60 || pad.rightTrigger > 60);
+        if (ui::keyDown('W') || ui::keyDown('S') || padPedal) return driveStop("you took the wheel");
+    }
+    if (g_drive != DRIVE_WAYPOINT) return;
+    if (!HUD::IS_WAYPOINT_ACTIVE()) return driveStop("stopped, the waypoint is gone");
+    const Vector3 w = MAP::_GET_WAYPOINT_COORDS();
+    const Vector3 at = game::coords(v);
+    if (std::hypot(at.x - g_driveTo.x, at.y - g_driveTo.y) < 15.f) return driveStop("you've arrived");
+    if (std::hypot(w.x - g_driveTo.x, w.y - g_driveTo.y) > 30.f) {  // the waypoint moved: head for the new one
+        g_driveTo = w;
+        driveIssue(v);
+    }
+}
+
+int buildAutoDrive() {
+    int id = ui::create("Auto-Drive", "vehicle_options");
+    std::vector<std::string> styles(std::begin(kDriveStyleNames), std::end(kDriveStyleNames));
+    ui::get(id)
+        .action("Drive to Waypoint", "Your character drives you to the waypoint on your map with the game's own driving AI, "
+                "following the roads. Sit in the driver's seat first. It stops when you arrive, when you press accelerate or "
+                "brake (W / S, or a trigger), when you leave the car or when you remove the waypoint.", [] { driveStart(DRIVE_WAYPOINT); })
+        .exp()
+        .action("Wander", "Your character drives around the city on their own, until you press accelerate or brake.",
+                [] { driveStart(DRIVE_WANDER); })
+        .exp()
+        .action("Stop Auto-Drive", "Gives you the wheel back.", [] { driveStop("stopped"); })
+        .val([] { return std::string(g_drive == DRIVE_OFF ? "Off" : g_drive == DRIVE_WAYPOINT ? "To waypoint" : "Wandering"); })
+        .integer("Auto-Drive Speed", &g_driveKmh, 20, 200, 10, "%d km/h", "The fastest it drives. It still slows for corners "
+                 "and traffic unless the driving style says otherwise.", [] {
+            if (g_drive != DRIVE_OFF && g_driveCar.valid()) driveIssue(g_driveCar);
+        })
+        .list("Driving Style", &g_driveStyle, styles, "Careful: keeps its distance and goes around traffic. Normal: like a "
+              "normal driver, stops at red lights. Rushed: overtakes and weaves. Ignore Lights: like Normal but runs red lights.",
+              [] { if (g_drive != DRIVE_OFF && g_driveCar.valid()) driveIssue(g_driveCar); });
+    return id;
+}
+
 // Go to Specialist Shop: which kind of shop suits the vehicle you're in, from its model's category.
 struct ShopKind { const char* flag; const char* what; };
 ShopKind specialistFor(Vehicle v) {
@@ -914,13 +1155,6 @@ ShopKind specialistFor(Vehicle v) {
     if (c == "Trailers & Trains") return {nullptr, "no shop for this vehicle"};
     return {"shop-car", "customs shop"};
 }
-std::string shopValue(const char* flag) {  // "Ziggy's Auto Body Shop, 1.2 km"
-    if (!flag) return "-";
-    float d = 0.f;
-    const int i = locations::nearest(flag, &d);
-    if (i < 0) return "none";
-    return locations::nameOf(i) + (d >= 1000.f ? util::fmt(", %.1f km", d / 1000.f) : util::fmt(", %d m", int(d)));
-}
 void goShop(const char* flag, const char* what) {
     Vehicle v = needVehicle();
     if (!v.valid()) return;
@@ -930,29 +1164,93 @@ void goShop(const char* flag, const char* what) {
     locations::goTo(i);
 }
 
+// ---- Shops (Vehicle Options > Shops) -------------------------------------------------------------
+// Two selectors, Left/Right to choose, Select to teleport there (you and your vehicle): repair shops (body shops and
+// auto repair, to fix or respray it) and specialist shops (customs, motorcycles, marinas, hangars). Each shop reads
+// "Name - Town". Sorted nearest first or by town. The game's own map waypoint can't be set by a mod yet (no native for
+// it is known in GTA VI), so these teleport. Shops come from locations.txt (flags shop-repair, shop-car, ...).
+int g_shopSort = 0;  // 0 nearest first, 1 by town (A-Z)
+int g_repairSel = 0, g_specialSel = 0;
+std::vector<int> g_repairShops, g_specialShops;  // location indices, in the order shown
+
+std::vector<int> sortedShops(std::vector<int> v) {
+    if (g_shopSort == 0) {
+        std::vector<std::pair<float, int>> d;
+        for (int i : v) d.push_back({locations::distanceTo(i), i});
+        std::stable_sort(d.begin(), d.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
+        for (size_t k = 0; k < d.size(); ++k) v[k] = d[k].second;
+    } else {
+        std::stable_sort(v.begin(), v.end(), [](int a, int b) {
+            const std::string da = util::lower(locations::districtOf(a)), db = util::lower(locations::districtOf(b));
+            return da != db ? da < db : util::lower(locations::nameOf(a)) < util::lower(locations::nameOf(b));
+        });
+    }
+    return v;
+}
+std::vector<std::string> shopLabels(const std::vector<int>& v) {
+    std::vector<std::string> out;
+    for (int i : v) {
+        const std::string town = locations::districtOf(i);
+        out.push_back(town.empty() ? locations::nameOf(i) : locations::nameOf(i) + " - " + town);  // "Name - Town"
+    }
+    if (out.empty()) out.push_back("none in locations.txt");
+    return out;
+}
+void teleportToShop(const std::vector<int>& v, int sel) {
+    if (sel < 0 || sel >= int(v.size())) return util::notify("No shop to go to");
+    locations::goTo(v[size_t(sel)]);
+}
+
+int buildShops() {
+    const int id = ui::create("Shops", "vehicle_options");
+    ui::get(id).rebuild = [](ui::Menu& m) {
+        std::vector<int> special;
+        for (const char* f : {"shop-car", "shop-bike", "shop-boat", "shop-air"})
+            for (int i : locations::withFlag(f)) special.push_back(i);
+        g_repairShops = sortedShops(locations::withFlag("shop-repair"));
+        g_specialShops = sortedShops(special);
+        g_repairSel = std::max(0, std::min(g_repairSel, int(g_repairShops.size()) - 1));
+        g_specialSel = std::max(0, std::min(g_specialSel, int(g_specialShops.size()) - 1));
+        m.action("Teleport: Shop for This Vehicle", "Works out what you're driving and teleports you, in it, to the "
+                 "nearest shop for it: a customs shop for a car, the motorcycle shop for a bike, a marina for a boat, a "
+                 "hangar or airfield for a plane or helicopter. The value is the shop it picks.", [] {
+             const ShopKind k = specialistFor(game::vehicle());
+             goShop(k.flag, k.what);
+         })
+            .val([] {
+                const Vehicle v = game::vehicle();
+                if (!v.valid()) return std::string("get in a vehicle");
+                const char* flag = specialistFor(v).flag;
+                const int i = flag ? locations::nearest(flag, nullptr) : -1;
+                return i < 0 ? std::string("none") : locations::nameOf(i);
+            })
+            .nofav();
+        m.list("Teleport: Repair Shop", &g_repairSel, shopLabels(g_repairShops), "Body shops and auto repair, to fix or "
+               "respray your car (the Pay 'n' Spray kind). Left/Right to choose, Select to teleport there with your vehicle.")
+            .onPress([] { teleportToShop(g_repairShops, g_repairSel); })
+            .nofav();
+        m.list("Teleport: Specialist Shop", &g_specialSel, shopLabels(g_specialShops), "Customs shops, the motorcycle shop, "
+               "marinas and hangars. Left/Right to choose, Select to teleport there with your vehicle.")
+            .onPress([] { teleportToShop(g_specialShops, g_specialSel); })
+            .nofav();
+        m.list("Sort Shops By", &g_shopSort, {"Nearest", "Town (A-Z)"}, "The order of both lists: nearest to you first, or "
+               "by town.", [] { g_repairSel = g_specialSel = 0; ui::refresh(); });
+    };
+    return id;
+}
+
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
-    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage();
+    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage(), drive = buildAutoDrive(), shops = buildShops();
     ui::get(id)
         .link("Performance", perf, "Engine and speed: engine power, top speed, a speed boost, an instant stop.")
         .link("Appearance", look, "How the car looks: paint and trim, dirt, headlights, indicators, doors and windows.")
         .link("Damage & Repair", dmg, "Repair it, make it indestructible, choose what can't break, or wreck it on purpose.")
-        .action("Go to Repair Shop", "Takes you, in the vehicle you're in, to the nearest body shop or auto repair "
-                "garage, to fix it or get it resprayed there. The value is the one it picks and how far it is. Shops come from "
-                "locations.txt (flag shop-repair): add your own the same way, and use Locations > Fix Last Location if you land "
-                "off.", [] { goShop("shop-repair", "repair shop"); })
-        .val([] { return shopValue("shop-repair"); })
-        .action("Go to Specialist Shop", "Takes you, in the vehicle you're in, to the nearest shop for that kind of vehicle: "
-                "a customs shop for a car, the motorcycle shop for a bike, a marina for a boat, a hangar or airfield for a plane "
-                "or helicopter. The value is the one it picks.", [] {
-            const ShopKind k = specialistFor(game::vehicle());
-            goShop(k.flag, k.what);
-        })
-        .val([] {
-            const Vehicle v = game::vehicle();
-            return v.valid() ? shopValue(specialistFor(v).flag) : std::string("get in a vehicle");
-        })
+        .link("Auto-Drive", drive, "Let your character drive you to the waypoint, or just cruise around (EXP).")
+        .val([] { return std::string(g_drive == DRIVE_OFF ? "" : "On"); })
+        .link("Shops", shops, "Teleport to a repair shop or a specialist shop (customs, motorcycles, marinas, hangars), "
+              "or straight to the right one for what you're driving.")
         .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
         .action("Remove Tracker", "Takes the tracker off the car you're in (any car: one you spawned, stole or own) with the "
@@ -987,6 +1285,7 @@ int buildOptions() {
 
 void tick(double now) {
     vtrackers::tick(now);
+    driveTick(now);
     // A vehicle that sinks through the ground in its first second is put back where it was made, once.
     for (size_t i = 0; i < g_watch.size();) {
         Watch& w = g_watch[i];

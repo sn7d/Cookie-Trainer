@@ -230,6 +230,35 @@ void off();                   // switch off at once
 void recoverAfterReload();
 }  // namespace noclip
 // First Person: the game's own first-person view (firstperson.cpp). Build 1.0.2.1 only, checked and guarded.
+// Remember Toggles: switches, sliders and choices saved in settings.ini and put back at start (keep.cpp).
+namespace keep {
+void tick(double now);  // puts them back once (5 s after your character exists), then saves changes every 2 s
+int apply();            // put the saved values back now (Profiles); returns how many changed
+void save();            // write the current values now (only while Remember Toggles is on)
+int count();            // how many options can be remembered
+}  // namespace keep
+// Update notice: Check for Updates at Start (updates.cpp).
+namespace updates {
+void tick();                                                    // starts the check once, shows the notice once
+bool newer(const std::string& latest, const std::string& current);  // "v1.0.3-alpha" > "1.0.2-alpha"
+}
+// Quick Tour: shown the first time the menu opens (tour.cpp).
+namespace tour { int buildMenu(); void show(); void tick(); }
+// Profiles: named copies of settings.ini and favorites.txt (profiles.cpp, Menu Settings > Profiles).
+namespace profiles { int buildMenu(); }
+// Search Menu: find any option by name and jump to it (search.cpp).
+namespace search {
+int buildMenu();   // the results page
+void prompt();     // ask for a word, then show the results
+void invalidate(); // rebuild the index on the next search (after Reload Data Files)
+}  // namespace search
+// Custom Field of View inside the game's own camera code (fovhook.cpp, game build 1.0.2.1).
+namespace fovhook {
+bool available(std::string* why = nullptr);  // installs on first call; false: use the script-camera fallback
+void setScale(float s);                      // lens scale: 1 the game's own, 1.25 a quarter wider
+float widenBy(float degrees, float scale);   // the same lens maths, for the fallback camera
+void shutdown();                             // puts the game's code back (Unload, no natives)
+}  // namespace fovhook
 namespace firstperson {
 bool supported(std::string* why = nullptr);
 bool on();
@@ -250,6 +279,9 @@ int menuId();
 bool teleportTo(const std::string& idOrName);  // the menu's teleport, by id (L1234) or exact name (lab, simulator)
 int nearest(const std::string& flag, float* dist);  // the closest place with this flag (shop-repair...), -1 none
 std::string nameOf(int i);
+std::string districtOf(int i);                      // its town or neighbourhood ("La Perle", "Key Lento")
+std::vector<int> withFlag(const std::string& flag); // every place with this flag, in file order
+float distanceTo(int i);                            // metres from you (flat)
 bool goTo(int i);                                   // teleport there (you and the vehicle you're in)
 std::vector<std::string> ids(const std::string& category);  // every id, or those of one category (lab tpcheck)
 // lab tpcheck: teleport to each place of a category (part of its name, "" for all; or one id), stand 1.5 s, and log
