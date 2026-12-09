@@ -7,6 +7,10 @@
 
 extern HMODULE g_module;  // main.cpp
 
+#if defined(_WIN32)
+#include <shellapi.h>
+#endif
+
 namespace util {
 
 std::string fmt(const char* f, ...) {
@@ -343,6 +347,17 @@ void Ini::set(const std::string& k, const std::string& v) {
 
 void Ini::setf(const std::string& k, float v) { set(k, fmt("%.4f", v)); }
 void Ini::seti(const std::string& k, int v) { set(k, fmt("%d", v)); }
+
+bool openUrl(const char* url) {
+#if defined(_WIN32)
+    const std::wstring w = toWide(url);
+    const bool ok = reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32;
+#else
+    const bool ok = true;  // the simulator: the log line is the check
+#endif
+    log("opened %s in the browser%s", url, ok ? "" : " (failed)");
+    return ok;
+}
 
 }  // namespace util
 

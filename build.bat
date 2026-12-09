@@ -78,7 +78,7 @@ set "VHLIBDIR=%~dp0build"
 
 rem ---- 3. CookieTrainer.asi -------------------------------------------------------------------------
 echo Building CookieTrainer.asi...
-cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib /OUT:build\CookieTrainer.asi
+cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib shell32.lib winhttp.lib /OUT:build\CookieTrainer.asi
 if errorlevel 1 goto fail
 
 echo.

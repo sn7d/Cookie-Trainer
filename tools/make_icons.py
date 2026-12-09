@@ -51,6 +51,7 @@ ICONS = {
     "eye": ("outline", 0xEA9A),      # Visuals
     "flag": ("outline", 0xEAA6),     # Story & Mission
     "gear": ("outline", 0xEB20),     # Menu Settings
+    "report": ("outline", 0xEA06),   # alert-triangle: Report a Problem
 }
 STROKE = 15    # Tabler's line width at BIG size, for the outlined pistol
 
@@ -117,7 +118,7 @@ def case(name, m, seed):
     ImageDraw.Draw(fade).rectangle(side, fill=200)
     art = ImageChops.multiply(ImageChops.multiply(art, wear), fade.filter(ImageFilter.GaussianBlur(40)))
     art = art.rotate(rnd.uniform(-7, 7), resample=Image.BICUBIC)
-    rgb = CASE_RED if name == "star" else CASE_NAVY
+    rgb = CASE_RED if name in ("star", "report") else CASE_NAVY
     shrink(colored(art, rgb, 0.92)).save(os.path.join(OUT, "case", "%s_n.png" % name), optimize=True)
 
 
@@ -138,7 +139,7 @@ def box(name, m, seed):
     for variant, rgb in (("n", BOX_CHOC), ("s", BOX_CREAM)):
         img = Image.new("RGBA", (BIG, BIG), (0, 0, 0, 0))
         img.alpha_composite(colored(g, BOX_CARAMEL), (22, 22))
-        img.alpha_composite(colored(g, (232, 54, 70) if name == "star" and variant == "n" else rgb), (8, 8))
+        img.alpha_composite(colored(g, (232, 54, 70) if name in ("star", "report") and variant == "n" else rgb), (8, 8))
         save_theme("box", name, variant, img)
 
 
@@ -183,7 +184,7 @@ def highway(name, m, seed):
     img = Image.new("RGBA", (BIG, BIG), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([2, 2, BIG - 3, BIG - 3], radius=34, fill=(255, 255, 255, 255))
-    blue = (200, 30, 40) if name == "star" else (0, 70, 160)
+    blue = (200, 30, 40) if name in ("star", "report") else (0, 70, 160)
     d.rounded_rectangle([14, 14, BIG - 15, BIG - 15], radius=24, fill=blue + (255,))
     g = fat(m.resize((int(BIG * 0.62),) * 2, Image.LANCZOS), 5)
     o = (BIG - g.width) // 2

@@ -838,6 +838,14 @@ int main() {
       W[car].x = x0; W[car].y = y0; }
     tap(VK_BACK); frames(3);
 
+    printf("== Report a Problem opens GitHub\n");
+    { const double t = g_simTime;
+      CHECK(open("Report a Problem"), "opened Report a Problem");
+      CHECK(selectRow("Open Issues on GitHub"), "found Open Issues on GitHub"); tap(VK_RETURN); frames(2);
+      CHECK(loggedSince("opened https://github.com/sn7d/Cookie-Trainer/issues in the browser", t) == 1, "the issues page opens in the browser");
+      CHECK(selectRow("Your Version"), "the version to report is shown");
+      tap(VK_BACK); frames(3); }
+
     printf("== hold-to-scroll never skips a row\n");
     CHECK(open("Peds"), "opened Peds");
     CHECK(open("Model Changer"), "opened Model Changer");

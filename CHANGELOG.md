@@ -7,6 +7,12 @@ before 1.0.0-alpha is a Kerosene release and is kept as Kerosene's own history. 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## 1.0.2-alpha (in progress)
+
+Added
+- **Report a Problem** (main menu, warning-sign icon): Open Issues on GitHub and Open the GitHub Page open the page in
+  your browser; the page also shows your version and which log file to attach.
+
 ## 1.0.1-alpha (2026-12-08)
 
 The first Cookie Trainer release.

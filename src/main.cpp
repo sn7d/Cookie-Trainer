@@ -30,6 +30,19 @@ void buildMenus() {
     const int timeM = world::buildTime();
     const int mission = world::buildMission();
     const int settingsM = settingsm::buildMenu();
+    const int reportM = ui::create("Report a Problem", "main_menu");
+    ui::get(reportM)
+        .action("Open Issues on GitHub", "Opens Cookie Trainer's GitHub page for problems and ideas in your browser "
+                "(github.com/sn7d/Cookie-Trainer/issues). Click New issue, say what you did, what happened and what you "
+                "expected, and attach ViceHook.log from your mods folder: its [CookieTrainer] lines show what the menu did.",
+                [] { if (util::openUrl("https://github.com/sn7d/Cookie-Trainer/issues")) util::notify("Opened GitHub in your browser"); })
+        .action("Open the GitHub Page", "Opens Cookie Trainer's GitHub page in your browser (github.com/sn7d/Cookie-Trainer): "
+                "the code, the releases to download and the changelog.",
+                [] { if (util::openUrl("https://github.com/sn7d/Cookie-Trainer")) util::notify("Opened GitHub in your browser"); })
+        .info("Your Version", "Put this in your report, with your emulator (VIctory, foxhound, Ocean Drive, darner or larp).",
+              [] { return std::string(COOKIETRAINER_VERSION_STRING); })
+        .info("Log File", "ViceHook.log in your mods folder (beside CookieTrainer.asi). Attach it to your report.",
+              [] { return std::string("ViceHook.log"); });
 
     ui::get(camM).link("Saved Locations", marks, "Your bookmarks: save where you stand or where the freecam is, and teleport back later.");
     // The main menu, by what you're doing: you, your stuff, getting around, other people, the world, the menu.
@@ -55,6 +68,8 @@ void buildMenus() {
         .link("Time & Weather", timeM, "Set the time of day, freeze the clock, slow motion and any weather in the game.").icon("weather")
         .link("Visuals", visualsM, "See through walls: boxes and names over people and vehicles, a crosshair, a radar and an info panel.").icon("eye")
         .link("Story & Mission", mission, "Fail the mission you're on (to retry or skip it) and bring the other story character to you.").icon("flag")
+        .link("Report a Problem", reportM, "Something broken, or an idea? Opens the GitHub page where you can report it, "
+              "with your version and what to attach.").icon("report")
         .link("Menu Settings", settingsM, "Theme, position and size of this menu, hotkeys, clean recording mode and diagnostics.").icon("gear");
 }
 
