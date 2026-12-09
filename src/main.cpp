@@ -31,6 +31,7 @@ void buildMenus() {
     const int mission = world::buildMission();
     const int settingsM = settingsm::buildMenu();
     search::buildMenu();
+    tour::buildMenu();
     const int reportM = ui::create("Report a Problem", "main_menu");
     ui::get(reportM)
         .action("Open Issues on GitHub", "Opens Cookie Trainer's GitHub page for problems and ideas in your browser "
@@ -150,6 +151,7 @@ void uiMain() {
             freecam::tick(now, dt);
             firstperson::tick(now);
             keep::tick(now);
+            tour::tick();
             selftest::tick(now);
             lab::tick(now);
             npc::drawHud();

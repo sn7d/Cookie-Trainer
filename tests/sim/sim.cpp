@@ -616,7 +616,7 @@ int main() {
     DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);  // issue #9: the host starts the plugin's scripts a second time
     frames(5);
     if (getenv("COOKIETRAINER_SIM_THEMES")) {  // a picture of every own theme: the main menu and the Vehicle Spawner
-        tap(VK_F7); frames(10);
+        tap(VK_F7); frames(10); tap(VK_BACK); frames(3);  // past the Quick Tour
         open("Player"); selectRow("God Mode"); tap(VK_SPACE); frames(2); tap(VK_BACK); frames(3);  // a starred row to show
         for (int t = ui::kDefaultTheme; t < 13; ++t) {
             frames(3);
@@ -664,8 +664,19 @@ int main() {
     CHECK(pchk >= 2319, "every ped checked (%d IS_MODEL_A_PED calls)", pchk);
     { const Call* c = lastCall("IS_MODEL_A_PED"); CHECK(c && c->cells.size() == 1 && (c->cells[0] >> 32) != 0, "model natives get the full 64-bit key (0x%016llX)", c ? (unsigned long long)c->cells[0] : 0ull); }
 
-    printf("== menu open, home\n");
+    printf("== first open: the Quick Tour\n");
     tap(VK_F7); frames(20);
+    CHECK(ui::selectedLabel() == "Welcome to Cookie Trainer", "the first open shows the Quick Tour (%s)", ui::selectedLabel().c_str());
+    shot("14_tour");
+    tap(VK_RETURN); frames(3);
+    CHECK(ui::selectedLabel() == "Getting around the menu", "Select: the next page");
+    tap(VK_BACK); frames(3);
+    CHECK(ui::currentMenu() == 0 && (g_block & VH_BLOCK_KEYBOARD), "Back: the tour closes onto the main menu");
+    CHECK(slurp(g_root + "mods/CookieTrainer/settings.ini").find("tour_done=1") != std::string::npos, "settings.ini: tour_done=1, so it's shown once");
+    tap(VK_F7); frames(20); tap(VK_F7); frames(20);
+    CHECK(ui::currentMenu() == 0, "opened again: straight to the main menu");
+
+    printf("== menu open, home\n");
     shot("01_home");
     CHECK(g_block & VH_BLOCK_KEYBOARD, "game keyboard blocked while the menu is open");
     int before = g_drawCount; (void)before;

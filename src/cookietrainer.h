@@ -237,6 +237,8 @@ int apply();            // put the saved values back now (Profiles); returns how
 void save();            // write the current values now (only while Remember Toggles is on)
 int count();            // how many options can be remembered
 }  // namespace keep
+// Quick Tour: shown the first time the menu opens (tour.cpp).
+namespace tour { int buildMenu(); void show(); void tick(); }
 // Profiles: named copies of settings.ini and favorites.txt (profiles.cpp, Menu Settings > Profiles).
 namespace profiles { int buildMenu(); }
 // Search Menu: find any option by name and jump to it (search.cpp).

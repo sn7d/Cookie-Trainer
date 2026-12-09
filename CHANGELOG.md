@@ -35,6 +35,9 @@ Added
   hotkeys), your favorites and your remembered options under a name, in `profiles\<name>\`. Load switches to it at
   once; the first load of a session keeps what you had as "Last Used". Also Overwrite With Current (press twice),
   Rename... and Delete (press twice).
+- **Quick Tour**: the first time you open the menu, four short pages show how to open it, move around, star
+  favorites and search. Select goes on, Back skips it. Shown once (`tour_done=1` in `settings.ini`); Menu Settings >
+  Show Tour Again brings it back.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second
