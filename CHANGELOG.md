@@ -12,6 +12,10 @@ Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-b
 Added
 - **Report a Problem** (main menu, warning-sign icon): Open Issues on GitHub and Open the GitHub Page open the page in
   your browser; the page also shows your version and which log file to attach.
+- **Search Menu...** (main menu, second row): type a word ("god", "speed", "rain") and get every option whose name or
+  description has it, with where it is (Player > God Mode). Picking one opens its page with the option selected;
+  nothing is switched on. Long model lists (vehicles, peds, locations, wardrobe) have their own search and are left
+  out.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second

@@ -230,6 +230,12 @@ void off();                   // switch off at once
 void recoverAfterReload();
 }  // namespace noclip
 // First Person: the game's own first-person view (firstperson.cpp). Build 1.0.2.1 only, checked and guarded.
+// Search Menu: find any option by name and jump to it (search.cpp).
+namespace search {
+int buildMenu();   // the results page
+void prompt();     // ask for a word, then show the results
+void invalidate(); // rebuild the index on the next search (after Reload Data Files)
+}  // namespace search
 // Custom Field of View inside the game's own camera code (fovhook.cpp, game build 1.0.2.1).
 namespace fovhook {
 bool available(std::string* why = nullptr);  // installs on first call; false: use the script-camera fallback

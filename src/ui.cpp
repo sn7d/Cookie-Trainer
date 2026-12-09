@@ -347,6 +347,34 @@ static void refreshThemeLists(const std::vector<std::string>& names) {
             if (it.i == &settings.accent) it.opts = names;
 }
 int currentMenu() { return g_nav.empty() ? -1 : g_nav.back().menu; }
+namespace {
+std::vector<int> g_gotoPath;
+std::string g_gotoLabel;
+bool g_gotoPending = false;
+}  // namespace
+void goTo(const std::vector<int>& path, const std::string& label) {
+    g_gotoPath = path;
+    g_gotoLabel = label;
+    g_gotoPending = !path.empty();
+}
+static void runRebuild(int id);
+static void applyGoTo() {
+    g_gotoPending = false;
+    g_nav.clear();
+    for (int id : g_gotoPath) {
+        if (id < 0 || id >= int(g_menus.size())) break;
+        runRebuild(id);
+        g_nav.push_back({id, 0, 0});
+    }
+    if (g_nav.empty()) { push(0); return; }
+    Frame& f = g_nav.back();
+    const std::vector<Item>& items = get(f.menu).items;
+    for (size_t i = 0; i < items.size(); ++i)
+        if (items[i].label == g_gotoLabel) { f.sel = int(i); break; }
+    f.top = std::max(0, f.sel - th::MaxVisible / 2);
+    clampScroll(f, int(items.size()));
+    g_snap = true;
+}
 std::string selectedLabel() {
     if (g_nav.empty()) return std::string();
     const Menu& m = get(g_nav.back().menu);
@@ -1640,6 +1668,7 @@ void tick(double now, float dt) {
     updateInput(now);
     captureTick(now);
 
+    if (g_gotoPending && !g_text.active) applyGoTo();
     if (g_text.active) {
         textInputFrame();
         blockGameInput(VH_BLOCK_KEYBOARD | VH_BLOCK_PAD_NAV);

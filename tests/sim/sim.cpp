@@ -105,7 +105,7 @@ static bool g_removeWorks = true;
 static int g_removeCalls = 0;
 static const uint32_t kIntegratedTracker = 0x3A402C7Eu;
 namespace wardrobe { void testWear(uint32_t id); void testRemove(uint32_t id); }
-namespace ui { extern const int kDefaultTheme; int themeCount(); std::string selectedLabel(); }  // ui.cpp
+namespace ui { extern const int kDefaultTheme; int themeCount(); std::string selectedLabel(); int currentMenu(); }  // ui.cpp
 namespace simcat {  // the wardrobe catalog, to pick real pieces by category
 struct CatCategory { const char* name; int group; };
 struct CatItem { uint32_t id; uint16_t cat; uint16_t name, variant; uint8_t gender; };
@@ -846,6 +846,18 @@ int main() {
       CHECK(loggedSince("opened https://github.com/sn7d/Cookie-Trainer/issues in the browser", t) == 1, "the issues page opens in the browser");
       CHECK(selectRow("Your Version"), "the version to report is shown");
       tap(VK_BACK); frames(3); }
+
+    printf("== Search Menu: find an option and jump to it, without running it\n");
+    { const double t = g_simTime; const int invBefore = countCalls("SET_PLAYER_INVINCIBLE");
+      CHECK(selectRow("Search Menu..."), "found Search Menu..."); tap(VK_RETURN); frames(2);
+      type("god"); tap(VK_RETURN); frames(3);
+      CHECK(loggedSince("search: ", t) >= 1 && loggedSince("options indexed", t) == 1, "the menu is indexed once");
+      CHECK(selectRow("God Mode", 30), "God Mode is in the results");
+      tap(VK_RETURN); frames(3);
+      CHECK(ui::selectedLabel() == "God Mode" && countCalls("SET_PLAYER_INVINCIBLE") == invBefore,
+            "the result opens the Player page with God Mode selected, and doesn't switch it on");
+      tap(VK_BACK); frames(3);
+      CHECK(ui::currentMenu() == 0, "Back from there goes to the main menu"); }
 
     printf("== hold-to-scroll never skips a row\n");
     CHECK(open("Peds"), "opened Peds");

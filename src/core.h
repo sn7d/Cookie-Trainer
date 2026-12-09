@@ -165,6 +165,7 @@ struct Menu {
     std::vector<Item> items;
     std::function<void(Menu&)> rebuild;  // dynamic menus: run on enter and on ui::refresh()
     std::string filter;                  // search text for long lists
+    bool noIndex = false;                // Search Menu leaves this page out (long model lists, per-entity pages)
 
     Menu& action(std::string label, std::string desc, std::function<void()> fn);
     Menu& toggle(std::string label, bool* v, std::string desc, std::function<void()> onChange = {});
@@ -195,6 +196,9 @@ bool isOpen();
 void refresh();  // re-run the current menu's rebuild()
 int currentMenu();
 std::string selectedLabel();  // the selected row's label on the open page ("" if none)
+// Opens the menu at a row: the pages in `path` (menu ids from the main menu down, 0 first), with the row whose label
+// is `label` selected on the last one. Nothing is run. Takes effect at the start of the next frame.
+void goTo(const std::vector<int>& path, const std::string& label);
 void textInput(const std::string& prompt, const std::string& initial, std::function<void(const std::string&)> done);
 bool textInputActive();
 

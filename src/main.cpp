@@ -30,6 +30,7 @@ void buildMenus() {
     const int timeM = world::buildTime();
     const int mission = world::buildMission();
     const int settingsM = settingsm::buildMenu();
+    search::buildMenu();
     const int reportM = ui::create("Report a Problem", "main_menu");
     ui::get(reportM)
         .action("Open Issues on GitHub", "Opens Cookie Trainer's GitHub page for problems and ideas in your browser "
@@ -49,6 +50,10 @@ void buildMenus() {
     ui::get(home)
         .link("Favorites", favM, "Every option you starred, in one list. Press Space (X on a pad) on any option in the menu to add it here.")
         .icon("star").nofav().val([] { return favorites::count() ? util::fmt("%d", favorites::count()) : std::string(); })
+        .action("Search Menu...", "Type a word (\"god\", \"speed\", \"rain\") to find any option in the whole menu, then pick "
+                "a result to jump to it. Jumping only opens its page with the option selected: nothing is switched on.",
+                [] { search::prompt(); })
+        .icon("search").nofav()
         .link("Player", playerM, "Keep yourself alive and out of sight: god mode, invisible, freeze, heal, no ragdoll.").icon("player")
         .link("Cash / BuckMe", moneyM, "See and change the cash in your wallet and the money in your BuckMe bank account.").icon("money")
         .link("Wanted Level", wantedM, "Never wanted, police ignore you, clear your stars or set exactly how many you have.").icon("wanted")

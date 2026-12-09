@@ -139,6 +139,7 @@ int buildMenu() {
             models::load();
             bookmarks::load();
             favorites::load();
+            search::invalidate();
             locations::load();
             util::notify("Data files reloaded");
         })

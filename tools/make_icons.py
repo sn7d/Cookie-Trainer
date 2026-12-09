@@ -52,6 +52,7 @@ ICONS = {
     "flag": ("outline", 0xEAA6),     # Story & Mission
     "gear": ("outline", 0xEB20),     # Menu Settings
     "report": ("outline", 0xEA06),   # alert-triangle: Report a Problem
+    "search": ("outline", 0xEB1C),   # Search Menu
 }
 STROKE = 15    # Tabler's line width at BIG size, for the outlined pistol
 
