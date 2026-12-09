@@ -148,7 +148,7 @@ bool check() {
     if (pe < 0x40 || pe > 0x1000 || !readable(g_base + pe, 0x60)) { g_why = "game image unreadable"; return false; }
     memcpy(&stamp, reinterpret_cast<const void*>(g_base + pe + 8), 4);
     memcpy(&size, reinterpret_cast<const void*>(g_base + pe + 0x18 + 0x38), 4);
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) { g_why = "needs game build 1.0.2.1"; return false; }
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) { g_why = "needs game build 1.0.2.1"; return false; }
     if (!same(kResolveRva, kResolveSig, sizeof kResolveSig) || !same(kModelRva, kModelSig, sizeof kModelSig) ||
         !same(kLookRva, kLookSig, sizeof kLookSig) || !same(kRecordRva, kRecordSig, sizeof kRecordSig) ||
         !same(kDressRva, kDressSig, sizeof kDressSig) || !same(kResidentRva, kResidentSig, sizeof kResidentSig)) {

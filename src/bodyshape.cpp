@@ -392,7 +392,7 @@ bool check() {
         g_why = "the game image can't be read";
         return false;
     }
-    if (stamp != KEROSENE_GAME_BUILD || size != kImageSize) {
+    if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) {
         g_why = "needs game build 1.0.2.1";
         return false;
     }
