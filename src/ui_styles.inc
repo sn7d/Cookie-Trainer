@@ -271,6 +271,7 @@ template <class F> void eachRow(SCtx& c, float y0, float rh, F fn) {
     for (int i = 0; i < c.vis; ++i) {
         const int idx = c.f.top + i;
         const float rowY = y0 + float(i) * rh;
+        if (idx == c.f.sel) g_selCy = rowY + rh * 0.5f;
         fn(c.m.items[size_t(idx)], idx == c.f.sel, rowY, rowY + rh * 0.5f);
     }
 }

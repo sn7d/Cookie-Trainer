@@ -157,8 +157,8 @@ int buildMenu() {
         .toggle("Check for Updates at Start", &s.checkUpdates, "Once per start, ask GitHub for the latest Cookie Trainer "
                 "release and say so if there's a newer one. One request to api.github.com; nothing about you or your game "
                 "is sent. Off by default.", persist)
-        .action("Show Tour Again", "The four-page Quick Tour from your first start: opening the menu, moving around, "
-                "favorites and search.", [] { tour::show(); })
+        .action("Show Tour Again", "The Quick Tour from your first start: opening the menu, moving around, "
+                "favorites, search, and picking a theme.", [] { tour::show(); })
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording, Ghost Observer, Noclip and First Person. Press one, then the new key.")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
         .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the CookieTrainer folder.", [] {

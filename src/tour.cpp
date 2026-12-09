@@ -1,5 +1,6 @@
-// Cookie Trainer - the first-start tour: four short pages shown the first time the menu opens.
-// Select goes to the next page, Back closes it. Done once (tour_done=1 in settings.ini); Menu Settings > Show Tour Again.
+// Cookie Trainer - the first-start tour: four short pages shown the first time the menu opens, then the theme.
+// Select goes to the next page, Back closes it. The last page picks the theme live: the screen dims around the
+// menu and arrows beside the row show that Left / Right changes it; Select keeps it. Done once (tour_done=1 in settings.ini); Menu Settings > Show Tour Again.
 #include "cookietrainer.h"
 
 namespace tour {
@@ -33,7 +34,7 @@ int buildMenu() {
         const std::string open = openKeys();
         const Step steps[] = {
             {"Welcome", "Welcome to Cookie Trainer",
-             "A quick look around: four pages. Select (Enter / A) for the next one, Back (Backspace / B) to skip the tour."},
+             "A quick look around: five pages, the last one picks your theme. Select (Enter / A) for the next one, Back (Backspace / B) to skip the tour."},
             {"Moving Around", "Getting around the menu",
              "Up/Down picks a row, Left/Right changes a value, Select opens a page or switches a toggle, Back goes up a "
              "page. The menu opens and closes with OPENKEY."},
@@ -42,21 +43,29 @@ int buildMenu() {
              "the main menu."},
             {"Search", "Find anything",
              "Search Menu... on the main menu finds any option by name (\"god\", \"speed\", \"rain\") and takes you to it. "
-             "Menu Settings has the theme, Remember Toggles, Profiles and this tour again."},
+             "Menu Settings has Remember Toggles, Profiles, the menu's size and this tour again. Last: pick your theme."},
         };
-        const int n = int(std::size(steps));
+        const int n = int(std::size(steps)) + 1;  // + the theme
         g_step = std::max(0, std::min(n - 1, g_step));
-        const Step& s = steps[g_step];
+        ui::spotlight(g_step == n - 1);
+        if (g_step == n - 1) {
+            m.title = util::fmt("Quick Tour %d/%d: Your Look", n, n);
+            m.list("Theme", &ui::settings.accent, ui::themeNames(), "Pick how the menu looks: Left/Right tries each theme "
+                   "on the spot, Select keeps it and ends the tour. You can change it any time in Menu Settings > Theme.",
+                   [] { settingsm::save(); })
+                .onPress([] { settingsm::save(); ui::spotlight(false); ui::pop(); })
+                .nofav();
+            return;
+        }
+        const Step& s = steps[g_step];  // g_step < n - 1 here
         std::string text = s.text;
         if (const size_t at = text.find("OPENKEY"); at != std::string::npos) text.replace(at, 7, open);
         m.title = util::fmt("Quick Tour %d/%d: %s", g_step + 1, n, s.title);
-        const bool last = g_step + 1 == n;
-        m.action(s.row, last ? text + " Select closes the tour." : text, [last] {
-             if (last) return ui::pop();
+        m.action(s.row, text, [] {
              ++g_step;
              ui::refresh();
          })
-            .val([last] { return std::string(last ? "Done" : "Next >"); })
+            .val([] { return std::string("Next >"); })
             .nofav();
     };
     return g_menu;
@@ -64,7 +73,9 @@ int buildMenu() {
 
 // Shows the tour the first time the menu is opened (no tour_done in settings.ini).
 void tick() {
-    if (g_checked || !ui::isOpen() || g_menu < 0) return;
+    if (g_menu < 0) return;
+    if (!ui::isOpen() || ui::currentMenu() != g_menu) ui::spotlight(false);  // left the tour (Back, closed the menu)
+    if (g_checked || !ui::isOpen()) return;
     g_checked = true;
     util::Ini ini;
     ini.load(util::dataDir() + L"settings.ini");

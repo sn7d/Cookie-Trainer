@@ -36,7 +36,8 @@ Added
   once; the first load of a session keeps what you had as "Last Used". Also Overwrite With Current (press twice),
   Rename... and Delete (press twice).
 - **Quick Tour**: the first time you open the menu, four short pages show how to open it, move around, star
-  favorites and search. Select goes on, Back skips it. Shown once (`tour_done=1` in `settings.ini`); Menu Settings >
+  favorites and search, then the last one picks your theme: the screen dims around the menu, and arrows beside the
+  row show that Left / Right tries each theme on the spot; Select keeps it. Select goes on, Back skips it. Shown once (`tour_done=1` in `settings.ini`); Menu Settings >
   Show Tour Again brings it back.
 - **Check for Updates at Start** (Menu Settings, off by default): once per start, asks GitHub for the latest release
   and tells you if there's a newer one. One HTTPS request to api.github.com on its own thread (5 s timeout); nothing

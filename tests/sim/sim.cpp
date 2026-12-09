@@ -671,8 +671,18 @@ int main() {
     shot("14_tour");
     tap(VK_RETURN); frames(3);
     CHECK(ui::selectedLabel() == "Getting around the menu", "Select: the next page");
-    tap(VK_BACK); frames(3);
-    CHECK(ui::currentMenu() == 0 && (g_block & VH_BLOCK_KEYBOARD), "Back: the tour closes onto the main menu");
+    tap(VK_RETURN); tap(VK_RETURN); tap(VK_RETURN); frames(3);
+    CHECK(ui::selectedLabel() == "Theme", "the last page picks the theme");
+    { auto accent = [&] { std::string ini = slurp(g_root + "mods/CookieTrainer/settings.ini"); size_t at = ini.find("\naccent=");
+          return at == std::string::npos ? -1 : atoi(ini.c_str() + at + 8); };
+      const int dimDraws = drawsThisFrame();
+      shot("16_tour_theme");
+      tap(VK_RIGHT); frames(3);
+      CHECK(accent() == (ui::kDefaultTheme + 1) % ui::themeCount(), "Right: the next theme, on the spot and saved (%d)", accent());
+      tap(VK_LEFT); frames(3);
+      CHECK(accent() == ui::kDefaultTheme && dimDraws > 0, "Left: back to Receipt");
+      tap(VK_RETURN); frames(3); }
+    CHECK(ui::currentMenu() == 0 && (g_block & VH_BLOCK_KEYBOARD), "Select keeps it: the tour closes onto the main menu");
     CHECK(slurp(g_root + "mods/CookieTrainer/settings.ini").find("tour_done=1") != std::string::npos, "settings.ini: tour_done=1, so it's shown once");
     tap(VK_F7); frames(20); tap(VK_F7); frames(20);
     CHECK(ui::currentMenu() == 0, "opened again: straight to the main menu");

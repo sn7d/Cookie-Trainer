@@ -211,6 +211,7 @@ bool keyPressed(int vk);  // went down this frame
 
 void tick(double now, float dt);  // input, navigation, menu drawing
 bool hidden();                    // clean recording mode: draw nothing
+void spotlight(bool on);          // dim the screen around the menu, arrows beside the selected row (Quick Tour)
 // Hide From Capture: ask Windows to leave ViceHook's overlay window (the menu, HUDs and visuals) out of screen
 // capture (OBS display capture, screenshots, screen sharing) while you still see it. Windows 10 2004 or later.
 // Re-applied every 2 s, as ViceHook can recreate the window.

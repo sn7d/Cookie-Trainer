@@ -489,6 +489,8 @@ bool g_down[256];
 int g_presses[256];       // presses since last frame (a tap shorter than a frame still counts)
 bool g_pressedNow[256];   // this frame's view
 bool g_usingPad = false;
+bool g_spot = false;   // Spotlight (spotArrows): the Quick Tour's theme step
+float g_selCy = 0.f;   // the selected row's centre, from the last drawn frame
 DWORD g_pollPressAt[256] = {};      // when the direct pad poll counted a press (GetTickCount)
 DWORD g_handlerPressAt[256] = {};   // when ViceHook's keyboard handler counted one
 
@@ -1408,6 +1410,32 @@ void snowCap(float x, float y, float w) {
 
 #include "ui_styles.inc"
 
+// Spotlight (the Quick Tour's theme step): the screen dims around the menu, and arrows either side of the selected
+// row bob outwards to say Left / Right changes it.
+void spotDim(float ease) { rect(0.f, 0.f, 1.f, 1.f, uint32_t(float(0xB4) * ease)); }
+void spotArrows(float x, float w, float ease) {
+    const float bob = PX(5.f + 5.f * std::sin(float(util::now()) * 5.f));
+    const uint32_t c = WithA(accent(), uint32_t(255.f * ease)), o = uint32_t(255.f * ease);  // o: black outline
+    const float H = PX(22.f), gap = PX(40.f);  // arrow length; its tip's distance from the menu's edge
+    for (int side = 0; side < 2; ++side) {
+        // An arrowhead from pixel rows, its point outwards: each row starts further from the point as it leaves
+        // the middle row, and all of them end on the flat back next to the menu.
+        const float tip = side == 0 ? x - gap - bob : x + w + gap + bob;
+        for (int r = -14; r <= 14; ++r) {
+            const float in = H * float(std::abs(r)) / 14.f, len = H - in, ry = g_selCy + PY(float(r) * 1.4f);
+            const float x0 = side == 0 ? tip + in : tip - H;
+            rect(x0 - PX(2), ry - PY(1), len + PX(4), PY(3.4f), o);  // outline
+        }
+        for (int r = -13; r <= 13; ++r) {
+            const float in = H * float(std::abs(r)) / 14.f, len = H - in, ry = g_selCy + PY(float(r) * 1.4f);
+            rect(side == 0 ? tip + in : tip - H, ry, len, PY(1.4f), c);
+        }
+        const char* cap = g_usingPad ? (side == 0 ? "D-pad Left" : "D-pad Right") : (side == 0 ? "Left" : "Right");
+        const float cx = side == 0 ? tip + H * 0.5f : tip - H * 0.5f;
+        text(cap, cx, g_selCy + PY(34), th::TextSmall, WithA(0xFFFFFF00, uint32_t(255.f * ease)), 1);
+    }
+}
+
 void drawMenu() {
     if (g_nav.empty()) return;
     ensureTheme();
@@ -1416,8 +1444,10 @@ void drawMenu() {
     const uint32_t selc = th::Sel ? th::Sel : acc;
     const float ease = 1.f - (1.f - g_fade) * (1.f - g_fade);
     g_alpha = ease;
+    if (g_spot) spotDim(ease);
     if (g_look.style) {
         drawMenuStyled(g_look.style);
+        if (g_spot) spotArrows(settings.x, settings.width, ease);
         g_alpha = 1.f;
         return;
     }
@@ -1523,6 +1553,7 @@ void drawMenu() {
         text(m.filter.empty() ? "(empty)" : "(no matches)", x + w * 0.5f, y + th::RowH * 0.5f, th::TextRow, th::TextMuted, 1);
     } else {
         float hy = y + g_hl * th::RowH;
+        g_selCy = hy + th::RowH * 0.5f;
         if (g_look.selection >= 0) drawImage(g_look.selection, x, hy, w, th::RowH, g_alpha * g_look.selectionAlpha);
         else hgrad(x, hy, w, th::RowH, WithA(selc, 0x58), WithA(selc, 0x1C));
         if (g_look.selBar) {
@@ -1630,9 +1661,12 @@ void drawMenu() {
         text(fit(g_text.value, bw - PX(48), th::TextRow) + (caret ? "|" : " "), bx + PX(20), by + PY(46), th::TextRow, th::TextSel, 0);
         text("Type, Enter to save, Esc to cancel", bx + bw - PX(12), by + PY(74), th::TextFooter, th::TextMuted, 2);
     }
+    if (g_spot) spotArrows(x, w, ease);
     g_alpha = 1.f;
 }
 }  // namespace
+
+void spotlight(bool on) { g_spot = on; }
 
 // ---------------------------------------------------------------------------------------------
 //  Frame

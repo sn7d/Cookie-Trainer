@@ -1155,13 +1155,6 @@ ShopKind specialistFor(Vehicle v) {
     if (c == "Trailers & Trains") return {nullptr, "no shop for this vehicle"};
     return {"shop-car", "customs shop"};
 }
-std::string shopValue(const char* flag) {  // "Ziggy's Auto Body Shop, 1.2 km"
-    if (!flag) return "-";
-    float d = 0.f;
-    const int i = locations::nearest(flag, &d);
-    if (i < 0) return "none";
-    return locations::nameOf(i) + (d >= 1000.f ? util::fmt(", %.1f km", d / 1000.f) : util::fmt(", %d m", int(d)));
-}
 void goShop(const char* flag, const char* what) {
     Vehicle v = needVehicle();
     if (!v.valid()) return;
@@ -1226,7 +1219,10 @@ int buildShops() {
          })
             .val([] {
                 const Vehicle v = game::vehicle();
-                return v.valid() ? shopValue(specialistFor(v).flag) : std::string("get in a vehicle");
+                if (!v.valid()) return std::string("get in a vehicle");
+                const char* flag = specialistFor(v).flag;
+                const int i = flag ? locations::nearest(flag, nullptr) : -1;
+                return i < 0 ? std::string("none") : locations::nameOf(i);
             })
             .nofav();
         m.list("Teleport: Repair Shop", &g_repairSel, shopLabels(g_repairShops), "Body shops and auto repair, to fix or "
