@@ -38,6 +38,9 @@ Added
 - **Quick Tour**: the first time you open the menu, four short pages show how to open it, move around, star
   favorites and search. Select goes on, Back skips it. Shown once (`tour_done=1` in `settings.ini`); Menu Settings >
   Show Tour Again brings it back.
+- **Check for Updates at Start** (Menu Settings, off by default): once per start, asks GitHub for the latest release
+  and tells you if there's a newer one. One HTTPS request to api.github.com on its own thread (5 s timeout); nothing
+  about you or your game is sent.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second

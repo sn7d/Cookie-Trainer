@@ -234,6 +234,7 @@ struct Settings {
     bool cleanMode = false;     // clean recording: hide all Cookie Trainer drawing and notifications
     bool showHints = true;      // footer key hints
     bool remember = false;      // Remember Toggles: options come back after a restart (keep.cpp)
+    bool checkUpdates = false;  // Check for Updates at Start: asks GitHub once per start (updates.cpp)
     bool pricedown = false;     // page titles in Pricedown (CookieTrainer\pricedown letter images); off by default
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };

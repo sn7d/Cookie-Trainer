@@ -152,6 +152,7 @@ void uiMain() {
             firstperson::tick(now);
             keep::tick(now);
             tour::tick();
+            updates::tick();
             selftest::tick(now);
             lab::tick(now);
             npc::drawHud();

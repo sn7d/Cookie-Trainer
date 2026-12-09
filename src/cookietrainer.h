@@ -237,6 +237,11 @@ int apply();            // put the saved values back now (Profiles); returns how
 void save();            // write the current values now (only while Remember Toggles is on)
 int count();            // how many options can be remembered
 }  // namespace keep
+// Update notice: Check for Updates at Start (updates.cpp).
+namespace updates {
+void tick();                                                    // starts the check once, shows the notice once
+bool newer(const std::string& latest, const std::string& current);  // "v1.0.3-alpha" > "1.0.2-alpha"
+}
 // Quick Tour: shown the first time the menu opens (tour.cpp).
 namespace tour { int buildMenu(); void show(); void tick(); }
 // Profiles: named copies of settings.ini and favorites.txt (profiles.cpp, Menu Settings > Profiles).

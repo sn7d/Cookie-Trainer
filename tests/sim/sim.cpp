@@ -119,6 +119,7 @@ namespace vtrackers { bool presetHasTracker(uint32_t preset); void watch(const V
 namespace util { int migrateFromKerosene(); }  // as in core.h
 namespace favorites { void load(); int count(); }  // as in core.h
 namespace keep { int apply(); }
+namespace updates { bool newer(const std::string& latest, const std::string& current); }
 namespace metaped {  // as in cookietrainer.h (metaped.cpp)
 struct StripResult {
     bool ok = false, base = false, baseKept = true, bodyAssumed = false;
@@ -1284,6 +1285,14 @@ int main() {
       tap(VK_RETURN); frames(150);  // off again, and saved off
       CHECK(iniHas("keep.Player>God Mode=0"), "and switched off, it's kept off");
       tap(VK_BACK); frames(3); CHECK(open("Menu Settings"), "back in Menu Settings"); }
+    printf("== update notice\n");
+    CHECK(updates::newer("v1.0.3-alpha", "1.0.2-alpha") && updates::newer("v1.0.2", "1.0.2-alpha") && updates::newer("v1.0.2-beta", "1.0.2-alpha") &&
+          updates::newer("v1.1.0-alpha", "1.0.9") && updates::newer("v1.0.2-rc2", "1.0.2-rc1"),
+          "newer releases are newer (patch, minor, alpha < beta < rc < release)");
+    CHECK(!updates::newer("v1.0.2-alpha", "1.0.2-alpha") && !updates::newer("v1.0.1-alpha", "1.0.2-alpha") && !updates::newer("v1.0.2-alpha", "1.0.2"),
+          "the same or an older release isn't");
+    { int checks = 0; for (auto& l : g_logs) checks += l.find("updates: checking GitHub") != std::string::npos;
+      CHECK(checks == 0, "Check for Updates at Start is off by default: no request made"); }
     printf("== Profiles: save, switch the theme, load it back\n");
     { auto accent = [&] { FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int a = -1;
           if (f) { while (fgets(buf, sizeof buf, f)) if (strncmp(buf, "accent=", 7) == 0) a = atoi(buf + 7); fclose(f); } return a; };

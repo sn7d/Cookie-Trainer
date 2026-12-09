@@ -58,6 +58,7 @@ void load() {
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
     s.remember = ini.geti("remember_toggles", s.remember) != 0;
+    s.checkUpdates = ini.geti("check_updates", s.checkUpdates) != 0;
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
         const ui::Hotkey h = ui::Hotkey(i);
         const std::string v = util::lower(util::trim(ini.get(ui::hotkeyIniKey(h), "auto")));
@@ -97,6 +98,7 @@ void save() {
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
     ini.seti("remember_toggles", s.remember);
+    ini.seti("check_updates", s.checkUpdates);
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
     ini.save(path(), "# Cookie Trainer settings (written by the menu; safe to edit while the game is closed)\n"
@@ -143,6 +145,9 @@ int buildMenu() {
                 "For OBS: while the menu is closed, Cookie Trainer draws nothing (no marker, freecam bar or notifications). Hotkey: see Hotkeys.")
         .link("Profiles", profilesM, "Save your menu settings, favorites and remembered options under a name, and switch "
               "between them (one for playing, one for filming...).")
+        .toggle("Check for Updates at Start", &s.checkUpdates, "Once per start, ask GitHub for the latest Cookie Trainer "
+                "release and say so if there's a newer one. One request to api.github.com; nothing about you or your game "
+                "is sent. Off by default.", persist)
         .action("Show Tour Again", "The four-page Quick Tour from your first start: opening the menu, moving around, "
                 "favorites and search.", [] { tour::show(); })
         .link("Hotkeys", keysM, "The keys that open the menu, toggle clean recording, Ghost Observer, Noclip and First Person. Press one, then the new key.")
