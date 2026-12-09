@@ -37,13 +37,21 @@ Added (from Kerosene 0.10.0)
 
 Added
 - **Cookie Addons**, for Kerosene users: Cookie Trainer's own Garage, Vehicle Extras (appearance and damage), Auto-Drive,
-  Shops and Field of View as a Kerosene addon (`CookieAddons.asi`, Kerosene 0.10.0 or later). It has a release of its own,
-  labelled as an addon (*Addon: Cookie Addons*, `CookieAddons-<version>-addon.zip`), so it isn't mistaken for the
-  menu; with Cookie Trainer you don't need it. Source in
+  Shops and Field of View as a Kerosene addon (`CookieAddons.asi`, Kerosene 0.10.0 or later). Its zip is labelled as the
+  addon (`CookieAddons-<version>-addon.zip`, attached to each release) and it also has a release of its own (*Addon:
+  Cookie Addons*), so it isn't mistaken for the menu; with Cookie Trainer you don't need it. Source in
   [addons/cookie-addons](addons/cookie-addons/README.md), checked by the simulator. By Cookiecodes; Field of View from
   the camera spot found by [ChuangHoward902](https://github.com/ChuangHoward902)
   ([first-person-native](https://github.com/ChuangHoward902/first-person-native), MIT); built on the addon API by
   [NaVAWU](https://github.com/NaVAWU) and Kerosene by [ACDevkit](https://github.com/ACDevkit).
+
+Fixed
+- **A new car now takes the previous car's spot.** With the spawn limit, the vehicle you spawn appears exactly where the
+  one it replaces stood, facing the same way (the old one is lifted clear first, and put back if the new one can't be
+  made), even if you walked away from it. By Cookiecodes.
+- **docs/FEATURES.md** lists the features Cookie Trainer added in 1.0.x and 1.1.0 (Favorites, Search Menu, Remember
+  Toggles, Auto-Drive, Garage, Profiles, Quick Tour, Shops, Custom Field of View, Report a Problem, Cookie Addons), with
+  their status ([issue #16](https://github.com/sn7d/Cookie-Trainer/issues/16)).
 
 Fixed (from Kerosene 0.10.0)
 - **The menu didn't show in full screen** on larp, LarpCity and larp-amd: the bundled ViceHook now covers whichever

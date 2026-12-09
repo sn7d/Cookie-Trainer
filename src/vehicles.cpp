@@ -375,6 +375,25 @@ void spawnNow(uint64_t key, const std::string& label0, const std::string& setup)
     const bool seat = g_spawnInside || inOld;
     const float speed = cur.valid() ? ENTITY::GET_ENTITY_SPEED(cur) : 0.f;
 
+    // Despawn Previous on: the new car takes the previous one's exact spot and heading, wherever it is and whether you
+    // sit in it or not (no more creeping forward a few metres a spawn). Read now, before it goes. Its height: the
+    // previous car's base, plus the new model's own base height.
+    Vehicle prev;
+    if (g_despawnPrev) {
+        if (inOld) prev = cur;
+        else if (game::exists(g_last) && ours(g_last)) prev = g_last;
+        else for (auto it = g_spawned.rbegin(); it != g_spawned.rend(); ++it) if (game::exists(*it)) { prev = *it; break; }
+    }
+    const bool reuse = prev.valid() && game::exists(prev);
+    Spot prevSpot;
+    if (reuse) {
+        const Vector3 at = game::coords(prev);
+        prevSpot.ground = at.z - footprint(game::modelOf(prev)).bottom;
+        prevSpot.pos = game::vec(at.x, at.y, prevSpot.ground + fp.bottom + 0.05f);
+        prevSpot.heading = game::heading(prev);
+        prevSpot.level = true;
+    }
+
     // 1. Room first: spawned vehicles you aren't in.
     int removed = 0;
     {
@@ -399,9 +418,15 @@ void spawnNow(uint64_t key, const std::string& label0, const std::string& setup)
     if (held) ENTITY::FREEZE_ENTITY_POSITION(cur, TRUE);
     auto release = [&] { if (held && game::exists(cur)) ENTITY::FREEZE_ENTITY_POSITION(cur, FALSE); };
 
-    // 3. A spot clear of everything there now (your car included), then the vehicle.
+    // 3. The previous car's spot, or one clear of everything there now (your car included), then the vehicle.
+    //    Taking the spot of the car you sit in: that car (with you) is lifted out of the way first, still held, and
+    //    put back if the new one can't be made.
     Spot spot;
-    if (!findSpot(fp, cur.valid() && speed > 3.f && !seat, &spot)) {
+    const bool lifted = reuse && inOld && held;
+    if (reuse) {
+        spot = prevSpot;
+        if (lifted) ENTITY::SET_ENTITY_COORDS_NO_OFFSET(cur, game::vec(prevSpot.pos.x, prevSpot.pos.y, prevSpot.pos.z + 30.f), FALSE, FALSE, FALSE, -1.0f);
+    } else if (!findSpot(fp, cur.valid() && speed > 3.f && !seat, &spot)) {
         release();
         game::releaseModel(key);
         util::notify("No clear spot near you for %s: move somewhere more open", label.c_str());
@@ -416,6 +441,10 @@ void spawnNow(uint64_t key, const std::string& label0, const std::string& setup)
         ok = game::createVehicle(key, spot.pos, spot.heading, &v);
     }
     game::releaseModel(key);
+    if (!ok && lifted && game::exists(cur)) {
+        const Vector3 back = game::vec(prevSpot.pos.x, prevSpot.pos.y, prevSpot.ground + footprint(game::modelOf(cur)).bottom + 0.05f);
+        ENTITY::SET_ENTITY_COORDS_NO_OFFSET(cur, back, FALSE, FALSE, FALSE, -1.0f);
+    }
     if (!ok) {
         release();
         util::notify("Couldn't spawn %s (ViceHook.log has the reason)", label.c_str());
@@ -443,8 +472,8 @@ void spawnNow(uint64_t key, const std::string& label0, const std::string& setup)
     }
     if (!oldGone) release();
     if (seat && game::vehicle() == v && speed > 2.f) VEHICLE::SET_VEHICLE_FORWARD_SPEED(v, speed, FALSE);
-    util::log("spawn \"%s\": made at (%.1f, %.1f, %.1f) heading %.2f, ground %s %.1f, %d earlier removed%s, %s", label.c_str(),
-              spot.pos.x, spot.pos.y, spot.pos.z, spot.heading, spot.level ? "found at" : "assumed at", spot.ground, removed,
+    util::log("spawn \"%s\": made at (%.1f, %.1f, %.1f) heading %.2f%s, ground %s %.1f, %d earlier removed%s, %s", label.c_str(),
+              spot.pos.x, spot.pos.y, spot.pos.z, spot.heading, reuse ? " (the previous car's spot)" : "", spot.level ? "found at" : "assumed at", spot.ground, removed,
               inOld && !oldGone ? " (the one you were in stayed: you're still in it)" : "",
               seat ? (game::vehicle() == v ? "you're in it" : "you didn't get in") : "you stay where you are");
     util::notify("Spawned %s", label.c_str());

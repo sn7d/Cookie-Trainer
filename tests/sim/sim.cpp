@@ -790,7 +790,10 @@ int main() {
     { const Call* c = lastCall("<spawnVehicle>"); CHECK(c != nullptr, "spawnVehicle called"); }
     CHECK(g_playerVeh != 0 && alive(g_playerVeh), "player seated in the spawned vehicle (Spawn Inside)");
     uint64_t first = g_playerVeh;
+    const Ent firstAt = W[first];
     tap(VK_DOWN); tap(VK_RETURN); frames(10);
+    CHECK(std::hypot(W[g_playerVeh].x - firstAt.x, W[g_playerVeh].y - firstAt.y) < 0.05f && std::fabs(W[g_playerVeh].h - firstAt.h) < 0.01f,
+          "the new car takes the previous one's exact spot and heading (%.2f m off)", std::hypot(W[g_playerVeh].x - firstAt.x, W[g_playerVeh].y - firstAt.y));
     CHECK(first != 0, "first spawn recorded");
     CHECK(g_playerVeh != first && alive(g_playerVeh), "second spawn: player moved to the new vehicle");
     CHECK(!alive(first), "Despawn Previous deleted the first vehicle");
@@ -820,6 +823,16 @@ int main() {
     tap(VK_RETURN); frames(45);
     CHECK(ourCars().size() == 1 && W[ourCars()[0]].z > 25.f, "sank to z -50 on its first frame, put back at z %.1f", ourCars().empty() ? 0.f : W[ourCars()[0]].z);
     CHECK(!anyOverlap(), "still nothing overlaps");
+
+    printf("== Despawn Previous: on foot far from the previous car, the new one still takes its spot\n");
+    { const uint64_t old = ourCars().empty() ? 0 : ourCars()[0]; const Ent o = W[old];
+      g_playerVeh = 0; W[g_playerPed].x = o.x + 300.f; W[g_playerPed].y = o.y; W[g_playerPed].z = o.z;
+      for (int i = 0; i < 5; ++i) { tap(VK_RETURN); frames(20); }  // five in a row: no creeping
+      const uint64_t now = ourCars().empty() ? 0 : ourCars()[0];
+      CHECK(old && now && now != old && !alive(old) && ourCars().size() == 1, "five spawns: one car, the previous one gone");
+      CHECK(std::hypot(W[now].x - o.x, W[now].y - o.y) < 0.05f && std::fabs(W[now].h - o.h) < 0.01f,
+            "it stands exactly where the previous car stood, 300 m from where you were (%.2f m off)", std::hypot(W[now].x - o.x, W[now].y - o.y));
+      CHECK(!anyOverlap(), "nothing overlaps"); }
 
     printf("== Despawn Previous off: many vehicles, each in its own clear spot\n");
     auto toggleRow = [&](const char* label) { bool ok = selectRow(label, 20); tap(VK_RETURN); frames(3); return ok; };
