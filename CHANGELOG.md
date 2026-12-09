@@ -30,29 +30,36 @@ Added (from Kerosene 0.10.0)
   [Sweet-Victory](https://github.com/Sweet-Victory).
 - **Simplified Chinese** (Menu Settings > Language; restart to apply). By [xuanwoa](https://github.com/xuanwoa), with
   [wangziyi12939](https://github.com/wangziyi12939) ([Kerosene pull request #15](https://github.com/ACDevkit/Kerosene/pull/15)).
-- **310 animals** to spawn or play as, by class and habitat, with Animal Controls.
+- **310 animals** to spawn or play as, by class and habitat, with Animal Controls (attack, jump, call, fly). By
+  [ACDevkit](https://github.com/ACDevkit) (Kerosene).
 - **Take Off Everything** uses the game's own removal routine, found by [arcalone](https://github.com/arcalone)
-  ([Kerosene issue #13](https://github.com/ACDevkit/Kerosene/issues/13)).
+  ([Kerosene issue #13](https://github.com/ACDevkit/Kerosene/issues/13)), built in by [ACDevkit](https://github.com/ACDevkit) (Kerosene).
 
 Fixed (from Kerosene 0.10.0)
 - **The menu didn't show in full screen** on larp, LarpCity and larp-amd: the bundled ViceHook now covers whichever
-  game window is in front, on any monitor and scaling.
+  game window is in front, on any monitor and scaling. Fixed in ViceHook's larp-support build by
+  [ACDevkit](https://github.com/ACDevkit) ([Kerosene issue #14](https://github.com/ACDevkit/Kerosene/issues/14),
+  reported by many players; checked in game by two of them on LarpCity and larp-amd).
 - **No Ragdoll** holds against explosions and recovers from high falls. By [lemonteaau](https://github.com/lemonteaau)
   ([Kerosene pull request #16](https://github.com/ACDevkit/Kerosene/pull/16)).
-- **Run Speed** now goes up to 5x (it topped out around +20%).
-- **Outfits** are saved and come back as they were, for any model.
-- **Police Stockade and Police Tempesta** spawn whole again.
+- **Run Speed** now goes up to 5x (it topped out around +20%). By [ACDevkit](https://github.com/ACDevkit) (Kerosene).
+- **Outfits** are saved and come back as they were, for any model, in ten slots. By [ACDevkit](https://github.com/ACDevkit) (Kerosene).
+- **Police Stockade and Police Tempesta** spawn whole again. By [ACDevkit](https://github.com/ACDevkit) (Kerosene).
 - **Pad freeze under Nerr when a Bluetooth DualSense drops**: the bundled ViceHook is now built from the latest
-  larp-support commit, which reads the layer's SDL pads without calling SDL.
+  larp-support commit, which reads the layer's SDL pads without calling SDL. ViceHook by
+  [0x000NULL](https://github.com/0x000NULL/vicehook), larp-support build by [ACDevkit](https://github.com/ACDevkit).
 
 Changed
 - **Menu Settings > About** credits the Kerosene 0.10.0 contributors.
 - **Wardrobe** (main menu) covers any ped you control; Peds also links to Animations.
+- **Addons** icon: Tabler Icons' puzzle (MIT), drawn in every theme.
 - **Remember Toggles** leaves Addons alone: addons keep their own values.
 - The simulator handles natives that newer NativeDBs name (the model changer and vehicle presets checks no longer
   fail with a newer ViceHook data file).
-- Cookie Trainer's own pages (Garage, Shops, Profiles, Quick Tour, the themes) are in English only for now: their text
-  isn't in the Chinese translation yet.
+- **Cookie Trainer's themes in Chinese**: page titles, Home and the empty-list text are translated, long Chinese
+  descriptions wrap between characters, and shortened text is never cut inside a character.
+- Cookie Trainer's own pages (Garage, Shops, Profiles, Quick Tour) are in English only for now: their text isn't in
+  the Chinese translation yet.
 
 ## 0.10.0-alpha (2026-12-08), Kerosene
 

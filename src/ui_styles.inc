@@ -61,6 +61,13 @@ bool load(Font& f) {
     else util::log("CookieTrainer\\%s missing: that lettering falls back to the overlay font", f.dir);
     return f.state > 0;
 }
+// Drops the last character of a UTF-8 string, never half of one (Chinese is 3 bytes a character).
+void popChar(std::string& s) {
+    if (s.empty()) return;
+    size_t i = s.size() - 1;
+    while (i > 0 && (static_cast<unsigned char>(s[i]) & 0xC0) == 0x80) --i;
+    s.erase(i);
+}
 // Only plain ASCII has glyphs: anything else is drawn in the overlay's font.
 bool usable(Font& f, const std::string& s) {
     if (!load(f)) return false;
@@ -85,7 +92,7 @@ float width(Font& f, const std::string& s, float capH) {
 std::string fitTo(Font& f, const std::string& s, float capH, float maxW) {
     if (width(f, s, capH) <= maxW) return s;
     std::string t = s;
-    while (!t.empty() && width(f, t + "...", capH) > maxW) t.pop_back();
+    while (!t.empty() && width(f, t + "...", capH) > maxW) popChar(t);
     return t + "...";
 }
 // Draws s with its capitals centred on cy; align 0 left, 1 centre, 2 right. col: the fallback colour, and its alpha
@@ -136,8 +143,24 @@ std::vector<std::string> wrapBy(const std::string& s, float maxW, size_t maxLine
     std::vector<std::string> lines;
     std::string cur;
     bool overflow = false;
+    // Words are split at spaces; a word too wide for a line (Chinese has no spaces) breaks between its characters.
+    std::vector<std::string> words;
     for (const std::string& w : util::split(s, ' ')) {
         if (w.empty()) continue;
+        if (width(w) <= maxW) { words.push_back(w); continue; }
+        std::string piece;
+        for (size_t i = 0; i < w.size();) {
+            size_t n = 1;
+            const unsigned char c = static_cast<unsigned char>(w[i]);
+            if (c >= 0xF0) n = 4; else if (c >= 0xE0) n = 3; else if (c >= 0xC0) n = 2;
+            const std::string ch = w.substr(i, n);
+            if (!piece.empty() && width(piece + ch) > maxW) { words.push_back(piece); piece.clear(); }
+            piece += ch;
+            i += n;
+        }
+        if (!piece.empty()) words.push_back(piece);
+    }
+    for (const std::string& w : words) {
         const std::string trial = cur.empty() ? w : cur + " " + w;
         if (cur.empty() || width(trial) <= maxW) { cur = trial; continue; }
         lines.push_back(cur);
@@ -147,7 +170,7 @@ std::vector<std::string> wrapBy(const std::string& s, float maxW, size_t maxLine
     if (!overflow && !cur.empty()) lines.push_back(cur);
     if (overflow && !lines.empty()) {
         std::string& l = lines.back();
-        while (!l.empty() && width(l + " ...") > maxW) l.pop_back();
+        while (!l.empty() && width(l + " ...") > maxW) gf::popChar(l);
         l += " ...";
     }
     return lines;
@@ -190,7 +213,7 @@ std::string hintLine(std::vector<std::string> parts, const char* sep, float maxW
 std::string pageCrumb(const char* sep, bool upper) {
     std::string s;
     for (size_t i = 0; i < g_nav.size(); ++i) {
-        const std::string part = i == 0 ? std::string("Home") : get(g_nav[i].menu).title;
+        const std::string part = i == 0 ? i18n::tr("Home") : i18n::tr(get(g_nav[i].menu).title);
         s += (i ? sep : "") + (upper ? util::upper(part) : part);
     }
     return s;
@@ -296,9 +319,9 @@ void triRight(float x, float cy, float hpx, uint32_t c) {
         rect(x + UX(float(k)), cy - UY(h * 0.5f), UX(1), UY(h), c);
     }
 }
-std::string pageTitle(const SCtx& c) { return g_nav.size() == 1 ? std::string("Main Menu") : c.m.title; }
+std::string pageTitle(const SCtx& c) { return g_nav.size() == 1 ? i18n::tr("Main Menu") : i18n::tr(c.m.title); }
 std::string counter(const SCtx& c, const char* fmt) { return util::fmt(fmt, c.n > 0 ? c.f.sel + 1 : 0, c.n); }
-std::string emptyText(const SCtx& c) { return c.m.filter.empty() ? "(empty)" : "(no matches)"; }
+std::string emptyText(const SCtx& c) { return i18n::tr(c.m.filter.empty() ? "(empty)" : "(no matches)"); }
 // The right-hand value of a row as plain text (what the text-only themes show).
 std::string plainValue(const Item& it) {
     if (it.type == Type::Toggle) return *it.b ? "ON" : "OFF";
@@ -997,7 +1020,7 @@ void draw(SCtx& c) {
 
     // header, typed
     gf::draw(tw, I, "SUBJECT: COOKIE TRAINER", lx0, py + UY(20), UY(10.5f), Ink, 0);
-    const std::string title = g_nav.size() == 1 ? std::string("MAIN MENU") : util::upper(c.m.title);
+    const std::string title = g_nav.size() == 1 ? i18n::tr("MAIN MENU") : util::upper(i18n::tr(c.m.title));
     gf::draw(tw, I, gf::fitTo(tw, "SECTION: " + title, UY(9.5f), pw * 0.62f), lx0, py + UY(41), UY(9.5f), Ink, 0);
     gf::draw(tw, I, gf::fitTo(tw, "PATH: " + pageCrumb(" / ", true), UY(7.5f), pw * 0.62f), lx0, py + UY(59), UY(7.5f), WithA(Ink, 0x8C), 0);
     const float stampH = UY(44), stampW = stampH * pic("case_stamp").aspect * (g_winH / g_winW);

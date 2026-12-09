@@ -123,7 +123,8 @@ extern int simDresses, simAsks, simDressCalls;
 extern std::function<void(const Ped&, int)> simDress;
 }
 namespace npc { void select(const Ped& p); }
-namespace ui { extern const int kDefaultTheme; extern const int kChristmasAccent; int themeCount(); std::string selectedLabel(); int selectedToggle(); int currentMenu(); }  // ui.cpp
+namespace i18n { bool setLanguage(const std::string& requested); std::string tr(std::string_view source); }  // i18n.cpp
+namespace ui { extern const int kDefaultTheme; extern const int kChristmasAccent; int themeCount(); std::string selectedLabel(); int selectedToggle(); int currentMenu(); bool isOpen(); }  // ui.cpp
 namespace simcat {  // the wardrobe catalog, to pick real pieces by category
 struct CatCategory { const char* name; int group; };
 struct CatItem { uint32_t id; uint16_t cat; uint16_t name, variant; uint8_t gender; };
@@ -2276,6 +2277,35 @@ int main() {
       std::string w1, w2; int l = twice(g_logs, g_logT, &w1), n = twice(g_notes, g_noteT, &w2);
       CHECK(l == 0, "no log line written twice in one frame (%zu lines; %d twice%s%s)", g_logs.size(), l, l ? ": " : "", w1.c_str());
       CHECK(n == 0, "no notification shown twice in one frame (%zu shown; %d twice%s%s)", g_notes.size(), n, n ? ": " : "", w2.c_str()); }
+
+    printf("== Simplified Chinese: the renamed texts translate, and every theme draws Chinese\n");
+    {
+        CHECK(i18n::setLanguage("zh-CN"), "zh-CN loads");
+        const std::string un = i18n::tr("Unload Cookie Trainer"), off = i18n::tr("All Cookie Trainer effects off");
+        CHECK(un != "Unload Cookie Trainer" && un.find("Cookie Trainer") != std::string::npos && off != "All Cookie Trainer effects off",
+              "texts renamed from Kerosene keep their translation, naming Cookie Trainer (%s / %s)", un.c_str(), off.c_str());
+        CHECK(i18n::tr("Garage") == "Garage", "a text with no translation stays English");
+        for (int i = 0; i < 4; ++i) tap(VK_BACK);
+        frames(3);
+        if (!ui::isOpen()) { tap(VK_F7); frames(10); }
+        int drewCjk = 0, themes = 0;
+        for (int t = 0; t < 12; ++t) {
+            open("Menu Settings"); selectRow("Theme"); tap(VK_RIGHT); frames(3);
+            const std::string f = g_root + "_zh_probe.txt";
+            g_drawOut = fopen(f.c_str(), "w"); frame(); fclose(g_drawOut); g_drawOut = nullptr;
+            const std::string d = slurp(f);
+            ++themes;
+            bool cjk = false;
+            for (size_t i = 0; i + 2 < d.size(); ++i) if ((unsigned char)d[i] >= 0xE4 && (unsigned char)d[i] <= 0xE9) { cjk = true; break; }
+            drewCjk += cjk;
+            tap(VK_BACK); frames(3);
+        }
+        CHECK(drewCjk == themes, "every theme draws the Chinese titles, without a crash (%d of %d)", drewCjk, themes);
+        i18n::setLanguage("en-US");
+        CHECK(i18n::tr("Unload Cookie Trainer") == "Unload Cookie Trainer", "back to English");
+        for (int i = 0; i < 4; ++i) tap(VK_BACK);
+        frames(3);
+    }
 
     printf("== addons\n");
     addonsTest(g_pass, g_fail, frames, g_logs, g_notes);
