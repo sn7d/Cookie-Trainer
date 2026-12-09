@@ -2,8 +2,9 @@
 #   Every push and pull request: build CookieTrainer.asi, both install zips and the Cookie Addons zip (Cookie Trainer's
 #   features as a Kerosene addon), kept as the run's artifacts.
 #   A pushed tag v<version> (for example v1.0.1-alpha), or a release published on GitHub for such a tag: the same
-#   build, with the two Cookie Trainer zips attached to the release (made here when there isn't one yet), and the Cookie
-#   Addons zip on a release of its own, addon-v<version>, titled "Addon: Cookie Addons ...".
+#   build, with the zips attached to the release (made here when there isn't one yet): the two Cookie Trainer zips and
+#   CookieAddons-<version>-addon.zip. The addon zip also gets a release of its own, addon-v<version>, titled
+#   "Addon: Cookie Addons ...".
 #     The tag must match src/version.h. A version with a tag (-alpha, -beta, -rc1) is marked as a pre-release.
 # ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
 name: Build
@@ -85,15 +86,15 @@ jobs:
           $notes += "`n`n**Install:** download the zip for your emulator, extract it, close the game and run ``install.bat``.`n" +
                     "- ``CookieTrainer-$env:VER-victory-darner.zip``: VIctory, foxhound, Ocean Drive, darner`n" +
                     "- ``CookieTrainer-$env:VER-larp.zip``: larp and its forks`n`n" +
-                    "Playing with Kerosene instead? Cookie Trainer's own features also come as an addon for Kerosene, in its " +
-                    "own release: [Addon: Cookie Addons](https://github.com/sn7d/Cookie-Trainer/releases/tag/addon-v$env:VER). " +
-                    "You don't need it with Cookie Trainer."
+                    "**Addon for Kerosene users** (not the menu): ``CookieAddons-$env:VER-addon.zip`` has Cookie Trainer's own " +
+                    "features as a Kerosene addon: copy ``CookieAddons.asi`` next to ``Kerosene.asi``. You don't need it with " +
+                    "Cookie Trainer. It also has its own release: [Addon: Cookie Addons](https://github.com/sn7d/Cookie-Trainer/releases/tag/addon-v$env:VER)."
           Set-Content -Path notes.md -Value $notes
           # Title: "Alpha v1.0.1" for 1.0.1-alpha, "Beta v1.2.0" for 1.2.0-beta, "v1.0.0" for a plain release
           $num, $stage = $env:VER -split '-', 2
           $title = if ($stage) { (Get-Culture).TextInfo.ToTitleCase($stage) + " v$num" } else { "v$num" }
           $pre = @(); if ($stage) { $pre = @('--prerelease') }
-          $zips = (Get-ChildItem dist/CookieTrainer-*.zip).FullName  # the menu only: the addon has its own release
+          $zips = (Get-ChildItem dist/*.zip).FullName  # both menu zips, and the addon zip (named -addon, so it isn't taken for the menu)
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $zips --clobber
