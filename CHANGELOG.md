@@ -22,6 +22,11 @@ Added
   within 2 s of a change and put back 5 s after your character appears, through each option's own switch. Never
   brought back: noclip, freecam, Ghost, freeze, riot, world, time and weather settings, the wardrobe and the mission
   rows. Experimental options only come back while Experimental Options is on.
+- **Auto-Drive** (Vehicle Options, EXP): Drive to Waypoint has your character drive you there with the game's own
+  driving AI, and Wander cruises around. Auto-Drive Speed (20 to 200 km/h) and Driving Style (Careful, Normal,
+  Rushed, Ignore Lights). It stops when you arrive (within 15 m), press accelerate or brake (W / S or a trigger),
+  leave the car or remove the waypoint, and follows the waypoint if you move it. Built on TASK_VEHICLE_DRIVE_TO_COORD
+  and TASK_VEHICLE_DRIVE_WANDER, not yet checked in game.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second

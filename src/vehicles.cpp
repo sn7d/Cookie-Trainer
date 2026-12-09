@@ -903,6 +903,94 @@ int buildDamage() {
     return id;
 }
 
+// ---- Auto-Drive (EXP): your character drives you, with the game's own driving AI ----
+// TASK_VEHICLE_DRIVE_TO_COORD / TASK_VEHICLE_DRIVE_WANDER (corroborated in ScriptHook VI's NativeDB, not yet checked in
+// game, hence EXP). Driving styles are GTA V's flag values, which the NativeDB's signature fit suggests are the same.
+enum DriveMode { DRIVE_OFF, DRIVE_WAYPOINT, DRIVE_WANDER };
+DriveMode g_drive = DRIVE_OFF;
+int g_driveKmh = 80;
+int g_driveStyle = 1;  // index into kDriveStyles
+const char* const kDriveStyleNames[] = {"Careful", "Normal", "Rushed", "Ignore Lights"};
+const int kDriveStyles[] = {786468, 786603, 1074528293, 2883621};
+Vector3 g_driveTo{};
+double g_driveSince = 0, g_driveNext = 0;
+Vehicle g_driveCar;
+
+void driveIssue(Vehicle v) {
+    const float mps = g_driveKmh / 3.6f;
+    const int style = kDriveStyles[std::max(0, std::min(3, g_driveStyle))];
+    if (g_drive == DRIVE_WAYPOINT)
+        TASK::TASK_VEHICLE_DRIVE_TO_COORD(game::me(), v, g_driveTo, mps, style, 0, 0, 15.f, 0.f);
+    else
+        TASK::TASK_VEHICLE_DRIVE_WANDER(game::me(), v, mps, Hash(uint32_t(style)), FALSE);
+}
+void driveStop(const char* why) {
+    if (g_drive == DRIVE_OFF) return;
+    g_drive = DRIVE_OFF;
+    TASK::CLEAR_PED_TASKS(game::me(), FALSE, FALSE);
+    if (why) util::notify("Auto-Drive: %s", why);
+}
+void driveStart(DriveMode mode) {
+    Vehicle v = needVehicle();
+    if (!v.valid()) return;
+    if (VEHICLE::GET_PED_IN_VEHICLE_SEAT(v, -1) != game::me()) return util::notify("Auto-Drive: sit in the driver's seat");
+    if (mode == DRIVE_WAYPOINT) {
+        if (!HUD::IS_WAYPOINT_ACTIVE()) return util::notify("Set a waypoint on the map first");
+        g_driveTo = MAP::_GET_WAYPOINT_COORDS();
+    }
+    g_drive = mode;
+    g_driveCar = v;
+    g_driveSince = util::now();
+    driveIssue(v);
+    util::log("autodrive: %s at %d km/h, %s", mode == DRIVE_WAYPOINT ? "to the waypoint" : "wander", g_driveKmh,
+              kDriveStyleNames[g_driveStyle]);
+    util::notify(mode == DRIVE_WAYPOINT ? "Auto-Drive: on the way to your waypoint" : "Auto-Drive: cruising around");
+}
+// Arrived, left the car, waypoint gone or moved, or you touched the pedals.
+void driveTick(double now) {
+    if (g_drive == DRIVE_OFF || now < g_driveNext) return;
+    g_driveNext = now + 0.25;
+    const Vehicle v = game::vehicle();
+    if (!v.valid() || v != g_driveCar) return driveStop("stopped, you left the car");
+    if (now - g_driveSince > 1.0) {
+        util::Pad pad{};
+        const bool padPedal = util::padState(&pad) && (pad.leftTrigger > 60 || pad.rightTrigger > 60);
+        if (ui::keyDown('W') || ui::keyDown('S') || padPedal) return driveStop("you took the wheel");
+    }
+    if (g_drive != DRIVE_WAYPOINT) return;
+    if (!HUD::IS_WAYPOINT_ACTIVE()) return driveStop("stopped, the waypoint is gone");
+    const Vector3 w = MAP::_GET_WAYPOINT_COORDS();
+    const Vector3 at = game::coords(v);
+    if (std::hypot(at.x - g_driveTo.x, at.y - g_driveTo.y) < 15.f) return driveStop("you've arrived");
+    if (std::hypot(w.x - g_driveTo.x, w.y - g_driveTo.y) > 30.f) {  // the waypoint moved: head for the new one
+        g_driveTo = w;
+        driveIssue(v);
+    }
+}
+
+int buildAutoDrive() {
+    int id = ui::create("Auto-Drive", "vehicle_options");
+    std::vector<std::string> styles(std::begin(kDriveStyleNames), std::end(kDriveStyleNames));
+    ui::get(id)
+        .action("Drive to Waypoint", "Your character drives you to the waypoint on your map with the game's own driving AI, "
+                "following the roads. Sit in the driver's seat first. It stops when you arrive, when you press accelerate or "
+                "brake (W / S, or a trigger), when you leave the car or when you remove the waypoint.", [] { driveStart(DRIVE_WAYPOINT); })
+        .exp()
+        .action("Wander", "Your character drives around the city on their own, until you press accelerate or brake.",
+                [] { driveStart(DRIVE_WANDER); })
+        .exp()
+        .action("Stop Auto-Drive", "Gives you the wheel back.", [] { driveStop("stopped"); })
+        .val([] { return std::string(g_drive == DRIVE_OFF ? "Off" : g_drive == DRIVE_WAYPOINT ? "To waypoint" : "Wandering"); })
+        .integer("Auto-Drive Speed", &g_driveKmh, 20, 200, 10, "%d km/h", "The fastest it drives. It still slows for corners "
+                 "and traffic unless the driving style says otherwise.", [] {
+            if (g_drive != DRIVE_OFF && g_driveCar.valid()) driveIssue(g_driveCar);
+        })
+        .list("Driving Style", &g_driveStyle, styles, "Careful: keeps its distance and goes around traffic. Normal: like a "
+              "normal driver, stops at red lights. Rushed: overtakes and weaves. Ignore Lights: like Normal but runs red lights.",
+              [] { if (g_drive != DRIVE_OFF && g_driveCar.valid()) driveIssue(g_driveCar); });
+    return id;
+}
+
 // Go to Specialist Shop: which kind of shop suits the vehicle you're in, from its model's category.
 struct ShopKind { const char* flag; const char* what; };
 ShopKind specialistFor(Vehicle v) {
@@ -933,11 +1021,13 @@ void goShop(const char* flag, const char* what) {
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
-    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage();
+    const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage(), drive = buildAutoDrive();
     ui::get(id)
         .link("Performance", perf, "Engine and speed: engine power, top speed, a speed boost, an instant stop.")
         .link("Appearance", look, "How the car looks: paint and trim, dirt, headlights, indicators, doors and windows.")
         .link("Damage & Repair", dmg, "Repair it, make it indestructible, choose what can't break, or wreck it on purpose.")
+        .link("Auto-Drive", drive, "Let your character drive you to the waypoint, or just cruise around (EXP).")
+        .val([] { return std::string(g_drive == DRIVE_OFF ? "" : "On"); })
         .action("Go to Repair Shop", "Takes you, in the vehicle you're in, to the nearest body shop or auto repair "
                 "garage, to fix it or get it resprayed there. The value is the one it picks and how far it is. Shops come from "
                 "locations.txt (flag shop-repair): add your own the same way, and use Locations > Fix Last Location if you land "
@@ -987,6 +1077,7 @@ int buildOptions() {
 
 void tick(double now) {
     vtrackers::tick(now);
+    driveTick(now);
     // A vehicle that sinks through the ground in its first second is put back where it was made, once.
     for (size_t i = 0; i < g_watch.size();) {
         Watch& w = g_watch[i];

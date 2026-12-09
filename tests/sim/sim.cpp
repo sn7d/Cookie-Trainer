@@ -318,6 +318,7 @@ uint64_t* nativeCall() {
     if (n == "PLAYER_PED_ID") retEnt(g_playerPed);
     else if (n == "_0x0AB768C90340657C") { if (alive(E(1)) && W[E(1)].kind == 0) { g_playerPed = E(1); g_ret[0] = 1; } }
     else if (n == "GET_PLAYER_INDEX") g_ret[0] = 0;
+    else if (n == "GET_PED_IN_VEHICLE_SEAT") retEnt(E(0) == g_playerVeh && alive(g_playerVeh) && int32_t(uint32_t(E(2))) == -1 ? g_playerPed : 0);
     else if (n == "GET_VEHICLE_PED_IS_USING") retEnt(E(0) == PLAYER && alive(g_playerVeh) ? g_playerVeh : 0);
     else if (n == "DOES_ENTITY_EXIST") g_ret[0] = alive(E(0));
     else if (n == "IS_ENTITY_A_PED") g_ret[0] = alive(E(0)) && W[E(0)].kind == 0;
@@ -822,6 +823,18 @@ int main() {
       CHECK(selectRow("Next Paint & Trim") && selectRow("Apply Custom Paint"), "paint rows on Appearance"); }
     tap(VK_BACK); frames(3);
     CHECK(open("Performance") && selectRow("Engine Power") && selectRow("Top Speed Boost"), "Performance has engine power and top speed");
+    tap(VK_BACK); frames(3);
+    CHECK(open("Auto-Drive"), "opened Auto-Drive");
+    { const float x0 = W[g_playerVeh].x, y0 = W[g_playerVeh].y; const double t = g_simTime;
+      CHECK(selectRow("Drive to Waypoint"), "found Drive to Waypoint"); tap(VK_RETURN); frames(3);
+      const Call* c = lastCall("TASK_VEHICLE_DRIVE_TO_COORD");
+      CHECK(c && c->t >= t && c->cells.size() == 12 && fcell(c->cells[4]) == 500.f && fcell(c->cells[4], 1) == 600.f &&
+            std::fabs(fcell(c->cells[6]) - 80.f / 3.6f) < 0.01f,
+            "the driving task goes to the waypoint (500, 600) at 80 km/h, 12 cells as the NativeDB lists");
+      W[g_playerVeh].x = 495.f; W[g_playerVeh].y = 598.f; frames(30);
+      CHECK(loggedSince("Auto-Drive: you've arrived", t) == 1 && lastCall("CLEAR_PED_TASKS") && lastCall("CLEAR_PED_TASKS")->t >= t,
+            "within 15 m of the waypoint it stops and gives you the wheel back");
+      W[g_playerVeh].x = x0; W[g_playerVeh].y = y0; }
     tap(VK_BACK); frames(3);
     { const std::vector<std::string> repair = {"Body Shop", "Auto Repair", "Autocare", "Repair & Salvage", "Garage"},
                                      custom = {"Customs"};
