@@ -1,0 +1,61 @@
+COOKIE ADDONS {VERSION}  -  Installation Guide
+=============================================
+
+Cookie Addons puts Cookie Trainer's own features into Kerosene, as a Kerosene addon. It is for people who play with
+Kerosene (or another menu that loads Kerosene addons). Cookie Trainer has all of these built in: with Cookie Trainer
+you don't need this file.
+
+What it adds, on its page under Addons:
+- Garage: save the car you're in under a name, then spawn it any time.
+- Vehicle Extras: Appearance (dirt, keep clean, headlights, indicators, interior light, neons, silent siren, doors,
+  windows, wheelies) and Damage (engine, body and fuel tank health, no dents, wheels / lights / parts stay on, fuel
+  tank protected, and burst tyres, smash windows, break off doors, engine smoking, explode).
+- Auto-Drive (EXP): your character drives you to your map waypoint, or around the city.
+- Shops: teleport (with your vehicle) to a repair shop, a customs shop, a motorcycle shop, a marina or a hangar,
+  nearest first or by town; Shop for This Vehicle picks the right one for what you're driving.
+- Field of View (EXP): a wider or narrower camera, on foot and in vehicles, with no lag.
+- About: the version, an update check (off until you use it) and where to report a problem.
+
+
+1. REQUIREMENTS
+---------------
+
+- GTA VI, Xbox Series build 1.0.2.1, on an emulator with ViceHook (VIctory, foxhound, Ocean Drive, darner, larp).
+- Kerosene 0.10.0 or later (it needs the addon API 1.1), already installed and working.
+- Field of View works on build 1.0.2.1 only, and not together with another mod that changes the field of view.
+
+
+2. PACKAGE CONTENTS
+-------------------
+
+   mods\CookieAddons.asi          The addon.
+   licenses\                      Licences.
+
+
+3. INSTALLATION
+---------------
+
+1. Close the game.
+2. Open the mods directory where Kerosene.asi is (paste the path into the File Explorer address bar):
+
+      VIctory, foxhound, Ocean Drive   %LOCALAPPDATA%\victory\mods
+      darner                           %LOCALAPPDATA%\darner\mods
+      larp                             the "mods" directory inside larp's own folder
+
+3. Copy mods\CookieAddons.asi from this package into it, next to Kerosene.asi.
+4. Start the game, open Kerosene and go to Addons > Cookie Addons.
+
+Kerosene keeps Cookie Addons' files (garage.txt and the saved values) in mods\Kerosene\addons\io.github.sn7d.cookie-addons\.
+To switch it off, use Addons > Addon Settings. To remove it, delete CookieAddons.asi.
+
+
+4. TROUBLESHOOTING
+------------------
+
+- Cookie Addons isn't on the Addons page: check Addons > Addon Settings (it may be switched off), and ViceHook.log
+  (next to the game, or in the mods directory) for a line about it. Kerosene older than 0.10.0 can't load it.
+- Field of View says "another mod already changes the game's field of view": a first-person or FOV plugin got there
+  first. Remove it, or don't use this one.
+- A shop teleport puts you back where you were: the ground there didn't load in time. Try again.
+
+Problems: https://github.com/sn7d/Cookie-Trainer/issues (say it's about Cookie Addons, and attach ViceHook.log).

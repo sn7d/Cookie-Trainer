@@ -29,6 +29,7 @@ void buildMenus() {
     const int visualsM = visuals::buildMenu();
     const int timeM = world::buildTime();
     const int mission = world::buildMission();
+    const int addonsM = addons::buildMenu();
     const int settingsM = settingsm::buildMenu();
     search::buildMenu();
     tour::buildMenu();
@@ -46,6 +47,7 @@ void buildMenus() {
         .info("Log File", "ViceHook.log in your mods folder (beside CookieTrainer.asi). Attach it to your report.",
               [] { return std::string("ViceHook.log"); });
 
+    ui::get(pedM).link("Animations", animsM, "Every scenario animation in the game, on you or the people around you.");
     ui::get(camM).link("Saved Locations", marks, "Your bookmarks: save where you stand or where the freecam is, and teleport back later.");
     // The main menu, by what you're doing: you, your stuff, getting around, other people, the world, the menu.
     ui::get(home)
@@ -64,7 +66,7 @@ void buildMenus() {
         .link("Vehicle Options", vopts, "The vehicle you're in: Performance (engine and speed), Appearance (paint, dirt, lights, doors), Damage & Repair, and the speedometer.").icon("wheel")
         .link("Locations", locs, "Teleport to 1,400+ named places in Leonida: search by name, nearest to you, by region or by category.").icon("map")
         .link("Teleport & Bookmarks", marks, "Teleport to your map waypoint or to typed coordinates, undo a teleport, and your saved spots.").icon("pin")
-        .link("Wardrobe", wardrobeM, "Dress Jason and Lucia: clothing, hair, tattoos and accessories, and save whole outfits.").icon("shirt")
+        .link("Wardrobe", wardrobeM, "Dress Jason, Lucia or any model you turned into: clothing, hair, tattoos, accessories, Character Looks, Body Shape and saved outfits.").icon("shirt")
         .link("Animations", animsM, "Make yourself or the people around you dance, smoke, sit, lean, work out and more.").icon("dance")
         .link("Peds", pedM, "Spawn any person or animal beside you, or turn into one. Story characters, police, gangs and the rest.").icon("peds")
         .link("NPC Inspector", npcM, "Pick a person near you and control them: freeze, bring, arm, make them flee or fight.").icon("inspect")
@@ -74,6 +76,7 @@ void buildMenus() {
         .link("Time & Weather", timeM, "Set the time of day, freeze the clock, slow motion and any weather in the game.").icon("weather")
         .link("Visuals", visualsM, "See through walls: boxes and names over people and vehicles, a crosshair, a radar and an info panel.").icon("eye")
         .link("Story & Mission", mission, "Fail the mission you're on (to retry or skip it) and bring the other story character to you.").icon("flag")
+        .link("Addons", addonsM, "Pages added by other plugins that use Kerosene's addon API.").icon("addons")
         .link("Report a Problem", reportM, "Something broken, or an idea? Opens the GitHub page where you can report it, "
               "with your version and what to attach.").icon("report")
         .link("Menu Settings", settingsM, "Theme, position and size of this menu, hotkeys, clean recording mode and diagnostics.").icon("gear");
@@ -148,6 +151,7 @@ void uiMain() {
             bodyguards::tick(now);
             world::tick(now);
             noclip::tick(now, dt);
+            animals::tick(now);
             freecam::tick(now, dt);
             firstperson::tick(now);
             keep::tick(now);
@@ -155,6 +159,8 @@ void uiMain() {
             updates::tick();
             selftest::tick(now);
             lab::tick(now);
+            bodyshape::tick(now);
+            addons::tick(now, dt);
             npc::drawHud();
             freecam::drawHud();
             noclip::drawHud();
@@ -166,7 +172,7 @@ void uiMain() {
 }
 }  // namespace
 
-BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
+BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
     switch (reason) {
     case DLL_PROCESS_ATTACH:
         g_module = module;
@@ -176,6 +182,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID) {
         keyboardHandlerRegister(ui::onKeyboard);
         break;
     case DLL_PROCESS_DETACH:
+        bodyshape::shutdown(reserved != nullptr);  // our pose callbacks off, once no game thread is inside them (no natives)
         firstperson::shutdown();  // puts the game's camera call and view request back (no natives)
         fovhook::shutdown();      // puts the game's field of view code back (no natives)
         keyboardHandlerUnregister(ui::onKeyboard);

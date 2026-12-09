@@ -1,4 +1,7 @@
 // Cookie Trainer - utilities: strings, hashing, paths, ini files, logging.
+//
+// Translations (Kerosene 0.10.0): fmt / notify / toast translate their format text, by xuanwoa (github.com/xuanwoa,
+// Kerosene pull request #15).
 #include "cookietrainer.h"
 #include <xinput.h>
 
@@ -15,9 +18,10 @@ namespace util {
 
 std::string fmt(const char* f, ...) {
     char buf[1024];
+    const std::string translated = i18n::tr(f ? f : "");
     va_list ap;
     va_start(ap, f);
-    vsnprintf(buf, sizeof(buf), f, ap);
+    vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
     va_end(ap);
     return buf;
 }
@@ -33,9 +37,10 @@ void log(const char* f, ...) {
 
 void notify(const char* f, ...) {
     char buf[512];
+    const std::string translated = i18n::tr(f ? f : "");
     va_list ap;
     va_start(ap, f);
-    vsnprintf(buf, sizeof(buf), f, ap);
+    vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
     va_end(ap);
     logLine((std::string("[CookieTrainer] ") + buf).c_str());
     if (!ui::settings.cleanMode) showNotification(buf);
@@ -44,9 +49,10 @@ void notify(const char* f, ...) {
 void toast(const char* f, ...) {
     if (ui::settings.cleanMode) return;
     char buf[512];
+    const std::string translated = i18n::tr(f ? f : "");
     va_list ap;
     va_start(ap, f);
-    vsnprintf(buf, sizeof(buf), f, ap);
+    vsnprintf(buf, sizeof(buf), translated.c_str(), ap);
     va_end(ap);
     showNotification(buf);
 }

@@ -3,6 +3,9 @@
 //
 // A feature that includes only "core.h" and "engine.h" cannot call the hook's natives: that is the point.
 // See src/ENGINE.md.
+//
+// Translations (0.10.0): the i18n interface and the language setting, by xuanwoa (github.com/xuanwoa, pull request
+// #15).
 #pragma once
 
 #define WIN32_LEAN_AND_MEAN
@@ -17,6 +20,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <string_view>
 #include <string>
 #include <utility>
 #include <vector>
@@ -95,11 +99,27 @@ struct Ini {
 }  // namespace util
 
 // ============================================================================================
+//  i18n
+// ============================================================================================
+// Locale files live under CookieTrainer\locales. English is the complete fallback locale; a selected
+// locale may override any fixed UI string or dynamic display name without changing game IDs.
+namespace i18n {
+bool load();
+bool setLanguage(const std::string& language);
+const std::string& language();
+std::vector<std::string> languages();
+std::string tr(std::string_view source);
+std::string name(const char* domain, std::string_view id, std::string_view fallback);
+std::string nameHash(const char* domain, uint32_t id, std::string_view fallback);
+}  // namespace i18n
+
+// ============================================================================================
 //  jobs: slow work runs on a second script fiber, so the menu keeps drawing while a spawn waits
 // ============================================================================================
 namespace jobs {
 bool post(const char* label, std::function<void()> fn);  // false: the queue is full (the user was told)
 bool busy();
+size_t queued();  // jobs waiting (not the one running)
 const char* current();
 void workerMain();  // script entry of the worker fiber
 }  // namespace jobs
@@ -198,6 +218,7 @@ bool isOpen();
 void refresh();  // re-run the current menu's rebuild()
 int currentMenu();
 std::string selectedLabel();  // the selected row's label on the open page ("" if none)
+int selectedToggle();         // the selected row's switch: 1 on, 0 off, -1 not a switch
 // Opens the menu at a row: the pages in `path` (menu ids from the main menu down, 0 first), with the row whose label
 // is `label` selected on the last one. Nothing is run. Takes effect at the start of the next frame.
 void goTo(const std::vector<int>& path, const std::string& label);
@@ -240,6 +261,7 @@ struct Settings {
     bool remember = false;      // Remember Toggles: options come back after a restart (keep.cpp)
     bool checkUpdates = false;  // Check for Updates at Start: asks GitHub once per start (updates.cpp)
     bool pricedown = false;     // page titles in Pricedown (CookieTrainer\pricedown letter images); off by default
+    std::string language = "en-US";  // locale file selected for the next plugin reload (Kerosene 0.10.0, xuanwoa)
     int keys[5] = {0, 0, 0, 0, 0}; // hotkeys by ui::Hotkey; 0: automatic (see hotkey())
 };
 extern Settings settings;
