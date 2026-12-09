@@ -149,6 +149,7 @@ void uiMain() {
             noclip::tick(now, dt);
             freecam::tick(now, dt);
             firstperson::tick(now);
+            keep::tick(now);
             selftest::tick(now);
             lab::tick(now);
             npc::drawHud();

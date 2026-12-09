@@ -118,6 +118,7 @@ static uint32_t pick(const char* cat, int nth = 0) {
 namespace vtrackers { bool presetHasTracker(uint32_t preset); void watch(const Vehicle& v, bool fixedVersion, const std::string& label, bool loud); }
 namespace util { int migrateFromKerosene(); }  // as in core.h
 namespace favorites { void load(); int count(); }  // as in core.h
+namespace keep { int apply(); }
 namespace metaped {  // as in cookietrainer.h (metaped.cpp)
 struct StripResult {
     bool ok = false, base = false, baseKept = true, bodyAssumed = false;
@@ -1229,6 +1230,20 @@ int main() {
     FILE* sf = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); int acc = -1;
     if (sf) { while (fgets(buf, sizeof buf, sf)) if (strncmp(buf, "accent=", 7) == 0) acc = atoi(buf + 7); fclose(sf); }
     CHECK(acc == (ui::kDefaultTheme + 1) % ui::themeCount(), "settings.ini has the theme one step after the default (%d)", acc);
+    printf("== Remember Toggles: saved, and put back through the row's own handler\n");
+    { CHECK(selectRow("Remember Toggles"), "found Remember Toggles"); tap(VK_RETURN); frames(2);
+      tap(VK_BACK); frames(3);
+      CHECK(open("Player") && selectRow("God Mode"), "Player > God Mode"); tap(VK_RETURN); frames(150);
+      auto iniHas = [&](const char* line) { FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "r"); bool hit = false;
+          if (f) { while (fgets(buf, sizeof buf, f)) if (strncmp(buf, line, strlen(line)) == 0) hit = true; fclose(f); } return hit; };
+      CHECK(iniHas("keep.Player>God Mode=1") && iniHas("remember_toggles=1"), "settings.ini keeps God Mode on");
+      CHECK(!iniHas("keep.Movement>Noclip=") && !iniHas("keep.Player>Freeze Player="), "noclip and freeze are never kept");
+      tap(VK_RETURN); frames(2);  // God Mode off, put back before the next save
+      const double t = g_simTime; const int n = keep::apply();
+      CHECK(n >= 1 && loggedSince("keep: Player > God Mode = 1", t) == 1, "on the next start God Mode is switched back on (%d option%s)", n, n == 1 ? "" : "s");
+      tap(VK_RETURN); frames(150);  // off again, and saved off
+      CHECK(iniHas("keep.Player>God Mode=0"), "and switched off, it's kept off");
+      tap(VK_BACK); frames(3); CHECK(open("Menu Settings"), "back in Menu Settings"); }
     CHECK(open("Diagnostics"), "opened Diagnostics");
     shot("10_diagnostics");
 

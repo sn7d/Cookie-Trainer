@@ -230,6 +230,13 @@ void off();                   // switch off at once
 void recoverAfterReload();
 }  // namespace noclip
 // First Person: the game's own first-person view (firstperson.cpp). Build 1.0.2.1 only, checked and guarded.
+// Remember Toggles: switches, sliders and choices saved in settings.ini and put back at start (keep.cpp).
+namespace keep {
+void tick(double now);  // puts them back once (5 s after your character exists), then saves changes every 2 s
+int apply();            // put the saved values back now (Profiles); returns how many changed
+void save();            // write the current values now (only while Remember Toggles is on)
+int count();            // how many options can be remembered
+}  // namespace keep
 // Search Menu: find any option by name and jump to it (search.cpp).
 namespace search {
 int buildMenu();   // the results page

@@ -57,6 +57,7 @@ void load() {
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
     s.experimental = ini.geti("experimental", s.experimental) != 0;
+    s.remember = ini.geti("remember_toggles", s.remember) != 0;
     for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
         const ui::Hotkey h = ui::Hotkey(i);
         const std::string v = util::lower(util::trim(ini.get(ui::hotkeyIniKey(h), "auto")));
@@ -95,6 +96,7 @@ void save() {
     ini.seti("pricedown_headings", s.pricedown);
     ini.setf("text_nudge", s.textNudge);
     ini.seti("experimental", s.experimental);
+    ini.seti("remember_toggles", s.remember);
     for (int i = 0; i < int(ui::Hotkey::Count); ++i)
         ini.set(ui::hotkeyIniKey(ui::Hotkey(i)), s.keys[i] ? ui::keyName(s.keys[i]) : std::string("auto"));
     ini.save(path(), "# Cookie Trainer settings (written by the menu; safe to edit while the game is closed)\n"
@@ -124,6 +126,11 @@ int buildMenu() {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");
         })
+        .toggle("Remember Toggles", &s.remember, "Your options come back as you left them the next time you play: god mode, "
+                "vehicle and weapon options, ESP, field of view and the rest. Saved in settings.ini within 2 s of a change; "
+                "put back 5 s after your character appears. Never brought back: noclip, freecam, Ghost, freeze, riot, the "
+                "world and time settings, the wardrobe and the mission rows.", [] { save(); keep::save(); })
+        .val([] { return util::fmt("%d options", keep::count()); })
         .toggle("Show Logo Banner", &s.showLogo, "The Cookie Trainer banner (CookieTrainer\\banner.png) in the header, or the drawn wordmark.", persist)
         .toggle("Snow", &s.snow, "Falling snow in the banner on the Christmas theme (and custom themes with snow=1). Off: the menu is completely still while you aren't moving through it.", persist)
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)

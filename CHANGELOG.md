@@ -16,6 +16,12 @@ Added
   description has it, with where it is (Player > God Mode). Picking one opens its page with the option selected;
   nothing is switched on. Long model lists (vehicles, peds, locations, wardrobe) have their own search and are left
   out.
+- **Remember Toggles** (Menu Settings, off by default): your options come back as you left them the next time you play,
+  about 180 of them (god mode, wanted level, movement, weapon, vehicle spawner and vehicle options, bodyguards, field of
+  view, every ESP, radar, crosshair and info panel setting). They're saved in `settings.ini` (`keep.<page>><option>`)
+  within 2 s of a change and put back 5 s after your character appears, through each option's own switch. Never
+  brought back: noclip, freecam, Ghost, freeze, riot, world, time and weather settings, the wardrobe and the mission
+  rows. Experimental options only come back while Experimental Options is on.
 
 Fixed
 - **Custom Field of View lagged behind the camera** (Camera & Freecam). It copied the game's camera into a second
