@@ -111,7 +111,9 @@ void save() {
     ini.save(path(), "# Kerosene settings (written by the menu; safe to edit while the game is closed)\n"
                      "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key): F1-F12, Home, End, Page Up, Page Down, Delete,\n"
                      "# Num *, Num /, Num -, Num +, Scroll Lock, Pause, or auto (F7/F8/F9/F11/F5; F6/F10/F9/F11/F5 under darner;\n"
-                     "# F5/F8/F4/F11/F12 under larp). Not the emulator's own keys: darner F1-F3/F7/F8, larp F6/F7/F9/F10 (and F2).\n");
+                     "# F4/F3/F1/F11/F12 under larp; F5/F8/Home/F11/F12 under Nerr; F4/F2/Home/F11/End under MiniXS;\n"
+                     "# F4/F3/F2/F11/F12 under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
+                     "# Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F5-F10.\n");
 }
 
 int buildMenu() {
@@ -245,7 +247,8 @@ int buildMenu() {
                 });
         }
         m.action("Reset Hotkeys", "Back to automatic: F7 / F8 / F9 / F11 / F5 under VIctory, F6 / F10 / F9 / F11 / F5 under darner (it uses F7 and F8), "
-                 "F5 / F8 / F4 / F11 / F12 under larp (it uses F6, F7, F9 and F10).", [] {
+                 "F4 / F3 / F1 / F11 / F12 under larp (it uses F5 to F10), F5 / F8 / Home / F11 / F12 under Nerr, "
+                 "F4 / F2 / Home / F11 / End under MiniXS, and F4 / F3 / F2 / F11 / F12 under Vodka.", [] {
                 for (int& k : ui::settings.keys) k = 0;
                 save();
                 util::notify("Hotkeys reset: %s / %s / %s / %s / %s", ui::keyName(ui::hotkey(ui::Hotkey::Menu)).c_str(),
@@ -255,8 +258,9 @@ int buildMenu() {
             })
             .info("Pad", "On a pad the menu opens with RB + d-pad left (R1 + left on PlayStation). Not changeable.",
                   [] { return std::string("RB + Left"); })
-            .info("Emulator", "The automatic keys depend on it: darner uses F1-F3, F7 and F8 for its own menus; larp F6 (mouse), "
-                  "F7 (first person), F9 and F10 (GIMZZY's build F2 too). Those keys can't be hotkeys.",
+            .info("Emulator", "The automatic keys depend on it: darner uses F1-F3, F7 and F8 for its own menus; larp F5 (force on foot), F6 (mouse), "
+                  "F7 (first person), F8 (camera auto-center), F9 and F10 (GIMZZY's build F2 too); Nerr F1-F4, F6, F7, F9 and F10; "
+                  "MiniXS F1, F3, F5-F8, F10 and F12; Vodka F5 to F10 (on foot, cursor, first person, camera, HUD, menu). Those keys can't be hotkeys.",
                   [] { return std::string(ui::layerName()); });
     };
 
@@ -294,7 +298,7 @@ int buildMenu() {
     };
 
     ui::get(about)
-        .info("Kerosene", "A story-mode menu for GTA VI under VIctory, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
+        .info("Kerosene", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" KEROSENE_VERSION_STRING); })
         .info("Target", "", [] { return std::string(KEROSENE_GAME_BUILD_STR); })
         .info("ViceHook", "Script hook, overlay and spawn calls: github.com/0x000NULL/vicehook (MIT).")
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
@@ -305,7 +309,24 @@ int buildMenu() {
         .info("No Ragdoll", "Holding against explosions, and the high-fall recovery: lemonteaau (github.com/lemonteaau), pull request #16.")
         .info("Take Off Everything", "The game's MetaPed removal routine behind it: arcalone (github.com/arcalone), issue #13.")
         .info("Addons", "The addon API, other plugins' pages under Addons: NaVAWU (github.com/NaVAWU), pull request #30.")
+        .info("Vodka and NPCs", "The Vodka port, Play as Nearest NPC, Saved Character Looks, Select Nearest Ped, Unlimited Focus and the "
+              "idea of Saved NPCs: woxa99 (github.com/woxa99), pull request #20.")
+        .info("Focus", "Refill Focus and the special-ability natives behind Unlimited Focus, checked in game: Gamen0ut (github.com/Gamen0ut), "
+              "pull request #56.")
+        .info("Fuel and No Key", "No Key Needed, Unlock (No Key), Refuel and Infinite Fuel: Gamen0ut, pull request #54, after "
+              "oakboat/gta6master and VISE (both MIT).")
+        .info("Criminal Profile", "The temperament score and its setter: lixiangwuxian (github.com/lixiangwuxian), pull request #35. "
+              "Irredeemable and the lock: Gamen0ut, pull request #55.")
+        .info("Relationship", "Set past the story's range, with a lock: Gamen0ut, pull request #57, after oakboat/gta6master (MIT).")
+        .info("Wanted and Money Locks", "The Wanted Level page, 6 stars, Lock Wanted Level, Lock Cash and Lock BuckMe: Gamen0ut, "
+              "pull request #58.")
+        .info("Reveal Map", "The game's one fog map, found in the running game: Kyuhl (github.com/Kyuhl), pull request #48.")
+        .info("Add Cash from $0", "Paying the character you control through the game's own transaction: the method from worldsmith by "
+              "worldsmithh and the worldsmith contributors (GPL-3.0-or-later), the 1.0.2.1 addresses found by woxa99. Kerosene's code is its own.")
         .info("Body Shape", "Body sliders, size, face, fit and bounce: the Modmee Character Editor by Modmee (github.com/Modmee), built on the research of KLVS and Z-ROX; body control names from SixNG by holdmysocks.")
+        .info("Hotkeys under larp", "The menu off larp's F5 and F8, and keys of their own for Nerr and MiniXS: Marek-Codex (github.com/Marek-Codex), pull request #49.")
+        .info("Vehicle Mods", "Live custom paint from the game's own paint catalog, and nitrous: Marek-Codex, pull request #23, after VISE by letilav0 (MIT).")
+        .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Kerosene never touches online play.");
     return id;
 }

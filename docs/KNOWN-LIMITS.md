@@ -3,8 +3,12 @@
 These need a native function GTA VI 1.0.2.1 doesn't have, or one nobody has found yet. The rows are in the menu,
 marked **N/A**, and say what to use instead.
 
-- Custom RGB vehicle paint, liveries and part upgrades (engine power and top speed work). The mod shop's own script
-  fits them, and the game ignores the same calls from a plugin outside the shop.
+- Liveries and part upgrades (engine power and top speed work). Custom paint and nitrous are in Vehicle Mods since
+  0.10.2: they fit the game's own mod items with the four-cell fit (vehicle, item, false). Paint is matched to the
+  nearest of the game's own paints (about 4,000 in 1.0.2.1), so an exact RGB value can land a shade off. A vehicle with
+  no mod component (some can't be modded) ignores the calls: the menu says so. Performance parts are items of each
+  model's own kit, still to be mapped. Unlimited Nitrous is EXP: its natives come from VISE's static research, not yet
+  checked in game here.
 - Wardrobe for NPCs, spawned peds and models you became (0.10.0, EXP, build 1.0.2.1 only): NPC Inspector > Clothing, Peds >
   Spawner > Clothing and the Wardrobe while you're a model work on the ped's live look through the game's own loader.
   The catalog is Jason's and Lucia's: a piece made for another body may not show (the notification says so). The game
@@ -56,10 +60,64 @@ marked **N/A**, and say what to use instead.
   EXP) checks twice a second and takes the clothes off again; it is session only and switches itself off when you dress.
 - Cash is EXP and for game build 1.0.2.1 only: Player > Add Cash / Set Cash change the wallet through the game's own
   inventory code (not a native), so they switch themselves off on any other build. The game's own cash display shows
-  the new amount the next time it shows cash (a shop or a purchase); the wallet holds at most $20,000 (the game's own limit, above it the shops reject purchases), and you
-  need at least $1 in your wallet first (the game removes an empty cash item). Add BuckMe raises your BuckMe bank account (up to $999,999,999) the same way; Set BuckMe is greyed out because it doesn't work reliably yet. See `research\cash\NOTES.md`.
+  the new amount the next time it shows cash (a shop or a purchase); the wallet holds at most $20,000 (the game's own limit, above it the shops reject purchases), and Set
+  Cash needs at least $1 in your wallet first (the game removes an empty cash item): Add Cash (0.10.1) works from $0, as
+  it pays through the game's own transaction, and pays the character you control (an NPC without a wallet of its own
+  can't take cash). Add BuckMe raises your BuckMe bank account (up to $999,999,999) the same way; Set BuckMe is greyed out because it doesn't work reliably yet. See `research\cash\NOTES.md`.
 - larp only: larp itself can stop with "GPU device removed" after a while (its own GPU work fails). The fix is
   the NVIDIA driver setting 0x001abc0f (GIMZZY's play.cmd offers to set it; for plain larp the CNF announcement has the NVIDIA Profile Inspector steps). See `research\larp\NOTES.md`.
+- Nerr (0.10.1): Kerosene runs there as under larp (it is larp's program, `runtime\bin\larp.exe`). Since 0.10.2 it has
+  keys of its own (menu F5, clean recording F8, Ghost Observer Home), since Nerr keeps F1 to F4, F7 and F9; Nerr's larp
+  showed no force on-foot key (checked 2026-12-10). If a later Nerr adds one on F5, move the menu in Menu Settings >
+  Hotkeys. Nerr's own "Load local DLL and ASI mods" setting must stay off:
+  Kerosene starts through its loader (`runtime\bin\xinput1_4.dll`), and Nerr's could load it a second time. With
+  Menyoo on, Menyoo keeps F7. Tested in game on Nerr 4.0 r5 (menu, noclip, wardrobe, model change, vehicle spawning).
+- Controllers (0.10.2): Kerosene reads Xbox pads (through ViceHook's XInput), PlayStation pads (DualShock 4, DualSense,
+  DualSense Edge) and Switch Pro pads (8BitDo in Switch mode too) for the menu itself, USB or Bluetooth. Other
+  DirectInput pads (a generic USB pad, an 8BitDo in D-input mode) reach the menu only through a layer that reads them
+  with `SDL3.dll` (larp and its forks). A pad hidden by HidHide reaches it only as the Xbox pad DS4Windows makes of it.
+- bandaid (0.10.2) is supported from its README, not tried in game: the loader beside `target\release\bandaid.exe`
+  assumes bandaid loads `xinput1_4.dll` from its own folder as larp and Vodka do, and ViceHook finds the game in it as
+  in larp. If the menu doesn't open there, send `target\release\mods\ViceHook.log` (or say there's no
+  `ViceHookLoader.log` in that mods folder: then bandaid didn't load the loader). A `cargo clean` deletes Kerosene.
+- darner v2026.12.08.01 and newer load the mods folder only with `DARNER_MODS=1` in `darner-settings.txt` (issue #60).
+  `install.bat` adds it to darner's home (`%LOCALAPPDATA%\darner`, the DARNER FOLDER picked in darner's F1 menu, or
+  `DARNER_HOME`), which is where darner.exe reads it wherever darner.exe itself is. A darner update that resets its
+  settings can take it out again: Kerosene then doesn't load at all, so it can't tell you; run `install.bat` again or add
+  the line by hand. darner's source / script folder (the one with `.darner-root` and `Play-Darner.cmd`) applies a
+  `darner-settings.txt` of its own at every start: `install.bat "<that folder>"` adds the line there too; the installer
+  doesn't search for such folders by itself. A Windows environment variable doesn't work.
+- Keyboard with the menu open (0.10.2): only the menu's keys are kept from the game, through the layer's own keyboard
+  imports (GetAsyncKeyState, GetKeyState, GetKeyboardState, GetRawInputData in its .exe, the DLLs beside it and the game
+  image) and the game's GameInput keyboard reading. A layer that reads the keyboard some other way could still see the
+  arrows and Enter while you work the menu; if none of its keyboard imports is found at all, the menu keeps the whole
+  keyboard from the game, as before (Kerosene's log says which: `keyboard:` lines). `menu_keys_only=0` keeps it whole anyway.
+- W and S in a vehicle (0.10.2): where the layer leaves them out, Kerosene adds full throttle or brake through the
+  game's GameInput pad reading; it has no half throttle, and a layer that has no stand-in pad at all (the game reading
+  the keyboard itself) gets nothing added. A layer that made W the left stick still also pushes the stick, so in an
+  aircraft W pitches the nose as well as adding throttle (the layer's mapping, not Kerosene's).
+- Controllers in the game (0.10.2): a pad the layer doesn't read is shown to it as an Xbox pad (XInput slot 1), so its
+  in-game prompts are Xbox ones, and rumble and the light bar aren't passed on to the pad yet (the game's rumble is
+  accepted and dropped). Kerosene decides once per run, from what the layer's GameInput hands the game while you press
+  buttons with the menu closed; a layer that reads the pad only some of the time (a hot-plugged pad it picks up later)
+  could get it twice for that run: `pad_emulation=0` in `settings.ini` turns the emulation off. It needs the layer to
+  read pads through XInput imports (VIctory, foxhound, Ocean Drive, darner do) and the game's GameInput to be found.
+  `SDL3.dll` goes only into a larp that has none, so a larp build that ships an old one keeps it.
+- MiniXS (0.10.2): Kerosene's menu is on F4 there (clean recording F2, Ghost Observer Home, First Person End): MiniXS
+  keeps F1 and F10 (its menu), F3 (its panel), F5 (force on-foot), F6, F7, F8 and F12 (read in its source). Its mods
+  folder is `%LOCALAPPDATA%\larp\mods`. Works in game (0.10.2).
+- Vodka (0.10.1): Kerosene keeps off Vodka's F5 to F10, so the menu is on F4 there (Ghost Observer F2, clean recording
+  F3, First Person F12). Vodka has no `bin` folder: the loader must be beside `vodka.exe`, and one copied into a `bin`
+  folder there does nothing. Vodka's own first person (F7) and Kerosene's are the same view: use one of the two. Works
+  in game under Vodka (2026-12-09; the port is woxa99's, pull request #20).
+- Play as Nearest NPC (0.10.1) works through the Model Changer's control switch, so it shares its limits: it doesn't
+  check for a mission or a cutscene (the guesses for those in the pull request were left out). It only takes the
+  street's own people (population types 1-5) and peds you spawned: taking the prison prologue's inmates (type 8)
+  crashed the game, so in a story scene it finds nobody to take, and Copy Nearest NPC becomes a copy of them instead. It won't take story characters, your bodyguards, animals or anyone in a vehicle,
+  and won't start while you're in a vehicle. Saved NPCs save what a ped wears through the Wardrobe; for a model with
+  looks (the prison's m_int_prolo_f_00 has 72) the first save learns the model's loaded looks on a hidden ped (a few
+  seconds, once, kept in look_items.ini) and picks the look holding the ped's clothes, or the closest one; a ped
+  dressed in pieces from several looks comes back in that closest look.
 - World: Clear Area clears with Kerosene's own deletion and works; its **Spare Story Missions** check (by the game's
   population type) and the game's own `CLEAR_AREA` flags aren't confirmed in game yet, and Traffic / Pedestrian Density,
   Peds Flee, No Random Police and Gravity are EXP (never checked in game). Density changes how many *new* cars and
@@ -67,8 +125,14 @@ marked **N/A**, and say what to use instead.
 - Teleports onto water (rivers, canals, the sea) ask the game for the water height (GET_WATER_HEIGHT_NO_WAVES), not
   checked in game yet. Without an answer you land on the river bed (and swim up), or at sea level where the ground is
   below it. Interiors still land on the building (often the roof) until their spot is fixed.
-- Revealing the map (World > Reveal Map): the fog reveal native needs a fog-map hash and none tried works; the game
-  clears the fog itself, so its scripts don't show the hash. See `research\map\NOTES.md`.
+- Reveal Map (World, 0.10.1) can't be undone: the cleared fog is kept in your save, and the game can only fog the whole
+  map again (places you explored yourself too), so the row asks for a second press. See `research\map\NOTES.md`.
+- Relationship (Player, 0.10.1) can only be set on game build 1.0.2.1 (it widens the range the story allows in the
+  game's memory for the call); elsewhere the page shows the value. Criminal Profile's Irredeemable is the game's
+  "permanent" state; Kerosene takes it away again, and it was tested on a throwaway save, so try it on one first.
+- Lock Cash keeps your story character's wallet, not an NPC's you play as. Lock BuckMe only tops the balance back up
+  (Set BuckMe isn't reliable yet). 6 stars needs Never Wanted off; Clear Wanted Level during a chase may only drop a
+  star while the police still have the crime (Never Wanted ends it).
 - Full screen: ViceHook draws the menu in its own see-through window over the game. Up to 0.9.2 it picked the game's
   window once at start, and the menu could stay hidden in larp's full screen; the ViceHook shipped with 0.10.0 covers
   whichever game window is in front, on any monitor and scaling (checked in full screen on LarpCity 1.2.5 rc1 at
