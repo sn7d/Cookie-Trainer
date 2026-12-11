@@ -691,7 +691,6 @@ void testImpact(int mode) {
 }
 
 // lab: wfit HASH MODE (0 keep, 1 swap, 2 store, 3 swap removing) and carry [on|off]
-bool giveTo(const Ped& p, uint32_t w, bool equip) { return give(p, w, equip); }
 std::string giveWithFit(uint32_t w, int mode) {
     Ped p = game::me();
     const bool before = has(p, w);

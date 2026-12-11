@@ -69,25 +69,6 @@ void become(uint64_t key, const std::string& label) {
     });
 }
 
-// Tung Tung Tung Sahur (the meme: a wooden figure with a baseball bat). The game has no such model, so the Model
-// Changer builds the closest thing it has: the male shop mannequin (a smooth, faceless figure) with a bat in hand.
-constexpr const char* kSahurModel = "shops_m_mannequin";
-const uint32_t kSahurBats[] = {0x185AE7B8u, 0x29E48687u, 0xA856495Au};  // Baseball Bat (two), else the Aluminum Bat
-
-void becomeSahur() {
-    jobs::post("Changing model to Tung Tung Tung Sahur", [] {
-        const uint64_t key = util::modelKey(kSahurModel);
-        if (!game::modelIsPed(key)) return util::notify("Tung Tung Tung Sahur needs the shop mannequin, and this game build rejects it");
-        if (!game::setPlayerModel(key)) return util::notify("The game didn't switch to Tung Tung Tung Sahur (ViceHook.log)");
-        Ped me = game::me();
-        bool armed = false;
-        for (uint32_t bat : kSahurBats)
-            if ((armed = weapons::giveTo(me, bat, true))) break;
-        util::log("sahur: became %s (key 0x%016llX), bat %s", kSahurModel, (unsigned long long)key, armed ? "in hand" : "not given");
-        util::notify(armed ? "Tung tung tung tung tung tung tung tung tung Sahur!" : "You are Tung Tung Tung Sahur, but the game gave you no bat");
-    });
-}
-
 void pruneSpawned() {
     g_spawned.erase(std::remove_if(g_spawned.begin(), g_spawned.end(), [](const Ped& p) { return !game::exists(p); }), g_spawned.end());
 }
@@ -365,7 +346,6 @@ int buildMenu() {
     };
 
     ui::get(changer).rebuild = [fillCategories](ui::Menu& m) {
-        m.action("Tung Tung Tung Sahur", "Become Tung Tung Tung Sahur: the game's shop mannequin with a baseball bat in hand.", [] { becomeSahur(); });
         fillCategories(m, false);
     };
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
