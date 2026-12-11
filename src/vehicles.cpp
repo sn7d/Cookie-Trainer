@@ -52,7 +52,6 @@ int g_topSpeed = 0;    // percent added (MODIFY_VEHICLE_TOP_SPEED)
 double g_nextSlow = 0;
 const float kPower[] = {1.0f, 1.5f, 2.0f, 3.0f, 5.0f, 10.0f, 25.0f, 50.0f};
 const char* const kPowerNames[] = {"x1 (stock)", "x1.5", "x2", "x3", "x5", "x10", "x25", "x50"};
-int g_rgb[6] = {255, 62, 165, 46, 230, 255};  // primary R G B, secondary R G B (kept for when a setter exists)
 // Appearance: held on the vehicle you're in (put on again when you get into another one).
 int g_lights = 0;      // 0 the game's, 1 always off, 2 always on (SET_VEHICLE_LIGHTS)
 int g_indicators = 0;  // 0 off, 1 left, 2 right, 3 hazards
@@ -455,6 +454,9 @@ void spawnNow(uint64_t key, const std::string& label0, const std::string& setup)
     // No trackers (0.9.2): many factory presets fit one, and so does every police preset. Taken off over the next
     // frames (vtrackers::tick); a plain spawn may be put on a tracker-free preset, a police / captured version keeps its own.
     if (vtrackers::enabled()) vtrackers::watch(v, !setup.empty(), label);
+    // No Key Needed (0.10.1): unlocked and its immobilizer cleared on the UI fiber (vnokey::tick), so it starts without
+    // the Key Cloner.
+    if (vnokey::enabled()) vnokey::watch(v);
     g_last = v;
     g_lastName = label;
 
@@ -860,6 +862,9 @@ int buildSpawner() {
                     "with the game's own remove call and checked again 1.5 s and 5 s later. If it won't come off, a plain "
                     "spawn gets one of its model's tracker-free presets (paint and trim can differ); a police version keeps its "
                     "look. Vehicle Options > Remove Tracker does it for the car you're in."))
+            .toggle("No Key Needed", &vnokey::enabled(), "Every vehicle you spawn starts without the Key Cloner, at any point "
+                    "in the story: no \"Clone Key\", the engine starts. Cookie Trainer unlocks it and clears its immobilizer as it "
+                    "appears (and again 1 s and 4 s later). Vehicle Options > Unlock (No Key) does it for the car you're in.")
             .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
                      "Spawning one more deletes the oldest (never the one you're in).")
             .action("Delete Last Spawned", "Remove the last vehicle you spawned.", [] {
@@ -1016,19 +1021,7 @@ int buildAppearance() {
         .action("Roll Up Windows", "Raises every side window.", [] {
             Vehicle v = needVehicle();
             if (v.valid()) for (int w = 0; w < 4; ++w) VEHICLE::ROLL_UP_WINDOW(v, w);
-        }).exp()
-        // ---- Custom paint: N/A. It goes through the mod shop's own script (item database), see Apply Custom Paint. ----
-        .integer("Primary Red", &g_rgb[0], 0, 255, 5, "%d", "Custom main body colour (red).").na()
-        .integer("Primary Green", &g_rgb[1], 0, 255, 5, "%d", "Custom main body colour (green).").na()
-        .integer("Primary Blue", &g_rgb[2], 0, 255, 5, "%d", "Custom main body colour (blue).").na()
-        .integer("Secondary Red", &g_rgb[3], 0, 255, 5, "%d", "Custom second colour (red).").na()
-        .integer("Secondary Green", &g_rgb[4], 0, 255, 5, "%d", "Custom second colour (green).").na()
-        .integer("Secondary Blue", &g_rgb[5], 0, 255, 5, "%d", "Custom second colour (blue).").na()
-        .action("Apply Custom Paint",
-                "Not possible yet: GTA VI 1.0.2.1 has no colour setter like GTA V's. Paint is an item that the mod shop's own "
-                "script fits, and the game ignores the call from a plugin outside the shop. Next Paint & Trim above changes "
-                "the colour with the game's own factory finishes.",
-                {}).na();
+        }).exp();
     return id;
 }
 
@@ -1288,9 +1281,11 @@ int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
     const int speedo = speedometer::buildMenu();
     const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage(), drive = buildAutoDrive(), shops = buildShops();
+    const int mods = vcustom::buildMenu();  // Vehicle Mods (Kerosene 0.10.2): Marek-Codex, Kerosene pull request #23
     ui::get(id)
         .link("Performance", perf, "Engine and speed: engine power, top speed, a speed boost, an instant stop.")
-        .link("Appearance", look, "How the car looks: paint and trim, dirt, headlights, indicators, doors and windows.")
+        .link("Appearance", look, "How the car looks: factory paint and trim, dirt, headlights, indicators, doors and windows.")
+        .link("Vehicle Mods", mods, "Custom paint in any colour, live as you pick it, and nitrous (unlimited too).")
         .link("Damage & Repair", dmg, "Repair it, make it indestructible, choose what can't break, or wreck it on purpose.")
         .link("Auto-Drive", drive, "Let your character drive you to the waypoint, or just cruise around (EXP).")
         .val([] { return std::string(g_drive == DRIVE_OFF ? "" : "On"); })
@@ -1313,6 +1308,31 @@ int buildOptions() {
             if (now >= s_next || v != s_v) { s_next = now + 0.5; s_v = v; s_text = vtrackers::status(v); }
             return s_text;
         })
+        .action("Unlock (No Key)", "Lets you start the car you're in without the Key Cloner: unlocks it and clears its "
+                "immobilizer, so \"Clone Key\" goes away and the engine starts. Works on any car, at any point in the story.", [] {
+            Vehicle v = needVehicle();
+            if (!v.valid()) return;
+            if (!vnokey::supported()) return util::notify("Unlock needs natives this game build doesn't have");
+            vnokey::unlock(v);
+            util::notify("Unlocked: no key needed");
+        })
+        .action("Refuel", "Fills the tank of the vehicle you're in. The value shows the fuel in it now, as the game counts it.", [] {
+            Vehicle v = needVehicle();
+            if (!v.valid()) return;
+            if (!vfuel::refuel(v)) return util::notify("Refuel needs a native this game build doesn't have");
+            util::notify("Refuelled");
+        })
+        .val([] {
+            static double s_next = 0;
+            static Vehicle s_v;
+            static std::string s_text;
+            const double now = util::now();
+            const Vehicle v = game::vehicle();
+            if (now >= s_next || v != s_v) { s_next = now + 0.5; s_v = v; s_text = vfuel::status(v); }
+            return s_text;
+        })
+        .toggle("Infinite Fuel", &vfuel::infinite(), "The vehicle you're in never runs out of fuel: its tank is kept full "
+                "(any vehicle you get into while this is on). Switch it off and it burns fuel again from where it is.")
         .action("Flip Upright", "Puts the vehicle back on its wheels, facing the same way.", [] {
             Vehicle v = needVehicle();
             if (!v.valid()) return;
@@ -1331,6 +1351,9 @@ int buildOptions() {
 void tick(double now) {
     vtrackers::tick(now);
     driveTick(now);
+    vnokey::tick(now);
+    vfuel::tick(now);
+    vcustom::tick(now);
     // A vehicle that sinks through the ground in its first second is put back where it was made, once.
     for (size_t i = 0; i < g_watch.size();) {
         Watch& w = g_watch[i];

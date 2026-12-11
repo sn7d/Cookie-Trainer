@@ -6,7 +6,14 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and controller &nbsp;·&nbsp; v1.1.0-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.2.0-alpha
+</p>
+
+<p align="center">
+  <a href="https://github.com/sn7d/Cookie-Trainer/releases"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="docs/FEATURES.md">All features</a> &nbsp;·&nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 <p align="center">
@@ -14,7 +21,12 @@
 </p>
 
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
-(CNF, GIMZZY's build, larp-amd). It's offline only and never touches online play.
+(CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, bandaid). It's offline only and never touches online play.
+
+**New in 1.2.0:** everything from Kerosene 0.10.1 and 0.10.2. Custom paint in any colour and nitrous, play as any NPC
+and save NPCs, fuel and keyless cars, Criminal Profile and Relationship, six wanted stars and money locks, every
+controller in the menu (PlayStation and Switch Pro too), WASD with the menu open, and `update.bat` to update in one
+click. Details and credits: [CHANGELOG.md](CHANGELOG.md).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -26,18 +38,18 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 | Section | What you can do |
 |---|---|
 | ⭐ **Favorites** | Star any row with Space (X on a pad) and it lands here, kept between sessions. Starred cars, peds and places work straight from this page. |
-| **Player** | God mode, invisibility, freeze, heal, no ragdoll. |
-| **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account (EXP). |
-| **Wanted Level** | Never wanted, police ignore you, clear your stars or set exactly how many you have. |
-| **Movement** | Noclip, run speed up to 5x, unlimited stamina. |
+| **Player** | God mode, invisibility, freeze, heal, no ragdoll, Criminal Profile and Relationship (with locks). |
+| **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). |
+| **Wanted Level** | Never wanted, police ignore you, clear your stars, set exactly how many you have (up to 6) or lock them. |
+| **Movement** | Noclip, run speed up to 5x, unlimited stamina and unlimited Focus. |
 | **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
-| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker. |
-| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break). **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
+| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker, and can skip the key. |
+| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
 | **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, Character Looks, Body Shape (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
-| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer (animals can attack, jump and fly). |
+| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. |
 | **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
 | **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
 | **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
@@ -68,21 +80,23 @@ Addons**, on the [releases page](https://github.com/sn7d/Cookie-Trainer/releases
 
 ## Install
 
-**Requirements:** Windows 10/11 x64, one of the emulators above, GTA VI 1.0.2.1. No administrator rights or network
-access needed.
+**Requirements:** Windows 10/11 x64, one of the emulators above, GTA VI 1.0.2.1. No administrator rights needed, and
+no network except for `update.bat`.
 
 | Package | Emulators | Contents |
 |---|---|---|
 | `CookieTrainer-<version>-victory-darner.zip` | VIctory, foxhound, Ocean Drive, darner | `mods\ViceHook.dll`, `mods\CookieTrainer.asi`, `mods\CookieTrainer\` |
-| `CookieTrainer-<version>-larp.zip` | larp (CNF), GIMZZY's build, larp-amd | the above, plus the `bin\xinput1_4.dll` proxy loader |
+| `CookieTrainer-<version>-larp.zip` | larp (CNF), GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, bandaid | the above, plus the `bin\xinput1_4.dll` proxy loader and SDL 3 for pads |
 
 Download from [Releases](https://github.com/sn7d/Cookie-Trainer/releases), or build from source (see
 [Building from source](#building-from-source)).
 
-**Automated (recommended):** close the game, extract the archive and run `install.bat`. It locates the emulator's
-mods directory, copies the files, moves any second menu or ViceHook copy (including `Kerosene.asi`) out so exactly one
-loads, and backs up everything it replaces to `CookieTrainer-backup`. Re-run it to update. It's a plain batch script,
-open to review.
+**Automated (recommended):** close the game, extract the archive and run `install.bat`. It asks one question (find
+the game for you, or use a folder you give it), locates the emulator's mods directory, copies the files, moves any second menu or ViceHook copy (including `Kerosene.asi`) out so exactly one
+loads, and backs up everything it replaces to `CookieTrainer-backup`. It's a plain batch script, open to review.
+
+**Updating:** close the game and double-click `update.bat` (in the `CookieTrainer` folder of your install). It gets the
+newest release from GitHub, checks it against the release's SHA-256 list and keeps your settings.
 
 **Manual:** copy the package's `mods` directory contents into the emulator's mods directory:
 
@@ -106,28 +120,29 @@ Start the game. A notification says **"Cookie Trainer ... ready"** and names the
 |---|---|
 | VIctory, foxhound, Ocean Drive | **F7** |
 | darner | **F6** (darner uses F7 itself) |
-| larp and its forks | **F5** (larp uses F7 for its first-person view) |
-| Any, with a controller | **RB + d-pad left** (PlayStation: R1 + left) |
+| larp, Vodka, MiniXS, bandaid | **F4** (larp keeps F5, F7 and F8 for itself) |
+| Nerr | **F5** (Nerr uses F1 to F4) |
+| Any, with a controller | **RB + d-pad left** (PlayStation: R1 + left). Xbox, PlayStation and Switch Pro pads all work. |
 
 The bundled ViceHook draws the menu over larp's full screen; an exclusive full screen would still hide it.
-Ocean Drive doesn't detect a PlayStation pad on its own, so start DS4Windows or Steam Input first.
 
 ## Controls
 
 | | Keyboard | Controller |
 |---|---|---|
-| Open / close | F7 (F6 darner, F5 larp) | RB + d-pad left |
-| Move | Up / Down | d-pad |
-| Change a value, page a long list | Left / Right | d-pad left / right |
+| Open / close | F7 (F6 darner, F4 larp) | RB + d-pad left |
+| Move | Up / Down (or W / S) | d-pad |
+| Change a value, page a long list | Left / Right (or A / D) | d-pad left / right |
 | Select | Enter | A (cross) |
 | Back | Backspace | B (circle) |
 | Star a row for Favorites | Space | X (square) |
-| Ghost Observer | F9 (F4 under larp) | |
+| Ghost Observer | F9 (F1 under larp) | |
 | Noclip | F11 | |
 | First Person | F5 (F12 under larp) | |
-| Clean Recording Mode | F8 (F10 under darner) | |
+| Clean Recording Mode | F8 (F10 under darner, F3 under larp) | |
 
-Hotkeys can be changed in **Menu Settings > Hotkeys** (stored in `CookieTrainer\settings.ini`). Text prompts (names,
+Nerr, Vodka and MiniXS have their own keys, listed in the larp zip's `INSTALL.txt`. Hotkeys can be changed in
+**Menu Settings > Hotkeys** (stored in `CookieTrainer\settings.ini`). Text prompts (names,
 searches, coordinates): type, then press Enter to save or Esc to cancel.
 
 Rows can carry a badge:
@@ -148,7 +163,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0-alpha merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1 and 0.10.2 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -156,6 +171,13 @@ Rows can carry a badge:
   [dschmidt10](https://github.com/dschmidt10) (Character Looks, after [Sweet-Victory](https://github.com/Sweet-Victory)'s
   protagonist swap mod), [lemonteaau](https://github.com/lemonteaau) (No Ragdoll) and
   [arcalone](https://github.com/arcalone) (Take Off Everything).
+- From Kerosene 0.10.1 and 0.10.2: [ACDevkit](https://github.com/ACDevkit) (every controller, WASD, the updater),
+  [Marek-Codex](https://github.com/Marek-Codex) (Vehicle Mods, larp hotkeys), [letilav0](https://github.com/letilav0)
+  (the VISE research behind both), [woxa99](https://github.com/woxa99) (Play as Nearest NPC, Saved NPCs, Unlimited
+  Focus, Vodka support), [Gamen0ut](https://github.com/Gamen0ut) (fuel, No Key Needed, Refill Focus, Criminal Profile,
+  Relationship, six stars and the locks), [lixiangwuxian](https://github.com/lixiangwuxian) (Criminal Profile),
+  [Kyuhl](https://github.com/Kyuhl) (Reveal Map), and chithung666 and linivx2 (reports and a workaround). Who did
+  what, item by item: [CHANGELOG.md](CHANGELOG.md).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
