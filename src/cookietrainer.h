@@ -356,6 +356,7 @@ namespace weapons  {
 int buildMenu();
 void tick(double now);
 std::string inventory(const Ped& p);
+bool giveTo(const Ped& p, uint32_t weapon, bool equip);  // one weapon with full ammo, in hand if equip (worker fiber)
 void testImpact(int mode);
 std::string giveWithFit(uint32_t weapon, int mode);  // lab wfit: one give with an explicit landing mode (0 keep, 1 swap, 2 store)
 std::string loadoutState();                         // lab loadout: what you carry, by kind and carry class

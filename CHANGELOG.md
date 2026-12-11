@@ -8,6 +8,13 @@ release and is kept as Kerosene's own history. (Kerosene was called Vice VI up t
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
 
+## Unreleased
+
+Added
+- **Peds > Model Changer > Tung Tung Tung Sahur**: become the meme. The game has no such model, so it's the closest
+  one it has, the male shop mannequin (`shops_m_mannequin`), with a baseball bat put in your hand. Untested in game.
+  Restore Original Character takes you back.
+
 ## 1.1.0-alpha (2026-12-09)
 
 **Kerosene 0.10.0, merged.** Everything Kerosene 0.10.0-alpha added and fixed is now in Cookie Trainer, under Cookie
