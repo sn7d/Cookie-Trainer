@@ -35,9 +35,9 @@ void buildMenus() {
     const int camM = freecam::buildMenu();
     const int locs = locations::buildMenu();
     const int marks = bookmarks::buildMenu();
-    const int worldM = world::buildWorld();
-    const int visualsM = visuals::buildMenu();
     const int timeM = world::buildTime();
+    const int worldM = world::buildWorld(timeM);
+    const int visualsM = visuals::buildMenu();
     const int mission = world::buildMission();
     const int addonsM = addons::buildMenu();
     const int settingsM = settingsm::buildMenu();
@@ -58,7 +58,7 @@ void buildMenus() {
               [] { return std::string("ViceHook.log"); });
 
     ui::get(pedM).link("Animations", animsM, "Every scenario animation in the game, on you or the people around you.");
-    ui::get(camM).link("Saved Locations", marks, "Your bookmarks: save where you stand or where the freecam is, and teleport back later.");
+    ui::get(camM).link("Saved Locations", bookmarks::listMenu(), "Your bookmarks: save where you stand or where the freecam is, and teleport back later.");
     // The main menu, by what you're doing: you, your stuff, getting around, other people, the world, the menu.
     ui::get(home)
         .link("Favorites", favM, "Every option you starred, in one list. Press Space (X on a pad) on any option in the menu to add it here.")
@@ -104,6 +104,8 @@ void uiMain() {
     srand(GetTickCount());
     const int migrated = util::migrateFromKerosene();  // before anything reads the data folder
     settingsm::load();
+    keybinds::load();
+    remember::load();
     speedometer::load();
     visuals::load();
     models::load();
@@ -111,6 +113,7 @@ void uiMain() {
     locations::load();
     favorites::load();
     buildMenus();
+    remember::snapshotDefaults();  // every module has loaded its own settings: what the rows hold now is their default
 
     // One log line for the start (the notification says the same, so it isn't logged a second time).
     const uint32_t ver = getGameVersion();
@@ -120,7 +123,8 @@ void uiMain() {
     if (ver != COOKIETRAINER_GAME_BUILD)
         util::toast("Cookie Trainer v%s: untested game build %u (made for " COOKIETRAINER_GAME_BUILD_STR ")", COOKIETRAINER_VERSION_STRING, ver);
     else
-        util::toast("Cookie Trainer v%s ready: %s opens the menu (pad: RB + d-pad left)", COOKIETRAINER_VERSION_STRING, key.c_str());
+        util::toast("Cookie Trainer v%s ready: %s opens the menu (pad: %s)", COOKIETRAINER_VERSION_STRING, key.c_str(),
+                    ui::padComboName(ui::padCombo(ui::Hotkey::Menu)).c_str());
     if (migrated) util::toast("Brought over your Kerosene settings, bookmarks and outfits (%d files)", migrated);
 
     bool recovered = false;
@@ -142,23 +146,35 @@ void uiMain() {
             }
             pads::tick();       // the pad reader's log lines; the game's GameInput filter (pads.cpp)
             ui::tick(now, dt);  // input first: features below read this frame's keys
-            if (ui::keyPressed(ui::hotkey(ui::Hotkey::CleanMode)) && !ui::textInputActive() && !ui::capturingKey()) {
+            if (ui::hotkeyPressed(ui::Hotkey::CleanMode)) {
                 ui::settings.cleanMode = !ui::settings.cleanMode;
                 if (!ui::settings.cleanMode) util::notify("Clean recording mode off");
             }
+            // Reload Plugins' pad combo (0.11.0): its key is ViceHook's own, which reloads by itself.
+            if (ui::hotkeyPressed(ui::Hotkey::ReloadPlugins)) {
+                util::log("hotkeys: Reload Plugins (pad)");
+                if (!ui::vhReload())
+                    util::notify("This ViceHook.dll can't reload on a pad combo: install Kerosene 0.11.0's ViceHook.dll (update.bat)");
+            }
+            keybinds::tick(now);  // Key Bindings (0.11.0): after the menu, which had this frame's keys first
+            bookmarks::tickHotkeys();
             models::validateSome(40);
             game::learnRotationUnits();
             game::trackAim(now);
             player::tick(now);
             criminal::tick(now);
             relation::tick(now);
+            heat::tick(now);
+            remember::tick(now);
+            updates::tick(now);
             weapons::tick(now);
             vehicles::tick(now);
             wardrobe::tick(now);
             teleport::tick(now);
             speedometer::tick(now);
             visuals::tick(now);
-            peds::tick();
+            peds::tick(now);
+            wearlook::tick(now);  // Wear Their Look: the look put back when the game dresses Jason or Lucia again (0.11.0)
             game::transformTick(now);
             npc::tick(now);
             bodyguards::tick(now);
@@ -169,7 +185,6 @@ void uiMain() {
             firstperson::tick(now);
             keep::tick(now);
             tour::tick();
-            updates::tick();
             selftest::tick(now);
             lab::tick(now);
             bodyshape::tick(now);

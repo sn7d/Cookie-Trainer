@@ -25,7 +25,8 @@ This page has three parts: [using addons](#using-addons) (installing one, switch
    - Nerr: `Nerr-Windows-x64\runtime\mods` (not Nerr's `runtime\mods\Menyoo` folder)
    - Vodka: the `mods` folder beside `vodka.exe`
    - MiniXS: `%LOCALAPPDATA%\larp\mods`
-2. Start the game, or press **Insert** in game: ViceHook reloads every plugin, the new one included. (ViceHook only
+2. Start the game, or press **Insert** in game (ViceHook's reload key, unless you moved it in Cookie Trainer's Settings > Hotkeys >
+   Reload Plugins): ViceHook reloads every plugin, the new one included. (ViceHook only
    loads plugins at those two moments, so a file copied in while the game runs waits until then.)
 3. Open the menu and go to **Addons**. Each addon is listed by name: select it to open its pages. A corner message
    (*Addon loaded: ...*) also says when one starts.
@@ -35,7 +36,7 @@ to forget its settings. Updating Cookie Trainer (with `install.bat` or by hand) 
 
 ### Addon Settings
 
-**Addons > Addon Settings** has everything about addons. Your choices are saved in `CookieTrainer\settings.ini`.
+**Menu Settings > Addon Settings** has everything about addons. Your choices are saved in `CookieTrainer\settings.ini`.
 
 | Row | What it does |
 |---|---|
@@ -48,7 +49,7 @@ to forget its settings. Updating Cookie Trainer (with `install.bat` or by hand) 
 | one row per addon | Switches it on or off. **Status** below it says *Active*, *Off*, *Faulted* (switched off after crashing), *Failed* (it refused to start) or *Gone* (its file was unloaded); **Last error** says what went wrong |
 
 An addon you switch off stays off, even after a restart, until you switch it on again. Switching it on starts it
-fresh. *Menu Settings > Turn Everything Off* tells addons to switch their effects off too.
+fresh. *Settings > Turn Everything Off* tells addons to switch their effects off too.
 
 ### If an addon doesn't show up
 
@@ -194,7 +195,7 @@ api->add_info(c, more, "Running For", "How long the addon has run.", showTime, n
 // A function that runs every frame.
 api->register_tick(c, onTick, nullptr);
 
-// Be told when the player uses Menu Settings > Turn Everything Off.
+// Be told when the player uses Settings > Turn Everything Off.
 api->subscribe(c, KEROSENE_EVENT_EFFECTS_OFF, onEffectsOff, nullptr);
 
 // Add a car to Cookie Trainer's Vehicle Spawner: it shows under "<your addon's name>: My Cars".

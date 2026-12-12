@@ -21,7 +21,7 @@
 </p>
 
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
-(CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, bandaid). It's offline only and never touches online play.
+(CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, LarpCity, bandaid). It's offline only and never touches online play.
 
 **New in 1.2.0:** everything from Kerosene 0.10.1 and 0.10.2. Custom paint in any colour and nitrous, play as any NPC
 and save NPCs, fuel and keyless cars, Criminal Profile and Relationship, six wanted stars and money locks, every
@@ -38,18 +38,18 @@ click. Details and credits: [CHANGELOG.md](CHANGELOG.md).
 | Section | What you can do |
 |---|---|
 | ⭐ **Favorites** | Star any row with Space (X on a pad) and it lands here, kept between sessions. Starred cars, peds and places work straight from this page. |
-| **Player** | God mode, invisibility, freeze, heal, no ragdoll, Criminal Profile and Relationship (with locks). |
+| **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, Criminal Profile and Relationship (with locks). |
 | **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). |
-| **Wanted Level** | Never wanted, police ignore you, clear your stars, set exactly how many you have (up to 6) or lock them. |
-| **Movement** | Noclip, run speed up to 5x, unlimited stamina and unlimited Focus. |
+| **Wanted Level** | Never wanted, police ignore you, clear your stars, end the search with Heat, set exactly how many you have (up to 6) or lock them. |
+| **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m, unlimited stamina and unlimited Focus. |
 | **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
 | **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker, and can skip the key. |
-| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
+| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
 | **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, Character Looks, Body Shape (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
-| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. |
+| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer, or Wear Their Look to keep playing the story in anyone's look (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. |
 | **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
 | **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
 | **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
@@ -58,7 +58,7 @@ click. Details and credits: [CHANGELOG.md](CHANGELOG.md).
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
 | **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), and bring the other story character to you. |
 | **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
-| **Menu Settings** | Theme, language (English, Simplified Chinese), hotkeys, menu position and size, Clean Recording Mode, diagnostics. |
+| **Menu Settings** | Theme, language (eight of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics. |
 
 Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
@@ -68,6 +68,14 @@ Six looks of its own, picked in **Menu Settings > Theme**: **Receipt** (the defa
 Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has its own layout, lettering and
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
+
+## New in 1.3.0
+
+Kerosene 0.11.0 is in: **Wear Their Look** keeps the story working in anyone's look, saved outfits come back piece for
+piece, **Key Bindings** put any menu row on a key or two pad buttons, and there's **Heat**, **Super Jump**, health
+regeneration, an armour vest, **Grip**, **Vehicle Jump** and a **Police Siren**. The menu now speaks French, German,
+Latin American Spanish, Brazilian Portuguese, Russian and Turkish too. New rows wear a **NEW** tag. Full list, with
+credits: [CHANGELOG.md](CHANGELOG.md).
 
 ## Cookie Addons, for Kerosene users
 
@@ -142,7 +150,8 @@ The bundled ViceHook draws the menu over larp's full screen; an exclusive full s
 | Clean Recording Mode | F8 (F10 under darner, F3 under larp) | |
 
 Nerr, Vodka and MiniXS have their own keys, listed in the larp zip's `INSTALL.txt`. Hotkeys can be changed in
-**Menu Settings > Hotkeys** (stored in `CookieTrainer\settings.ini`). Text prompts (names,
+**Menu Settings > Hotkeys** (stored in `CookieTrainer\settings.ini`), and each one can be two pad buttons instead. **Menu Settings >
+Key Bindings** puts any row of the menu on a key, a combination like Alt+E or two pad buttons. Text prompts (names,
 searches, coordinates): type, then press Enter to save or Esc to cancel.
 
 Rows can carry a badge:
@@ -163,7 +172,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1 and 0.10.2 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2 and 0.11.0 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -178,6 +187,14 @@ Rows can carry a badge:
   Relationship, six stars and the locks), [lixiangwuxian](https://github.com/lixiangwuxian) (Criminal Profile),
   [Kyuhl](https://github.com/Kyuhl) (Reveal Map), and chithung666 and linivx2 (reports and a workaround). Who did
   what, item by item: [CHANGELOG.md](CHANGELOG.md).
+- From Kerosene 0.11.0: [Gamen0ut](https://github.com/Gamen0ut) (Heat, Super Jump, Grip, Vehicle Jump, Police Siren,
+  Key Bindings), [SixEyedVixen](https://github.com/SixEyedVixen) (health regeneration and armour),
+  [akarakalp](https://github.com/akarakalp) (pad hotkeys, Turkish), [urattems](https://github.com/urattems) (French),
+  Guilherme (Brazilian Portuguese), [ACDevkit](https://github.com/ACDevkit) (Wear Their Look, outfits 1:1, German, Latin
+  American Spanish and Russian), and [BrianFinch-1](https://github.com/BrianFinch-1), [Shametal](https://github.com/Shametal),
+  [IAmZT90](https://github.com/IAmZT90), [xiaomingwa](https://github.com/xiaomingwa),
+  [kleokaye-del](https://github.com/kleokaye-del), [0x4D6174](https://github.com/0x4D6174), [joe85](https://github.com/joe85),
+  [gtxyy](https://github.com/gtxyy), TreehunterAPP and a Fluxer community user (reports and ideas).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.

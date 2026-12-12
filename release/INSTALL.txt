@@ -102,7 +102,16 @@ Keyboard: with the menu open only its own keys (arrows, Enter, Backspace, numpad
 walks and drives (menu_keys_only=0 keeps the whole keyboard). In the driver's seat W and S always drive; where an
 emulator leaves them out, Cookie Trainer adds them (keyboard_driving=0 turns that off).
 
-Language: Menu Settings > Language > 简体中文 (Simplified Chinese), then restart the game. English is the default.
+Pad combos (1.3.0, from Kerosene 0.11.0): every hotkey can also be two buttons on a controller (Menu Settings >
+Hotkeys: select a row, hold one button and press another). Picking a key, Esc gives it no key (Backspace cancels).
+
+Key Bindings (1.3.0, from Kerosene 0.11.0): Menu Settings > Key Bindings lets any key, a combination such as Alt+E,
+or two controller buttons run any row of the menu with the menu closed (Add Binding, go to the row, press Enter,
+then the key). ViceHook reloads every plugin on Insert; if something else uses Insert (OptiScaler's overlay), move
+it or switch it off in Menu Settings > Hotkeys > Reload Plugins.
+
+Language: Menu Settings > Language (简体中文, Français, Deutsch, Español (Latinoamérica), Português (Brasil), Русский,
+Türkçe), then restart the game. English is the default.
 
 
 6. MENU CONTROLS

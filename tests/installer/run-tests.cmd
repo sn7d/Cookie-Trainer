@@ -803,6 +803,52 @@ call :run "%ROOT%\zip-vd" "%HOME%\larp" /y
 call :rc 1 "P5 larp's folder given to the VIctory / darner zip: stops (the larp zip is for it)"
 call :missing "%HOME%\larp\mods" "P5 nothing installed there"
 
+rem The file you start the game with, dragged onto the window (or given): the folder it is in.
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+call :fake_larp "%HOME%\Games\LarpCity\Larp"
+call :run "%ROOT%\zip-larp" "%HOME%\Games\LarpCity\Larp\series-x.cmd" /y
+call :rc 0 "P9 larp's series-x.cmd given: succeeds"
+call :exists "%HOME%\Games\LarpCity\Larp\mods\CookieTrainer.asi" "P9 installed into that larp's folder"
+
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+call :fake_larp "%HOME%\larp"
+call :run "%ROOT%\zip-larp" "%HOME%\larp\bin\larp.exe" /y
+call :rc 0 "P10 bin\larp.exe given: succeeds"
+call :exists "%HOME%\larp\mods\CookieTrainer.asi" "P10 installed into larp's folder, not bin"
+call :missing "%HOME%\larp\bin\mods" "P10 nothing in bin"
+
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+call :fake_vodka "%HOME%\vodka"
+call :run "%ROOT%\zip-larp" "%HOME%\vodka\vodka-launcher.exe" /y
+call :rc 0 "P11 Vodka's launcher given: succeeds"
+call :exists "%HOME%\vodka\mods\CookieTrainer.asi" "P11 installed into Vodka's folder"
+
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+call :fake_nerr "%HOME%\Nerr-Windows-x64"
+call :run "%ROOT%\zip-larp" "%HOME%\Nerr-Windows-x64\Nerr Launcher.exe" /y
+call :rc 0 "P12 Nerr Launcher.exe given: succeeds"
+call :exists "%HOME%\Nerr-Windows-x64\runtime\mods\CookieTrainer.asi" "P12 installed into Nerr's runtime folder"
+
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+call :fake_larp "%HOME%\dilih"
+> "%HOME%\dilih\larp-launcher.exe" echo fake larp-dilih launcher
+call :run "%ROOT%\zip-larp" "%HOME%\dilih\larp-launcher.exe" /y
+call :rc 0 "P13 larp-dilih's larp-launcher.exe given: succeeds"
+call :exists "%HOME%\dilih\mods\CookieTrainer.asi" "P13 installed into larp-dilih's folder"
+
+call :reset
+call :zip_vd "%ROOT%\zip-vd"
+mkdir "%HOME%\launchers\OceanDrive"
+> "%HOME%\launchers\OceanDrive\OceanDrive.exe" echo fake ocean drive
+call :run "%ROOT%\zip-vd" "%HOME%\launchers\OceanDrive\OceanDrive.exe" /y
+call :rc 0 "P14 OceanDrive.exe given: succeeds"
+call :exists "%LOCAL%\victory\mods\CookieTrainer.asi" "P14 installed into VIctory's mods folder"
+
 call :reset
 call :zip_vd "%ROOT%\zip-vd"
 mkdir "%HOME%\Pictures"
@@ -963,7 +1009,7 @@ call :has "%LOCAL%\victory\mods\CookieTrainer\settings.ini" "user=1" "U1 setting
 call :has "%LOCAL%\victory\mods\CookieTrainer\version.txt" "0.0.2-alpha" "U1 version.txt says the new version"
 call :backup_has "%LOCAL%\victory" "CookieTrainer.asi" "U1 the old CookieTrainer.asi saved"
 call :has "%ROOT%\update-out.txt" "Updated" "U1 says what it updated"
-call :missing "%ROOT%\tmp\CookieTrainer-update\work" "U1 downloads deleted afterwards"
+call :missing "%LOCAL%\CookieTrainer\update" "U1 downloads deleted afterwards"
 
 call :reset
 call :pkg "%ROOT%\cur" 0.0.2-alpha vd
@@ -1113,6 +1159,19 @@ powershell -NoProfile -NonInteractive -Command "[IO.File]::WriteAllBytes($env:KS
 call :feed_make "%ROOT%\feed" 0.0.2-alpha
 call :urun "%ROOT%\old" /check
 call :has "%ROOT%\update-out.txt" "0.0.1-alpha: update to 0.0.2-alpha" "U15 an older build's version is read too"
+
+rem The updater does nothing antivirus heuristics take for a downloader script: it downloads with Windows' own
+rem curl.exe (PowerShell only reads local files), never bypasses PowerShell's execution policy, and doesn't run
+rem a copy of itself from the temp folder.
+call :lines "%UPDATER%" "ExecutionPolicy" 0 "U16 no -ExecutionPolicy Bypass"
+call :lines "%UPDATER%" "Invoke-WebRequest" 0 "U16 PowerShell downloads nothing (Invoke-WebRequest)"
+call :lines "%UPDATER%" "Invoke-RestMethod" 0 "U16 PowerShell downloads nothing (Invoke-RestMethod)"
+call :lines "%UPDATER%" "DownloadFile" 0 "U16 PowerShell downloads nothing (DownloadFile)"
+call :lines "%UPDATER%" "WebClient" 0 "U16 PowerShell downloads nothing (WebClient)"
+call :lines "%UPDATER%" "SecurityProtocol" 0 "U16 PowerShell downloads nothing (SecurityProtocol)"
+rem CookieTrainer-update followed by anything but r: the old temp folder, not the curl user agent CookieTrainer-updater.
+call :lines "%UPDATER%" "CookieTrainer-update[^r]" 0 "U16 no copy of itself in the temp folder"
+call :has "%UPDATER%" "System32\curl.exe" "U16 downloads use Windows' curl.exe"
 
 rem ====================================== done =======================================
 set "COOKIETRAINER_LARP_SEARCH="

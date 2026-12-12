@@ -178,6 +178,7 @@ std::vector<std::string> wrapBy(const std::string& s, float maxW, size_t maxLine
 // The selected row's description (and the EXP note, and what the worker is busy with).
 std::string descOf(const Item* cur) {
     std::string d = cur ? cur->desc : std::string("Nothing here yet.");
+    if (cur && tagsOn() && thisVersion(cur->newIn)) d = util::fmt(i18n::tr("New in %s.").c_str(), versionNow().c_str()) + " " + d;
     if (cur && cur->badge == Badge::Exp)
         d += settings.experimental ? "  [EXP: built on natives not yet checked in game]" : "  [EXP: locked, see Menu Settings]";
     if (jobs::busy()) d = std::string("Working: ") + jobs::current() + "...   " + d;
@@ -262,6 +263,25 @@ float styleMarks(const char* dir, char variant, const Menu& m, const Item& it, f
         favorites::remember(m, it);
         styleIcon(dir, "star", variant, *end - UX(iconPx * 0.85f), cy, iconPx * 0.8f, textCol);
         *end -= UX(iconPx + 4.f);
+    }
+    // NEW tags (Kerosene 0.11.0) in Cookie Trainer's own themes: a NEW pill left of the value (the row, or the new page it
+    // opens), else a dot when the page it opens has something new further in.
+    if (!g_nav.empty() && &get(g_nav.back().menu) == &m) {
+        const int menu = g_nav.back().menu;
+        const bool linkTarget = it.type == Type::Link && it.target >= 0 && it.target < int(g_menus.size());
+        if (rowIsNew(menu, it) || (linkTarget && pageIsNew(it.target))) {
+            static const std::string s_new = "NEW";
+            const std::string t = i18n::tr(s_new);
+            const float sz = UY(11), bw = estW(t, sz) + UX(10), bh = UY(16);
+            const uint32_t nc = th::New ? th::New : accent();
+            rect(*end - bw, cy - bh * 0.5f, bw, bh, WithA(nc, 0x30));
+            rect(*end - bw, cy - bh * 0.5f, UX(2), bh, nc);
+            text(t, *end - bw * 0.5f + UX(1), cy, sz, textCol, 1);
+            *end -= bw + UX(6);
+        } else if (linkTarget && tagsOn() && pageHasNewInside(it.target)) {
+            rect(*end - UX(5), cy - UY(2.5f), UX(5), UY(5), th::New ? th::New : accent());
+            *end -= UX(11);
+        }
     }
     if (!it.icon.empty()) {
         styleIcon(dir, it.icon, variant, lx, cy, iconPx, textCol);
