@@ -81,6 +81,8 @@ Changed (from Kerosene 0.11.1)
 Changed (Cookie Trainer)
 - **One release per version**: the Cookie Addons zip now comes on the Cookie Trainer release only, with no separate
   *Addon: Cookie Addons* release (Cookie).
+- **Full releases**: each version is published as a full release marked Latest, not a pre-release, so it shows in the
+  Releases box on the repository page (Cookie).
 
 Not done (left for the maintainer to decide)
 - **Kerosene's new Vehicle page layout** isn't taken: Cookie Trainer keeps Vehicle Options as it was and adds Mod Shop,

@@ -4,7 +4,8 @@
 #   A pushed tag v<version> (for example v1.0.1-alpha), or a release published on GitHub for such a tag: the same
 #   build, with the zips attached to the release (made here when there isn't one yet): the two Cookie Trainer zips,
 #   their SHA-256 list (update.bat needs it) and CookieAddons-<version>-addon.zip, all on this one release.
-#     The tag must match src/version.h. A version with a tag (-alpha, -beta, -rc1) is marked as a pre-release.
+#     The tag must match src/version.h. Every version, -alpha ones included, is published as a full release marked
+#     Latest, so it shows in the Releases box on the repository page.
 # ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
 name: Build
 
@@ -96,7 +97,6 @@ jobs:
           # Title: "Alpha v1.0.1" for 1.0.1-alpha, "Beta v1.2.0" for 1.2.0-beta, "v1.0.0" for a plain release
           $num, $stage = $env:VER -split '-', 2
           $title = if ($stage) { (Get-Culture).TextInfo.ToTitleCase($stage) + " v$num" } else { "v$num" }
-          $pre = @(); if ($stage) { $pre = @('--prerelease') }
           $zips = (Get-ChildItem dist/*.zip).FullName  # both menu zips, and the addon zip (named -addon, so it isn't taken for the menu)
           # The SHA-256 list: update.bat only takes a release that has it, and checks both zips against it.
           $sums = (Get-ChildItem dist/CookieTrainer-*-SHA256SUMS.txt).FullName
@@ -106,8 +106,8 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $zips --clobber
             if ($LASTEXITCODE -ne 0) { throw "upload failed" }
-            gh release edit $tag --title $title --notes-file notes.md @pre
+            gh release edit $tag --title $title --notes-file notes.md --prerelease=false --latest
           } else {
-            gh release create $tag $zips --title $title --notes-file notes.md @pre
+            gh release create $tag $zips --title $title --notes-file notes.md --latest
           }
           if ($LASTEXITCODE -ne 0) { throw "release failed" }
