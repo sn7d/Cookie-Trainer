@@ -16,6 +16,8 @@ tests/sim/run_padkeys/
 tests/sim/run_new/
 tests/sim/run_update/
 tests/sim/run_keybinds/
+tests/sim/run_delete/
+tests/sim/run_shop/
 tests/sim/sim
 *.obj
 *.pdb
@@ -49,6 +51,7 @@ scripthook-vi-main/
 test_build.cmd
 test_build.cmd.*
 release_*.cmd
+release_*.ps1
 build_vicehook_only.cmd
 _to_delete/
 research/*

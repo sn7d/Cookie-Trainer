@@ -23,7 +23,7 @@ permissions:
 
 env:
   VICEHOOK_REPO: ACDevkit/vicehook
-  VICEHOOK_REF: a204bbbc2bf056a11dd3f5813e0d8736288297d9  # larp-support, 2026-12-08 (overlay full-screen fix + pad freeze fix)
+  VICEHOOK_REF: c9d87a9304041b1ea5def388d9428e64d7a68834  # larp-support at v0.3.4, 2026-12-12 (no black screen, Lossless Scaling, repaints)
 
 jobs:
   build:

@@ -22,7 +22,7 @@ this package too: run  install.bat minixs  (it installs into %LOCALAPPDATA%\larp
 
    install.bat                    Automated installer (plain batch script; review it in any text editor).
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 7).
-   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.2).
+   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.4).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.

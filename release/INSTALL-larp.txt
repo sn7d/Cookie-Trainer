@@ -23,7 +23,7 @@ bandaid. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSIO
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 8).
    bin\xinput1_4.dll              Proxy loader: forwards all XInput calls to Windows and loads ViceHook.
    sdl3\SDL3.dll                  SDL 3.4.22 (zlib licence, libsdl.org), for larp builds without one (see 6).
-   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.2).
+   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.4).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.
@@ -56,7 +56,9 @@ The installer:
 - Copies bin\xinput1_4.dll and the mods directory into it, and asks before replacing another mod's xinput1_4.dll.
   On Nerr it installs into the runtime folder, on Vodka beside vodka.exe, on bandaid beside target\release\bandaid.exe,
   and on MiniXS into %LOCALAPPDATA%\larp\mods with no loader (see 14).
-- Puts sdl3\SDL3.dll into larp's bin directory only when there is none there (a build's own SDL3.dll is never replaced).
+- Puts sdl3\SDL3.dll into larp's bin directory only where it is needed: plain larp, or a connected pad the layer cannot
+  read itself. A layer that reads PlayStation pads itself keeps its adaptive triggers and light bar, so a copy that an
+  earlier install added there is moved to the backup. A build's own SDL3.dll is never touched (see 6).
 - Moves any other copy of Cookie Trainer, Kerosene or ViceHook out of the mods directory, so exactly one menu loads.
 - Backs up every file it replaces to a CookieTrainer-backup directory inside larp's directory.
 
@@ -101,8 +103,12 @@ requires keyboard = on in its options. Since 1.2.0 the menu is on F4: F5 was lar
 S driving. A saved key that is one of larp's is reset to automatic, with a notification.
 
 Controllers: Xbox, PlayStation (DualShock 4, DualSense, Edge) and Switch Pro pads work the menu over USB or Bluetooth
-with nothing else to install, plus every other pad larp reads. In the game, larp reads PlayStation and Switch pads
-through SDL3.dll in its bin directory; install.bat adds this package's copy when there is none. A layer that still
+with nothing else to install, plus every other pad larp reads. In the game, LarpCity, larp-amd, Vodka, bandaid and the
+other forks of larp read DualSense and DualShock 4 pads themselves, with adaptive triggers, light bar and PS5 rumble, but
+only while bin has no SDL3.dll: with it they read every pad through SDL and those effects are off. So install.bat adds
+this package's sdl3\SDL3.dll (SDL 3.4.22, libsdl.org) only for plain larp, which reads PlayStation and Switch pads only
+through it, or for a connected pad the layer cannot read itself (an 8BitDo in D-input mode, a generic pad). An empty
+SDL3.keep file beside SDL3.dll keeps whatever is there. A layer that still
 cannot read your pad gets it from Cookie Trainer as an Xbox pad (never next to a real Xbox pad, DS4Windows or Steam
 Input); pad_emulation=0 in settings.ini turns that off.
 
@@ -185,7 +191,7 @@ API (Cookie Trainer keeps it unchanged, so Kerosene addons work as they are).
 ------------------
 
 Delete bin\xinput1_4.dll and the mods directory from larp's directory. larp is then restored to its original state
-(bin\SDL3.dll, if install.bat put it there, can stay: larp uses it for pads). Nerr, Vodka, MiniXS and bandaid: see 14.
+(bin\SDL3.dll, if install.bat put it there, can stay where larp needs it for your pad). Nerr, Vodka, MiniXS and bandaid: see 14.
 
 
 12. TROUBLESHOOTING
