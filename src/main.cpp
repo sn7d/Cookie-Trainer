@@ -6,6 +6,16 @@
 HMODULE g_module = nullptr;
 bool g_unloaded = false;
 
+// The version, where update.bat and install.bat /list read it from CookieTrainer.asi without loading it (older builds are
+// read by their "v<version>" string). Kept in the file by the linker's /include below.
+extern "C" {
+extern const char cookietrainer_version_marker[];
+const char cookietrainer_version_marker[] = "COOKIETRAINER-VERSION:" COOKIETRAINER_VERSION_STRING ":";
+}
+#ifdef _MSC_VER
+#pragma comment(linker, "/include:cookietrainer_version_marker")
+#endif
+
 namespace {
 void buildMenus() {
     const int home = ui::create("Main Menu", "main_menu");  // id 0: where the menu opens
@@ -57,18 +67,18 @@ void buildMenus() {
                 "a result to jump to it. Jumping only opens its page with the option selected: nothing is switched on.",
                 [] { search::prompt(); })
         .icon("search").nofav()
-        .link("Player", playerM, "Keep yourself alive and out of sight: god mode, invisible, freeze, heal, no ragdoll.").icon("player")
-        .link("Cash / BuckMe", moneyM, "See and change the cash in your wallet and the money in your BuckMe bank account.").icon("money")
-        .link("Wanted Level", wantedM, "Never wanted, police ignore you, clear your stars or set exactly how many you have.").icon("wanted")
-        .link("Movement", moveM, "Noclip through walls, run faster and sprint without getting tired.").icon("movement")
+        .link("Player", playerM, "Keep yourself alive and out of sight: god mode, invisible, freeze, heal, no ragdoll, your Criminal Profile and Relationship.").icon("player")
+        .link("Cash / BuckMe", moneyM, "See and change the cash in your wallet and the money in your BuckMe bank account, add cash even from $0, and lock either amount.").icon("money")
+        .link("Wanted Level", wantedM, "Never wanted, police ignore you, clear your stars, set exactly how many you have (up to 6) or lock them.").icon("wanted")
+        .link("Movement", moveM, "Noclip through walls, run faster, sprint without getting tired, and unlimited Focus.").icon("movement")
         .link("Weapons", weaponsM, "Get any weapon by name, save loadouts, infinite ammo, explosive rounds and special gun modes.").icon("weapons")
         .link("Vehicle Spawner", spawner, "Spawn any car, bike, boat or aircraft in the game, by category or by name.").icon("car")
-        .link("Vehicle Options", vopts, "The vehicle you're in: Performance (engine and speed), Appearance (paint, dirt, lights, doors), Damage & Repair, and the speedometer.").icon("wheel")
+        .link("Vehicle Options", vopts, "The vehicle you're in: Performance (engine and speed), Appearance, Vehicle Mods (live paint, nitrous), Damage & Repair, fuel, no key, and the speedometer.").icon("wheel")
         .link("Locations", locs, "Teleport to 1,400+ named places in Leonida: search by name, nearest to you, by region or by category.").icon("map")
         .link("Teleport & Bookmarks", marks, "Teleport to your map waypoint or to typed coordinates, undo a teleport, and your saved spots.").icon("pin")
         .link("Wardrobe", wardrobeM, "Dress Jason, Lucia or any model you turned into: clothing, hair, tattoos, accessories, Character Looks, Body Shape and saved outfits.").icon("shirt")
         .link("Animations", animsM, "Make yourself or the people around you dance, smoke, sit, lean, work out and more.").icon("dance")
-        .link("Peds", pedM, "Spawn any person or animal beside you, or turn into one. Story characters, police, gangs and the rest.").icon("peds")
+        .link("Peds", pedM, "Spawn any person or animal beside you, turn into one, play as the nearest person or save NPCs to come back to.").icon("peds")
         .link("NPC Inspector", npcM, "Pick a person near you and control them: freeze, bring, arm, make them flee or fight.").icon("inspect")
         .link("Bodyguards", guardsM, "Hire armed guards who follow you, ride in your car and fight anyone who comes for you.").icon("shield")
         .link("Camera & Freecam", camM, "Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming.").icon("camera")
@@ -130,6 +140,7 @@ void uiMain() {
                 noclip::recoverAfterReload();
                 recovered = true;
             }
+            pads::tick();       // the pad reader's log lines; the game's GameInput filter (pads.cpp)
             ui::tick(now, dt);  // input first: features below read this frame's keys
             if (ui::keyPressed(ui::hotkey(ui::Hotkey::CleanMode)) && !ui::textInputActive() && !ui::capturingKey()) {
                 ui::settings.cleanMode = !ui::settings.cleanMode;
@@ -139,6 +150,8 @@ void uiMain() {
             game::learnRotationUnits();
             game::trackAim(now);
             player::tick(now);
+            criminal::tick(now);
+            relation::tick(now);
             weapons::tick(now);
             vehicles::tick(now);
             wardrobe::tick(now);
@@ -182,6 +195,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
         keyboardHandlerRegister(ui::onKeyboard);
         break;
     case DLL_PROCESS_DETACH:
+        pads::shutdown();         // the game gets every pad button back; the HID reader ends (no natives)
         bodyshape::shutdown(reserved != nullptr);  // our pose callbacks off, once no game thread is inside them (no natives)
         firstperson::shutdown();  // puts the game's camera call and view request back (no natives)
         fovhook::shutdown();      // puts the game's field of view code back (no natives)

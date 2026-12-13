@@ -58,6 +58,7 @@ namespace game {
 Ped me();
 int player();
 Vehicle vehicle();         // the vehicle the player is using, or none
+bool driverSeat();         // sitting in the driver's seat of a vehicle now (not getting in or out)
 Entity mover();            // the vehicle when driving, else the player
 bool exists(const Entity& e);
 bool isPed(const Entity& e);
@@ -77,11 +78,16 @@ bool loadModel(uint64_t key, int timeoutMs);  // waits: worker fiber only
 void releaseModel(uint64_t key);
 bool setPlayerModel(uint64_t key);            // waits: worker fiber only (creates the ped, takes control)
 bool restoreOriginal();                       // waits: back to your story character
+bool playAsNpc(const Ped& ped);               // waits: worker fiber only (control into an NPC already in the world)
+bool playingAsNpc();                          // you're playing as such an NPC (it's left in the world afterwards)
+const char* npcSwitchBlocked();               // why you can't switch into an NPC now; nullptr when you can
+const char* npcRefused(const Ped& ped);       // why this ped can't be played as; nullptr when it can
+inline constexpr const char* kNpcInScene = "That ped is part of a story scene: Peds > Copy Nearest NPC copies them";  // npcRefused's answer for them
 // Despawn and spawn a story character again so the ped is built from the wardrobe.
 // If you are that character, control, position and seat come back to the new ped.
 // Waits: worker fiber only.
 bool rebuildStoryCharacter(uint32_t charHash);
-bool transformed();                           // you're controlling a ped Cookie Trainer made
+bool transformed();                           // you're controlling another ped (a model change, or an NPC you took over)
 Ped basePed();                                // your story character, even while you're another ped
 uint32_t originalCharacter();                 // its persistent-character hash when known (0 if not)
 void transformTick(double now);               // UI fiber, every frame: visibility, hidden original, death
@@ -90,6 +96,7 @@ bool deleteEntity(Entity& e);                 // mission entity + DELETE_*; true
 bool spawnedByCookieTrainer(const Entity& e);      // made by createPed / createVehicle this session (World's Clear Area clears these)
 bool createVehicle(uint64_t key, Vector3 pos, float heading, Vehicle* out);  // worker fiber only (waits)
 bool createPed(uint64_t key, Vector3 pos, float heading, Ped* out);          // worker fiber only (waits)
+bool createHelperPed(uint64_t key, Vector3 pos, float heading, Ped* out);    // the same, addons not told (a ped Cookie Trainer uses and deletes)
 bool groundZ(Vector3 at, float* z);
 Entity aimedEntity();                          // what the player is free-aiming at
 void trackAim(double now);                     // every frame: remembers the last live ped you aimed at
@@ -114,10 +121,26 @@ extern const int kWeaponSetCount;
 // ============================================================================================
 //  feature modules: each builds its menu and runs per-frame work
 // ============================================================================================
+// Criminal Profile (criminal.cpp, 0.10.1, lixiangwuxian #35 and Gamen0ut #55): Jason's and Lucia's profile and score, with
+// a lock. UI fiber (criminal::tick from the main loop).
+namespace criminal {
+bool supported();
+std::string current(int who);   // 0 Jason, 1 Lucia: "Professional (0)", "" when unsupported
+void tick(double now);
+int buildMenu();
+}  // namespace criminal
+// Relationship (relationship.cpp, 0.10.1, Gamen0ut #57): Jason and Lucia's relationship, 0 to 100, with a lock. UI fiber.
+namespace relation {
+bool supported();       // can be set (game build 1.0.2.1, MSVC build)
+float current();        // the game's value, -1 when it can't be read
+std::string status();   // "69 (the story allows 22 to 69)"
+void tick(double now);
+int buildMenu();
+}  // namespace relation
 namespace player {
 struct State {
     bool god = false, invisible = false, freeze = false, policeIgnore = false, everyoneIgnore = false;
-    bool neverWanted = false, noRagdoll = false, stamina = false;
+    bool neverWanted = false, noRagdoll = false, stamina = false, focus = false;  // focus: Unlimited Focus (0.10.1)
     float runSpeed = 1.0f;
     int wanted = 0;
 };
@@ -136,7 +159,7 @@ void reset();
 // Story-mode cash through the game's own inventory code (wallet.cpp). Build 1.0.2.1 only: every call is
 // signature-checked and guarded, and a fault switches it off for the session.
 namespace wallet {
-enum class Result { Ok, Unsupported, NoPlayer, NotReady, NoCashItem, Invalid, AtLimit, Faulted };
+enum class Result { Ok, Unsupported, NoPlayer, NotReady, NoCashItem, Invalid, AtLimit, Faulted, NoOwnWallet, Refused, Unconfirmed };
 enum class Bucket { Wallet, Bank, Stash };  // the game's three money containers; BuckMe is one of Bank / Stash (research\cash\NOTES.md)
 constexpr int64_t kBuckMeCap = 999999999;  // the most Cookie Trainer puts in BuckMe (VISE's cap; the game's own account limits only apply to deposits)
 constexpr int64_t kWalletCap = 20000;       // pocket cash is capped by the game at $20,000 per character; above it, shops reject purchases
@@ -149,6 +172,11 @@ Result read(int64_t* cash);                                              // the 
 // Stash: the item's own quantity.
 Result add(int64_t amount, int64_t* before = nullptr, int64_t* after = nullptr, Bucket bucket = Bucket::Wallet);  // amount > 0
 Result set(int64_t value, int64_t* before = nullptr, int64_t* after = nullptr, Bucket bucket = Bucket::Wallet);   // value >= 1 (an emptied item may be removed)
+// The cash of the character you control, in its own inventory (0.10.1): the game pays it in, as when the story pays you, so it
+// works from $0 and for an NPC or model you're playing as that has a wallet of its own. Up to kWalletCap.
+bool creditSupported(std::string* why = nullptr);
+Result cashOf(const Ped& who, int64_t* cash);                                          // who: the ped you control
+Result credit(const Ped& who, int64_t amount, int64_t* before = nullptr, int64_t* after = nullptr);  // worker fiber (waits for the game)
 }  // namespace wallet
 // Vehicle mod parts read through the game's own code (vehmods.cpp): research for the lab command `vmod`.
 namespace vmods {
@@ -159,7 +187,17 @@ uint32_t kit(const Info& info);                                   // its mod kit
 struct Part { uint64_t def = 0; uint32_t hash = 0; };             // a fitted item: the game's item def and its hash
 bool parts(const Info& info, std::vector<Part>* out);             // the parts fitted now (false: can't be read)
 bool addPart(const Info& info, uint64_t def);                     // the game's own add, no kit check (1.0.2.1 only)
+// The game's paint items (0.10.2, PR #23 by Marek-Codex): every mod item of the item database that is a paint, with
+// the slot it goes in and its colour, read once from the game (1.0.2.1 only; empty elsewhere or if it can't be read).
+struct PaintItem { uint32_t item = 0, slot = 0; uint8_t r = 0, g = 0, b = 0; };
+const std::vector<PaintItem>& paints();
+const PaintItem* nearestPaint(uint32_t slotHash, int r, int g, int b);  // the closest colour for that slot, or null
 }  // namespace vmods
+// Vehicle Mods (vehcustom.cpp, 0.10.2): live custom paint and nitrous through the game's own mod items.
+namespace vcustom {
+int buildMenu();
+void tick(double now);
+}  // namespace vcustom
 // Vehicle presets (vehpresets.cpp, 0.9.2): a police / taxi / news car is the plain model with one of the game's
 // police (taxi, news) presets applied, which puts it on that kit with its parts and livery.
 namespace vpresets {
@@ -195,6 +233,24 @@ bool& enabled();                          // Vehicle Spawner > No Trackers (on b
 std::string status(const Vehicle& v);     // "None", "Fitted", "?" (can't be read), "" (no vehicle)
 bool presetHasTracker(uint32_t preset);
 }  // namespace vtrackers
+// No Key Needed (nokey.cpp, 0.10.1, Gamen0ut #54): spawned cars start without the Key Cloner (lock state 1, immobilizer
+// bits cleared). UI fiber only (vehicles::tick, menu actions).
+namespace vnokey {
+bool supported();
+bool unlock(const Vehicle& v);      // the car you're in, now (Vehicle Options > Unlock (No Key))
+void watch(const Vehicle& v);       // a new spawn: unlocked on the next tick, again 1 s and 4 s later
+void tick(double now);
+bool& enabled();                    // Vehicle Spawner > No Key Needed (on by default)
+}  // namespace vnokey
+// Fuel (fuel.cpp, 0.10.1, Gamen0ut #54): Refuel and Infinite Fuel for the vehicle you're in. UI fiber only.
+namespace vfuel {
+bool supported();
+bool read(const Vehicle& v, float* capacity, float* level);
+std::string status(const Vehicle& v);  // "73%", "?" (can't read), "" (no vehicle)
+bool refuel(const Vehicle& v);
+bool& infinite();                      // Vehicle Options > Infinite Fuel
+void tick(double now);
+}  // namespace vfuel
 namespace vehicles {
 int buildSpawner();
 int buildOptions();
@@ -210,6 +266,10 @@ void spawnNamed(const std::string& nameOrKey);  // the Ped Spawner path: model n
 // (a_m_m_beach_00 -> a_m_m_beach_01). dir +1 / -1. Only models the game accepts are returned.
 bool outfitVariant(uint64_t key, int dir, uint64_t* out, std::string* outName);
 std::string nameOf(uint64_t key);  // model name if it's in the lists, else "0x..."
+void playAs(const Ped& ped);       // Play as this NPC (a job): says why not, or who you are now
+bool isLookSaved(uint64_t model, int index);     // Saved Character Looks (0.10.1, woxa99's pull request #20)
+void toggleSavedLook(uint64_t model, int index); // star or unstar look `index` of a model (saved_character_looks.ini)
+Ped clothingCandidate();                         // Select Nearest Ped: the person you face within 10 m, else the nearest within 40 m
 }  // namespace peds
 // Playing as an animal (animals.cpp, 0.10.0): attack, jump, call and bird flight for an animal you became in Peds.
 namespace animals {
@@ -223,7 +283,7 @@ void takeOff();                   // birds: take off, or land when in the air
 void becameAnimal(const Ped& me); // worker fiber, after a model change: its animal weapon, a word about water
 void rows(ui::Menu& m);           // the Animal Controls rows
 }  // namespace animals
-namespace npc       { int buildMenu(); void tick(double now); void drawHud(); void reset(); void select(const Ped& p); void reloadScenarios(); }  // select: the inspector's ped; reloadScenarios: addons came or went
+namespace npc       { int buildMenu(); void tick(double now); void drawHud(); void reset(); void select(const Ped& p); Ped selected(); void reloadScenarios(); }  // select / selected: the inspector's ped; reloadScenarios: addons came or went
 // Weather (weather.cpp, 0.9.2): forced now and persistent; Keep also stops the game's weather update.
 namespace weather   { void addItems(int menu); void apply(int i); bool applyName(const std::string& name); void logState(const char* tag); void snowLab(float v); void snowLevelLab(float v); void dumpTypes();
                       void backToNormal(); void reset(); void tick(double now); }
@@ -398,6 +458,18 @@ void testPedWearOutfit(const Ped& p, int slot);
 void testDressLikeMe(const Ped& p);
 int testPedState(const Ped& p, int what);  // 0 saved pieces (-1 none), 1 pieces Cookie Trainer put on, 2 peds with state
 void testPedLook(const Ped& p, int index);  // Character Looks: look `index` of its model on the ped (posts the job)
+// Saved NPCs (Peds, Kerosene 0.10.1): people saved with their model and exact outfit, the Outfits way, in CookieTrainer\saved_npcs.ini.
+constexpr int kSavedNpcs = 20;
+bool saveNpc(const Ped& p, int slot, std::string* what);  // worker fiber (waits); slot 1..20; what: who and what was saved, or why not
+uint64_t savedNpcModel(int slot);                          // 0: the slot is empty
+std::string savedNpcSummary(int slot);                     // "Name: 12 pieces", "" when empty
+std::string savedNpcLabel(int slot);                       // "Name, look 12" for the row's value, "" when empty
+void dressSavedNpc(const Ped& p, int slot);                // worker fiber: p (of the slot's model) in the saved outfit
+void becomeSavedNpc(int slot);                             // worker fiber: you become the slot's model, in its outfit
+bool clearSavedNpc(int slot);                              // empties the slot (false: saved_npcs.ini couldn't be written)
+void wearCharacterLook(const Ped& p, int index);  // worker fiber: look `index` of p's model on p (Character Looks)
+void becomeInLook(uint64_t model, int index);     // worker fiber: you become `model`, in its look `index`
+void becomeCopyOf(const Ped p);                            // worker fiber: you become a copy of p (its model and outfit); p stays
 int testPedLastLook(const Ped& p);          // the look Cookie Trainer last put on it (-1 none since)
 std::string testStoryOutfit();                         // what Save Current As Outfit saves for Jason / Lucia
 void testApplyStoryList(const std::string& list);      // Wear Outfit with that list (posts the job)
@@ -476,6 +548,8 @@ bool supported(std::string* why = nullptr);
 bool list(const Ped& p, std::vector<uint32_t>* ids, std::string* why = nullptr);
 int count(const Ped& p, std::string* why = nullptr);                // how many; -1 when they can't be read
 Result wear(const Ped& p, int index, std::string* why = nullptr);  // worker fiber: waits (up to ~8 s) until it's on
+// The looks of p's model whose files are in now (worn by a ped near you, or put on lately): the ones worth trying first.
+bool loaded(const Ped& p, std::vector<int>* indices, std::string* why = nullptr);
 }  // namespace looks
 // Addons (addons.cpp, 0.10.0, pull request #30 by NaVAWU): other plugins that add pages to the menu through
 // include\kerosene_addon.h. Cookie Trainer keeps Kerosene's addon interface as it is (the header, the exported
@@ -510,6 +584,7 @@ namespace instance {
 bool waitForTurn();          // UI fiber, before anything else: returns once this copy runs the game (WAITs meanwhile)
 bool heartbeat(double now);  // UI fiber, every frame: false when another copy took the game over (then wait again)
 bool owner();                // this copy runs the game
+bool otherCopyOwns();        // any thread: another copy runs the game now (a hot reload's new copy)
 void rescan();               // UI fiber: look for new plugins now
 void release();              // DllMain detach: give the game back
 std::string status();        // Diagnostics

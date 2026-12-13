@@ -78,11 +78,13 @@ std::vector<std::string> readLines(const std::wstring& path);
 bool writeFile(const std::wstring& path, const std::string& text);
 double now();                                  // seconds, high resolution
 bool openUrl(const char* url);                 // opens a web page in the default browser (one log line)
+const std::string& gameSessionId();            // this run of the game (start time and process id): the same across hot reloads
 // Every pad, merged, in XINPUT_GAMEPAD's layout: buttons (XINPUT_GAMEPAD_* bits), triggers 0..255, sticks with up
 // positive. From ViceHook's getPadState when it has one (XInput pads, and under larp the pads larp reads through
 // SDL, PlayStation pads included), else from XInput. False without a pad.
 struct Pad { WORD buttons; BYTE leftTrigger, rightTrigger; SHORT lx, ly, rx, ry; };
 bool padState(Pad* out);
+int padFamily();  // the face-button style of the pad pressed last: 0 Xbox (A/B), 1 PlayStation (cross/circle), 2 Nintendo
 
 // key=value file with [no sections]; keeps unknown keys when saving.
 struct Ini {
@@ -97,6 +99,26 @@ struct Ini {
     void seti(const std::string& k, int v);
 };
 }  // namespace util
+
+// Controllers Cookie Trainer reads itself, and keeping the menu's buttons from the game (pads.cpp).
+namespace pads {
+// PlayStation (DualShock 4, DualSense, Edge) and Switch Pro pads read from HID by Kerosene's own reader thread (USB or
+// Bluetooth, read only), merged into *io (buttons OR-ed, triggers max, the stick pushed furthest). family: set to the
+// style of a pad with a button down (1 PlayStation, 2 Nintendo). False without such a pad.
+bool readHid(util::Pad* io, int* family);
+int connectedFamily();  // 1 a PlayStation pad is connected, else 2 a Switch Pro, else 0
+void padSeen();         // some pad was read (the GameInput filter waits for one)
+void keepFromGame();    // this frame: the game's GameInput reading leaves out the d-pad, A and B (lapses after 0.4 s)
+// Cookie Trainer's one way to keep input from the game, every frame it's needed (it lapses 0.4 s after the last): ViceHook's
+// blockGameInput flags (VH_BLOCK_KEYBOARD every key, VH_BLOCK_PAD_NAV the pad's d-pad, A and B) plus kBlockMenuKeys:
+// only the keys the open menu uses (arrows, numpad 0 2 4 5 6 8, Enter, Backspace, the menu key), so WASD still walks
+// and drives (0.10.2, from the VISE port). Every way the layer and the game read the keyboard is filtered (pads.cpp);
+// without a keyboard filter in this layer kBlockMenuKeys keeps the whole keyboard, as before.
+constexpr uint32_t kBlockMenuKeys = 0x100;
+void block(uint32_t what);
+void tick();            // script thread, every frame: the reader's log lines, the GameInput filter
+void shutdown();        // DllMain detach
+}  // namespace pads
 
 // ============================================================================================
 //  i18n
@@ -176,6 +198,10 @@ struct Item {
     std::string favKey;  // Favorites key; empty: "<menu title>>label" (see favorites::keyOf)
     bool noFav = false;  // can't be starred (the Favorites row itself, info rows of dynamic pages)
     std::function<void()> press;  // List/Int: Select on the row (a selector that's also a button), see onPress
+    std::function<void()> onRight;       // optional second action, on one press of Right (woxa99, #20): Saved NPCs
+    std::string rightHint;               // what it does, for the footer ("Save Here")
+    bool wrap = true;                    // List: past the last option back to the first (noWrap(): stops at the ends)
+    std::function<void()> enter;         // List: on select (Enter / A), as opposed to fn after each change (Gamen0ut, #55)
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -205,6 +231,9 @@ struct Menu {
     Menu& fav(std::string key);                 // Favorites key for the last item (rows a page rebuilds)
     Menu& nofav();                              // the last item can't be starred
     Menu& onPress(std::function<void()> fn);    // List/Int: Left/Right choose, Select runs fn
+    Menu& right(std::function<void()> fn, std::string hint = "Action");  // a second action for the last item, on Right
+    Menu& noWrap();                              // the last item (a list) stops at its first and last option
+    Menu& onEnter(std::function<void()> fn);     // the last item (a list): run fn on select, not on each change
 };
 
 int create(const char* title, const char* image = nullptr);
@@ -270,6 +299,10 @@ extern Settings settings;
 // name such as F6, or auto). Automatic: F7 / F8 / F9 / F11 / F5, but F6 / F10 / F9 / F11 / F5 under darner, which uses F1-F3,
 // F7 and F8 itself, and F5 / F8 / F4 / F11 / F12 under larp, which uses F6, F7, F9 and F10 (GIMZZY's build F2 too). A key
 // the emulator uses can't be a hotkey; an automatic key that one you picked has moves to a spare one.
+// Vodka uses F5-F10 (and is told apart from larp by vodka.exe, or vodka-launcher.exe beside an older larp.exe), so
+// its automatic keys are F4 / F3 / F2 / F11 / F12.
+// MiniXS (MiniXS.exe, a fork of larp with its mods in %LOCALAPPDATA%\larp\mods) runs as larp, with larp's keys; it
+// also uses F1 (its menu, with F10) and F3 (its performance panel), so those can't be hotkeys there either.
 enum class Hotkey : uint8_t { Menu, CleanMode, Ghost, Noclip, FirstPerson, Count };
 int hotkey(Hotkey h);                       // the key in effect
 int autoHotkey(Hotkey h);                   // the automatic key on this emulator
@@ -278,10 +311,11 @@ const char* hotkeyIniKey(Hotkey h);         // "menu_key"
 std::string keyName(int vk);                // "F6", "Page Up"; "" for a key that can't be a hotkey
 int keyFromName(const std::string& name);   // keyName's inverse (case ignored; also 0x75); 0 if unknown
 bool reservedKey(int vk, std::string* who); // used by the emulator: who says by what; can't be a hotkey
-enum class Layer : uint8_t { Victory, Darner, Larp };
+enum class Layer : uint8_t { Victory, Darner, Larp, Vodka };
 Layer layer();                              // the layer the game runs in, by its program's name
 bool underDarner();                         // the game runs in darner (not VIctory)
-const char* layerName();                    // "VIctory", "darner", "larp (CNF)"
+bool underMiniXS();                         // the game runs in MiniXS (layer() is Larp then)
+const char* layerName();                    // "VIctory", "darner", "larp (CNF)", "MiniXS (larp)", "Vodka"
 // The next key pressed goes to `done` (0: Esc, cancelled), not to the menu. Runs on the UI fiber.
 void captureKey(std::function<void(int)> done);
 bool capturingKey();

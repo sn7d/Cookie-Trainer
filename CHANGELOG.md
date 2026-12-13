@@ -1,12 +1,360 @@
 # Cookie Trainer changelog
 
 Cookie Trainer is built from [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT): 0.9.2-alpha, with
-0.10.0-alpha merged in 1.1.0-alpha. Every entry before 1.0.0-alpha, and every entry marked "Kerosene", is a Kerosene
-release and is kept as Kerosene's own history. (Kerosene was called Vice VI up to
-0.4.2-alpha; entries before 0.5.0 use the old names.)
+0.10.0-alpha merged in 1.1.0-alpha, and 0.10.1-alpha and 0.10.2-alpha in 1.2.0-alpha. Every entry before 1.0.0-alpha,
+and every entry marked "Kerosene", is a Kerosene release and is kept as Kerosene's own history. (Kerosene was called
+Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.)
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
+
+## 1.2.0-alpha (2026-12-11)
+
+**Kerosene 0.10.1 and 0.10.2, merged: Vehicle Mods, every controller in the menu, play as any NPC, Saved NPCs, fuel and
+Focus, Criminal Profile, Relationship, six stars, money locks, Reveal Map and an updater.** Everything Kerosene
+0.10.1-alpha and 0.10.2-alpha added and fixed is now in Cookie Trainer, in Cookie Trainer's own menu layout and themes.
+Kerosene's full notes are kept below as its own entries. Thank you to [ACDevkit](https://github.com/ACDevkit) and
+everyone who contributed to Kerosene.
+
+Added (from Kerosene 0.10.1 and 0.10.2)
+- **Vehicle Mods** (Vehicle Options, EXP): custom paint in any colour, live as you pick it, and nitrous, unlimited too.
+  By [Marek-Codex](https://github.com/Marek-Codex) ([Kerosene pull request #23](https://github.com/ACDevkit/Kerosene/pull/23)),
+  after the VISE port by [letilav0](https://github.com/letilav0) (MIT).
+- **Play as Nearest NPC, Copy Nearest NPC, Saved NPCs and Saved Character Looks** (Peds), and Select Nearest Ped on the
+  ped Clothing pages. By [woxa99](https://github.com/woxa99) ([Kerosene pull request #20](https://github.com/ACDevkit/Kerosene/pull/20));
+  Copy Nearest NPC by [ACDevkit](https://github.com/ACDevkit).
+- **Refuel, Infinite Fuel, No Key Needed and Unlock (No Key)** (Vehicle Spawner and Vehicle Options). By
+  [Gamen0ut](https://github.com/Gamen0ut) ([Kerosene pull request #54](https://github.com/ACDevkit/Kerosene/pull/54)),
+  after oakboat/gta6master and VISE (MIT).
+- **Unlimited Focus and Refill Focus** (Movement). Unlimited Focus by [woxa99](https://github.com/woxa99) (#20), Refill
+  Focus by [Gamen0ut](https://github.com/Gamen0ut) ([Kerosene pull request #56](https://github.com/ACDevkit/Kerosene/pull/56)).
+- **Criminal Profile** (Player): Jason's and Lucia's profile, with Irredeemable and a lock. By
+  [lixiangwuxian](https://github.com/lixiangwuxian) ([Kerosene pull request #35](https://github.com/ACDevkit/Kerosene/pull/35))
+  and [Gamen0ut](https://github.com/Gamen0ut) ([Kerosene pull request #55](https://github.com/ACDevkit/Kerosene/pull/55)).
+- **Relationship** (Player, build 1.0.2.1): Jason and Lucia's relationship, with a lock. By
+  [Gamen0ut](https://github.com/Gamen0ut) ([Kerosene pull request #57](https://github.com/ACDevkit/Kerosene/pull/57)).
+- **Six stars, Lock Wanted Level, Lock Cash and Lock BuckMe** (Wanted Level, Cash / BuckMe). By
+  [Gamen0ut](https://github.com/Gamen0ut) ([Kerosene pull request #58](https://github.com/ACDevkit/Kerosene/pull/58)).
+- **Reveal Map that works** (World). By [Kyuhl](https://github.com/Kyuhl)
+  ([Kerosene pull request #48](https://github.com/ACDevkit/Kerosene/pull/48)).
+- **Every controller in the menu, with nothing to install**: DualShock 4, DualSense and Switch Pro pads read straight
+  from HID, Xbox pad emulation for layers that don't read a pad, and button labels that follow your pad. By
+  [ACDevkit](https://github.com/ACDevkit) (Kerosene), after the VISE port by [letilav0](https://github.com/letilav0) (MIT).
+- **WASD with the menu open, and W / S driving on every layer.** By [ACDevkit](https://github.com/ACDevkit) (Kerosene),
+  with reports and a workaround from chithung666, linivx2 and Gamen0ut.
+- **Nerr, Vodka, MiniXS and bandaid.** The larp zip works on Nerr and on [Vodka](https://github.com/skuza-oss/vodka)
+  (woxa99's Vodka support, #20), and `install.bat` finds MiniXS and bandaid too. The larp zip carries the official
+  SDL3.dll (zlib licence) for larp builds without one.
+- **update.bat, the updater.** In the zip and in the CookieTrainer folder of every install: double-click it with the game
+  closed and it downloads Cookie Trainer's newest release from
+  [GitHub](https://github.com/sn7d/Cookie-Trainer/releases), checks it against the release's SHA-256 list and updates
+  every copy. Kerosene's git.kerosene.gg mirror is left out: Cookie Trainer has no mirror.
+- **A one-question installer.** Double-clicked, `install.bat` asks whether to find the game for you or take the folder
+  you paste.
+
+Fixed (from Kerosene 0.10.1 and 0.10.2)
+- **Cookie Trainer not loading under darner v2026.12.08.01 and newer** ([Kerosene #60](https://github.com/ACDevkit/Kerosene/issues/60)):
+  `install.bat` turns on `DARNER_MODS=1` in darner's settings, keeping your other settings.
+- **The menu's hotkeys under larp** no longer take larp's own F5 and F8. By [Marek-Codex](https://github.com/Marek-Codex)
+  ([Kerosene pull request #49](https://github.com/ACDevkit/Kerosene/pull/49)).
+- **settings.ini losing the Visuals settings.** Visuals saved "Cookie Trainer settings" as a header with no line break,
+  so it stuck to the first setting; now it's a comment, and older files are read back as they were.
+- **A freeze, then a crash, when a Bluetooth controller dropped under Nerr** (ViceHook `larp-support` a204bbb, the build
+  Cookie Trainer already ships).
+- **The Wardrobe mixing up peds**: each ped it touched wiped what it knew of the last one.
+- **Menu rows that rebuild their own page** no longer run from the row they replace (woxa99, #20).
+
+Changed
+- **Add Cash works from $0, and for the character you control** (Cash / BuckMe, EXP, build 1.0.2.1). The method comes
+  from worldsmith's research (GPL-3.0, research only, no code taken) and the addresses from
+  [woxa99](https://github.com/woxa99); the code is Kerosene's own.
+- **Menu Settings > About** lists every new contributor, and the main menu's descriptions say what each page has now.
+- **Simplified Chinese** covers the new texts (205 from Kerosene 0.10.1); Cookie Trainer's new descriptions are English
+  for now.
+- **Release files**: `release.bat` adds `CookieTrainer-<version>-SHA256SUMS.txt`, which update.bat needs, and the larp
+  zip's SDL3.dll (`tools\get_sdl3.cmd`).
+
+Developer notes
+- Merged from the `kerosene-upstream` branch (Kerosene 0.10.2-alpha, commit 8df19a5). The version marker update.bat and
+  `install.bat /list` read is `COOKIETRAINER-VERSION:`. The addon API stays Kerosene's (`include/kerosene_addon.h`).
+- Not checked on Windows yet: the new installer, update.bat and the installer tests ran only in review, not in a
+  Windows build. Please run `tests\installer\run-tests.cmd` and `tests\pads\run-pads-test.cmd` before release.
+
+## 0.10.2-alpha (2026-12-10), Kerosene
+
+**Vehicle Mods (live custom paint and nitrous), every controller working in the menu and the game with nothing to install, WASD driving with the menu open and under larp (the menu left larp's F5), darner loading Kerosene again, a one-question installer, and update.bat keeping every copy up to date.** Also new: MiniXS and bandaid.
+
+Thanks to [Marek-Codex](https://github.com/Marek-Codex) ([#49](https://github.com/ACDevkit/Kerosene/pull/49), co-author:
+the larp F5 / F8 clash behind [#43](https://github.com/ACDevkit/Kerosene/issues/43) and
+[#39](https://github.com/ACDevkit/Kerosene/issues/39); [#23](https://github.com/ACDevkit/Kerosene/pull/23), co-author:
+live custom paint and nitrous), and to chithung666, linivx2 and Gamen0ut for the reports and
+the workaround.
+
+Fixed
+- **A pad that works in the game but not in the menu.** Kerosene now reads DualShock 4, DualSense, DualSense Edge and
+  Switch Pro pads itself (HID, USB or Bluetooth, read only), so they work the menu under every layer.
+- **The d-pad moving the game while the menu is open.** The game's own pad input (GameInput) no longer gets the d-pad,
+  A and B while the menu is open, whatever reads the pad. `pad_game_filter=0` turns it off.
+- **Kerosene not loading under darner v2026.12.08.01 and newer (#60).** That darner loads mods only with
+  `DARNER_MODS=1` in its `darner-settings.txt`. `install.bat` adds it (and takes out `DARNER_NO_MODS`), keeping your
+  other settings and saving the old file; it follows darner's home (`%LOCALAPPDATA%\darner`, the folder picked in
+  darner's F1 menu, or `DARNER_HOME`) wherever darner.exe is. Confirmed by the reporter.
+- **W and S stopping driving after opening the menu under larp (#43, #39).** larp's builds since 2026-12-06 (LarpCity,
+  MiniXS, Vodka, bandaid) use F5 to force on-foot mode and F8 for the vehicle camera's auto-center, and Kerosene's menu
+  was on F5: every opening flipped force on-foot, so after an odd number W and S stopped driving while A and D steered.
+  Under larp the keys are now F4 menu, F3 clean recording, F1 Ghost Observer, F11 noclip, F12 First Person, and F5 and
+  F8 are larp's; a saved F5 or F8 goes back to automatic with a notification. Nerr keeps F1 to F4 (its panels), so it
+  gets keys of its own (F5 menu, F8 clean recording, Home Ghost Observer), and MiniXS too (F4 menu, F2 clean, Home
+  Ghost Observer, End First Person: it also uses F1, F3, F10 and F12). From PR #49 by Marek-Codex (co-author).
+- **settings.ini losing the Visuals settings.** Its header stuck to the first setting on every save; fixed, and files
+  already written that way are read back correctly.
+
+Added
+- **Vehicle Mods** (in Vehicle Options), the start of vehicle modification. Custom paint in any colour,
+  primary and secondary, live as you change it (Live Paint on), or with Apply Paint; 13 presets, Secondary Same As
+  Primary and Restore Original Paint. The colour is matched to the nearest of the game's own paints (about 4,000, read
+  from its mod-item catalog) and fitted the way the mod shop does, so it stays on the car. Nitrous fits or takes off the
+  basic nitrous part; **Unlimited Nitrous** (EXP) fits it if needed and keeps the tank full, and Refill Nitrous fills it
+  once; turning Unlimited off or changing car takes back what Kerosene fitted. A car that can't be modded says so. From
+  PR #23 by Marek-Codex (co-author); paint catalog offsets and nitrous natives from letilav0/VISE (MIT). To confirm in
+  game; engine, brakes and gearbox parts stay N/A.
+- **No DS4Windows or Steam Input needed in the game.** Under VIctory, foxhound, Ocean Drive and darner, a pad the layer
+  can't read is shown to it as an Xbox pad, inside the game, only then, and never next to a real Xbox pad, DS4Windows
+  or Steam Input. `pad_emulation=0` turns it off.
+- **SDL3.dll for larp builds without one.** The larp zip carries the official SDL 3.4.22 and `install.bat` adds it only
+  where there's none, so plain larp reads PlayStation and Switch pads. A layer's own is never replaced.
+- **Button labels that follow the pad:** cross / circle / R1 on PlayStation, B / A / R on Nintendo (8BitDo in Switch
+  mode too).
+- **WASD with the menu open.** Only the menu's own keys (arrows, numpad, Enter, Backspace, the menu key) are kept from
+  the game, on every layer; typing, setting a hotkey, freecam and noclip still keep every key. `menu_keys_only=0` brings
+  back the old whole-keyboard block.
+- **W and S drive on every layer.** In the driver's seat, where a layer leaves W / S as the stick, Kerosene adds the
+  throttle and brake; a layer that gets it right is unchanged. A backstop to the F5 fix above (larp's force on-foot left
+  on, a seat the layer misreads). `keyboard_driving=0` turns it off.
+- **update.bat, the updater.** In the zip and in the Kerosene folder of every install: double-click it (game closed)
+  and it finds every copy of Kerosene on the PC (as install.bat finds the layers, plus every folder install.bat
+  installed into, noted in `%LOCALAPPDATA%\Kerosene\installs.txt`), shows each one's version and asks first. Older
+  copies get the newest release from GitHub (git.kerosene.gg, its mirror, when GitHub doesn't answer; pre-releases
+  count): only the zip they need is downloaded, checked against the release's SHA-256 list, and that release's own
+  install.bat puts it in, so every layer's files go where the new version puts them and the old ones go to
+  Kerosene-backup. Never anywhere new unless you paste a folder (`update.bat "<folder>"`), never a downgrade, nothing
+  when all is current; `/check` only shows what it would do. It works from 0.10.2 on: install 0.10.2 by hand once.
+- **A simpler installer.** Double-clicked, `install.bat` asks: [1] Find my game for me, or [2] I'll paste the folder
+  (the one you start the game from; it works out where mods go and tells you if you need the other zip). Every "found
+  it" question also offers P to paste another folder. `install.bat "<folder>"` does the same.
+- **MiniXS** (`MiniXS.exe`, a fork of larp): menu on F4, installed into `%LOCALAPPDATA%\larp\mods` with no loader
+  (`install.bat minixs` from either zip).
+- **bandaid** (dasidk/bandaid, a larp fork run from source): menu on F4, installed beside `target\release\bandaid.exe`
+  as for Vodka; larp built from source the same way. Supported from its README, not tried in game yet.
+
+Changed
+- **A mirror at git.kerosene.gg.** [git.kerosene.gg/ACDevKit/Kerosene](https://git.kerosene.gg/ACDevKit/Kerosene)
+  mirrors [GitHub](https://github.com/ACDevkit/Kerosene), which stays Kerosene's home (code, releases, issues); each
+  release's files are on both, and kerosene.gg's download links and update.bat use whichever is up.
+- **Up-to-date menu descriptions.** The main menu's descriptions list what each menu has now, and Menu Settings > About
+  credits larp's hotkeys and Vehicle Mods (Marek-Codex) and SDL 3. Vehicle Mods is in Vehicle Options, so the main menu keeps its 18 entries.
+
+Known limits
+- The in-game Xbox-pad emulation passed every test outside the game but hasn't been seen in a game yet on VIctory,
+  foxhound or Ocean Drive; bandaid hasn't been tried in game. KNOWN-LIMITS says what to send if either doesn't work.
+- A darner update that resets its settings can take `DARNER_MODS=1` out again: run `install.bat` again (or
+  `update.bat`).
+- Some antivirus programs distrust a batch file that downloads: `update.bat` is plain text (open it in Notepad), only
+  downloads from GitHub or git.kerosene.gg over HTTPS, and installs nothing it can't check against the release's
+  SHA-256 list. If one blocks it, install the new zip with `install.bat` as before.
+- Vehicle Mods hasn't been tried in game yet. Paint lands on the nearest of the game's own paints, so a colour can be a
+  shade off; a vehicle that can't be modded ignores it (the menu says so). Unlimited Nitrous and Refill Nitrous are EXP:
+  their natives come from VISE's static research.
+
+Developer notes
+- New `src/pads.cpp`: the HID reader (its own thread and module reference, ends 3 s after the last read), and nine x64
+  stubs in memory of their own, never freed, that let go by themselves 0.4 s after Kerosene stops and are shared after
+  a hot reload: GameInput's GetGamepadState (menu buttons, and the W / S triggers), GetKeyCount and GetKeyState; XInput's
+  GetState, GetCapabilities and SetState (the emulation); GetAsyncKeyState / GetKeyState, GetKeyboardState and
+  GetRawInputData (menu keys). All checked with Windows' calling convention. `pads::block` is now the one way to keep
+  input from the game; `game::driverSeat()` drives the W / S check.
+- Tests: `tests\pads\run-pads-test.cmd` (filters, reader, emulation, keyboard driving; `live` shows your pads), the
+  simulator's `KEROSENE_SIM_PAD=1` and `KEROSENE_SIM_LAYER=larp / larp-migrate / minixs / minixs-migrate / nerr /
+  nerr-migrate` (each layer's keys, and saved keys that are the layer's own going back to automatic), and installer cases for MiniXS (M1-M7), SDL 3
+  (S1-S6), darner (D1-D10), a pasted / named folder (P1-P8) and bandaid (B1-B7).
+- `tools\get_sdl3.cmd` fetches the pinned SDL release (SHA-256 checked) for `release.bat` and `test_build.cmd`; no DLL
+  goes into the repository. `test_build.cmd` also covers MiniXS, bandaid and darner's `DARNER_MODS`.
+- New `src/vehcustom.cpp` (the Vehicle Mods page) and, in `src/vehmods.cpp`, `vmods::paints()` / `nearestPaint()`: the
+  game's paint items read once from its mod-item catalog inside SEH (1.0.2.1 only, at most 3 tries). Notes in
+  `research/paint/NOTES.md`.
+- `install.bat /list` and `/which "<folder>"` (for update.bat; they change nothing) print one line per copy:
+  `KEROSENE-INSTALL|layer|zip|what to pass to install.bat|mods folder|version`. The version comes from the
+  `KEROSENE-VERSION:<version>:` string Kerosene.asi now carries (main.cpp), or for older builds from its
+  `v<version>` string. The installer writes `Kerosene\version.txt` and notes each mods folder in `installs.txt`.
+- `release.bat` puts `update.bat` in both zips and in `mods\Kerosene` (with `mods\Kerosene\updater\install.bat`),
+  and writes `dist\Kerosene-<version>-SHA256SUMS.txt`, which must be attached to the release with the zips
+  (`tools\publish_release.ps1 -Assets`): update.bat skips a release without it. Tests: installer cases I1-I4 and
+  update.bat cases U1-U15 in `tests\installer\run-tests.cmd` (a local release feed stands in for the servers:
+  `KEROSENE_UPDATE_FEED`).
+- Logs: `pads:` and `keyboard:` lines say how input reaches the menu and the game; `vehicle mods:` lines say what was
+  painted or fitted, and `vmods:` the paint catalog count per slot.
+
+## 0.10.1-alpha (2026-12-09), Kerosene
+
+**Nerr and Vodka, play as or copy any NPC, Saved NPCs, Infinite Fuel and Focus, Criminal Profile, Relationship, six
+stars and a working Reveal Map.** The larp zip works on Nerr and on [Vodka](https://github.com/skuza-oss/vodka), skuza's
+fork of larp, and `install.bat` finds both. You can take over a person in the street or become a copy of anyone, keep
+twenty people with their outfits and star any model's looks, keep your tank and your Focus full, set and lock Jason's
+and Lucia's criminal profile and relationship, go to six stars and lock your wanted level, cash and BuckMe, and clear
+the map's fog. Add Cash now works from $0. Everything new was checked in game on 1.0.2.1.
+
+Thanks to [woxa99](https://github.com/woxa99) ([#20](https://github.com/ACDevkit/Kerosene/pull/20): Vodka, the NPC
+features, Unlimited Focus), [Gamen0ut](https://github.com/Gamen0ut) ([#54](https://github.com/ACDevkit/Kerosene/pull/54)-[#58](https://github.com/ACDevkit/Kerosene/pull/58):
+fuel and no key, Irredeemable, Refill Focus, Relationship, six stars and the locks),
+[lixiangwuxian](https://github.com/lixiangwuxian) ([#35](https://github.com/ACDevkit/Kerosene/pull/35): Criminal Profile)
+and [Kyuhl](https://github.com/Kyuhl) ([#48](https://github.com/ACDevkit/Kerosene/pull/48): Reveal Map). Also fixed: a
+freeze, then a crash, under Nerr when a Bluetooth controller disconnected.
+
+Added
+- **Nerr support.** The larp zip works on Nerr (Nerr-Windows-x64, 4.0 r5): Nerr keeps larp's layout in its `runtime`
+  folder. `install.bat` finds Nerr by itself (searching, the running game, or the Nerr folder dragged onto it, also
+  its `runtime` or `runtime\bin` folder) and installs into `runtime`; Kerosene copied by hand into Nerr's own folder,
+  where nothing loads it, is moved to the backup. It leaves Nerr's `runtime\mods\Menyoo` alone and warns when Nerr's
+  own "Load local DLL and ASI mods" is on. Tested in game: menu, noclip, wardrobe, model change, vehicle spawning.
+  `tests\installer\run-tests.cmd` has Nerr cases (N1-N9). The install guide in the larp zip (`INSTALL.txt`) has a NERR
+  section (where the files go, Nerr's keys, how to uninstall), and the README, ADDONS and KNOWN-LIMITS cover Nerr.
+- **Vodka support** (the Vodka port by woxa99, pull request #20). Kerosene tells Vodka apart by its program,
+  `vodka.exe` (or `larp.exe` with `vodka-launcher.exe` beside it, as in Vodka's releases before the rename), and keeps
+  off Vodka's own keys: F5 (force on foot), F6 (cursor lock), F7 (first person), F8 (vehicle camera auto-center), F9
+  (performance HUD) and F10 (settings menu). The automatic keys there are **F4** for the menu, F3 clean recording, F2
+  Ghost Observer, F11 Noclip and F12 First Person. A key saved earlier that Vodka uses goes back to automatic with a
+  notification. Before this, Kerosene took Vodka for VIctory and put the menu on F7, Vodka's first-person key, and
+  First Person on F5, its on-foot toggle. Menu Settings > Hotkeys names the layer, and First Person says Vodka has its
+  own. **The larp zip and its installer:** Vodka has no `bin` folder: it loads `xinput1_4.dll` from beside
+  `vodka.exe`. `install.bat` finds Vodka (from the Vodka launcher's settings, a running Vodka, the folder used last
+  time or the same search as larp's, all in one pass), puts the zip's `bin\xinput1_4.dll` beside `vodka.exe` and the
+  `mods` folder next to it, asks before replacing another mod's `xinput1_4.dll`, saves what it replaces in
+  `Kerosene-backup`, and warns when a `mods\ViceHook.dll` one folder up would load instead. When it finds more than
+  one of larp, Nerr and Vodka it lists them by name and asks. It never changes Vodka's own files, and Vodka's updater
+  leaves Kerosene's alone. `tests\installer\run-tests.cmd` has Vodka cases (K1-K16). The larp zip's `INSTALL.txt` has
+  a VODKA section, and the README, the VIctory/darner guide and the addon guide cover Vodka.
+  `release/vicehook-vodka-loader.patch`, from the same pull request, is an optional change to ViceHook's loader: it
+  already finds `mods\` beside `vodka.exe`, and with the patch it never takes one from the folder above under Vodka.
+- **Play as Nearest NPC** (Peds; from woxa99's pull request #20, through the same control switch as the Model Changer). Take over the person
+  you face within 10 m (else the nearest) who is on foot and play as them, in their own clothes; **Restore Original Character** brings you
+  back, and they stay in the world. Not story characters (taking Lucia while you're Jason would hand the story a ped
+  it doesn't expect), the cast of a story scene (only the street's own people: taking the prison prologue's
+  inmates crashed the game), your bodyguards, animals (Peds > Animals) or anyone in a vehicle. Your story character is kept
+  hidden as for a model change, and comes back by itself if the NPC dies; you can go from one NPC to the next, or to
+  any model in the Model Changer. **NPC Inspector > Play As Selected Ped** does the same for the ped you selected.
+  Not while you're in a vehicle, during a character switch or with the screen faded out.
+  Beyond the pull request: the NPC you leave goes back to the world as it was. God Mode, Invisible and Freeze, which
+  the Player page keeps putting on the ped you control, are taken off it again (before, a ped you played as with God
+  Mode on stayed invincible), and the game may stream it out again. The pull request's mission and cutscene checks
+  are left out: they asked three unnamed natives by guess, and a wrong guess would refuse the switch in free roam (the
+  Model Changer has no such check either). The NPC is moved onto the spot you stood on, not 1.5 m beside it (which
+  could be inside a wall), unless you were an NPC yourself, who stays there.
+- **Copy Nearest NPC** (Peds). Become a copy of the person you face, their model in the clothes they wear, the way
+  Saved NPCs' Become Them does; they stay where they are. It works on anyone, the people of a story scene too, who
+  can't be taken over. Restore Original Character brings you back.
+- **Saved NPCs** (Peds; woxa99's idea from pull request #20). Twenty slots, kept between game sessions in
+  `Kerosene\saved_npcs.ini`. **Save Person You're Facing** (within 10 m, else the nearest) and **Save NPC Inspector's
+  Ped** at the top save them with their model and exact outfit into the first free slot. Each saved person opens their
+  own page: **Spawn Them** (3 m in front of you, dressed as they were), **Become Them** (Restore Original Character
+  brings you back), **Replace With** the person you face or the inspector's ped, and **Delete**; Right on them spawns
+  them at once. Several can stand around together (Despawn Previous is the Ped Spawner's). The outfit is saved and put
+  back by the Wardrobe's outfit code (every piece by its key, as Wardrobe > Outfits does), not the pull request's:
+  that kept one outfit hash per NPC, read through an unnamed native, and asked the game's outfit task for it again, so
+  an NPC in a mix of pieces (which has no such hash) came back in its model's default clothes. Clothes with no key of
+  their own (a model with looks, such as the prison's guards and inmates, `m_int_prolo_f_00` with 72) only come back
+  as the look they belong to, and the game doesn't say which look a ped wears. So the first save of such a model
+  learns the pieces of each of its looks whose files are in, on a hidden ped under you (a few seconds, once: they're
+  kept in `Kerosene\look_items.ini`), and every save picks the look holding the ped's pieces, or the closest one, and
+  keeps `look:N`; the slot shows it ("M Int Prolo F 00, look 12"). Looks are never tried on a ped you can see or on
+  you, and a second press of Right while a save runs is ignored. A slot saved before this (as the model alone) says to
+  save it again.
+- **Saved Character Looks** (Peds, EXP; from woxa99's pull request #20). Press **Right** on a look in **Character Looks**
+  (any Clothing page, or the Wardrobe while you're a model) to star it; up to 150 starred looks are kept between game
+  sessions in `Kerosene\saved_character_looks.ini` (model and look number). In **Peds > Saved Character
+  Looks** each one opens its own page: **Spawn in This Look** (3 m in front of you), **Become This Look** or **Remove
+  Star**; Right on it spawns it at once. A starred look shows **Starred** on its row.
+- **Select Nearest Ped** on the ped Clothing page (Peds > Ped Spawner > Clothing, NPC Inspector > Clothing; from
+  woxa99's pull request #20): the page dresses the person you face within 10 m instead, else the nearest within 40 m,
+  who becomes the NPC Inspector's ped too.
+- **Infinite Fuel, Refuel and No Key Needed** (Vehicle Spawner and Vehicle Options; Gamen0ut, pull request #54; all four checked in game on
+  1.0.2.1). A spawned modern car asked for "Clone Key" and wouldn't start until the story gives the Key Cloner (chapter
+  3): **Vehicle Spawner > No Key Needed** (on by default) unlocks every car you spawn and clears its immobilizer, as it
+  appears and again 1 s and 4 s later, and **Vehicle Options > Unlock (No Key)** does it for the car you're in (lock
+  state 1, then 0xE0EF4FFB6A7C23C7 / 0xEF7185CF3B34C7C6 with FALSE, as oakboat/gta6master and VISE do). **Refuel**
+  fills the tank (its row shows the fuel left) and **Infinite Fuel** keeps the tank of the car you're in full, on the
+  petrol natives from VISE's analysis of 1.0.2.1; the car you leave burns fuel again. Kerosene sets the tank's minimum
+  when you change cars and checks it every few seconds, instead of every half second.
+- **Unlimited Focus** and **Refill Focus** (Player, beside Unlimited Stamina; Unlimited Focus from woxa99's pull request
+  #20, Refill Focus from Gamen0ut's pull request #56). The Focus meter, the bar behind slow motion while you aim, is the
+  player's special ability (slot 0). Unlimited Focus tops it up four times a second through the game's own charge
+  native, so slow motion lasts as long as you aim; Refill Focus fills it now, and its row shows the meter (13 is full at
+  Focus level 1). For whoever you control, while their Focus is on: a character the story hasn't given Focus yet is left
+  alone. Through the named special-ability natives #56 checked in game (the bar stayed full through 45 s of Focus), not
+  #20's unnamed setter; nothing in the game is patched.
+- **Criminal Profile** (Player; lixiangwuxian, pull request #35, and Gamen0ut, pull request #55). Jason's and Lucia's
+  profile, Professional, Hardened, Violent, Psycho or Irredeemable: pick one and press Enter and the character has it at
+  once (the pause menu and the check-in screen follow), set the exact **Score** behind it (-100 to +10), or **Lock** it,
+  so the game's changes as you play are undone within a second. The profile is the game's "temperament" score, set
+  through the game's own setter (#35's research; #55 moved it a step at a time through the crime-event native, which
+  isn't needed); Irredeemable is a separate condition, set and taken away at once (#55, checked in game, kept through a
+  save / reload). Both pull requests' locks are one here, checking once a second and stepping in only when the game moves it.
+- **Relationship** (Player; Gamen0ut, pull request #57, checked in game on 1.0.2.1). Jason and Lucia's relationship, 0
+  to 100: the value and the range the story allows right now, **Set Relationship** to any value (even outside that
+  range, with the matching grade) and **Lock Relationship**. The game refuses a value outside the range, so, as
+  oakboat/gta6master does, the range is widened for the call and put back at once, with every field checked first
+  (game build 1.0.2.1 only). Kerosene's version builds for the simulator too (#57's game-memory code was Windows-only).
+- **Six stars and Lock Wanted Level** (Player > Wanted Level, a new page; Gamen0ut, pull request #58, checked in game). The wanted rows
+  get a page of their own (Never Wanted stays on the Player page too, and the Wanted Level row shows your stars): Clear
+  Wanted Level, Stars **0 to 6**, Set Wanted Level and **Lock Wanted Level** (set back within a second; Never Wanted
+  wins). A raise to 6 used to stop at 5: the wanted score is capped one point under the 6-star threshold, and the game
+  lifts that cap itself (SET_MAX_WANTED_LEVEL(6) and _SET_MAX_WANTED_LEVEL_2(20000), traced in game) when it gives the
+  6th star, so level 6 does the same; any lower level puts the 5-star cap back. #58's separate 6 Stars switch is the
+  6 on the Stars row here (Lock keeps it).
+- **Lock Cash and Lock BuckMe** (Player > Cash & Bank; Gamen0ut, pull request #58, checked in game). Lock Cash keeps
+  your story character's wallet at its locked amount (spending and earning are undone within 2 s; spent to $0, it's
+  paid back in the new Add Cash way); Lock BuckMe tops the balance back up when it drops. Add / Set change the amounts
+  they keep.
+- **Reveal Map works at last** (World; Kyuhl, pull request #48). The fog reveal native does nothing for a fog-map hash it doesn't
+  know, which is why every name tried did nothing: read from the running game, there is one fog map, 0x36548962. Reveal
+  Map clears the fog from the whole pause map (about 420,000 points, a few milliseconds of calls a frame instead of #48's
+  fixed 500, so it's quicker without a stutter). It can't be undone (the cleared fog is saved, and the game can only fog
+  the whole map again), so it asks for a second press.
+
+Fixed
+- **A freeze, then a crash, when a Bluetooth controller dropped under Nerr** (ViceHook, `larp-support` commit
+  a204bbb). ViceHook read the layer's SDL gamepads by calling SDL from the game's script thread; while Nerr's input
+  thread held SDL's lock for a dropped DualSense, the game waited on it until its watchdog ended it. ViceHook now keeps
+  what the layer itself reads through SDL_GetGamepadButton and SDL_GetGamepadAxis and never calls SDL. Pads still reach
+  Kerosene the same way under every larp. ViceHook still reports 0.3.2.
+- **The Wardrobe mixed up peds** (since 0.10.0). It kept what it knows of each ped (the look it put on, the clothes to
+  put back, Stay Undressed) under the first half of the ped's handle, which in this build is the same for every ped
+  of a session, so each ped it touched wiped the last one's. It now keys by the whole handle (Animal Controls too).
+- **The larp install guide listed the wrong hotkeys** for Ghost Observer and First Person: under larp they are F4 and
+  F12 (since 0.9.1), not F6 and F5.
+
+Changed
+- **Add Cash works from $0, and for the character you control** (Player > Cash & Bank, EXP, build 1.0.2.1). It pays
+  the character's own inventory through the game's own transaction, as when the story pays you, so the game creates the
+  cash item for an empty wallet (before, you needed at least $1 first), and an NPC or model you play as that has a
+  wallet of its own gets the cash. The **Cash** row shows the cash of the character you control ($0 for an empty wallet,
+  "no wallet" for an NPC without one), and Add Cash only reports success once the balance has gone up. Set Cash still
+  sets your story character's wallet. The method is worldsmith's (worldsmithh and its contributors, GPL-3.0-or-later,
+  used as research, no code taken); the 1.0.2.1 addresses were found by woxa99 (pull request #20); the code is
+  Kerosene's own and checks every function's bytes first, like the rest of the wallet.
+- **Translations:** every new 0.10.1 text is in Simplified Chinese too (205 texts, with 23 from 0.10.0 that had none),
+  and in `data/locales/en-US.ini`, the translators' list. Criminal Profile shows Jason's and Lucia's names translated. The
+  new Chinese was written for this release, following xuanwoa's terms; a review by a native speaker is welcome.
+- **Set Wanted Level** says the level you asked for: the game applies it a moment later, so reading it at once said
+  0 (Gamen0ut, #58). Turning Never Wanted off puts the cap back at 5 even after a 6-star chase.
+- **Long program paths:** the layer is read from the program's full path even when it's longer than 260 characters.
+- **`state.ini` knows which run of the game wrote it.** It keeps your hidden story character across a hot reload; now a
+  reference left by an earlier run, which could name another ped now, is never taken for yours (woxa99, #20).
+- **Menu rows that rebuild their own page:** an action or option that does it (most saves and deletes, Show Rejected Models) no longer runs from
+  the row it replaces (woxa99, #20, for actions).
+- **Restore Original Character** while you already are your story character clears what it remembered, and your story
+  character's persistent record is now found through `_GET_PERSCHAR_INDEX_FROM_PED_INDEX` first (woxa99, #20).
+- **Menu rows can have a second action on Right** (woxa99, #20); the footer names it ("Right: Save Here"). Saved NPCs,
+  Saved Character Looks and Character Looks use it.
 
 ## 1.1.0-alpha (2026-12-09)
 

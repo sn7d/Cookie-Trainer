@@ -4,8 +4,9 @@ COOKIE TRAINER {VERSION}  -  Installation Guide (VIctory, foxhound, Ocean Drive,
 Cookie Trainer is a story-mode mod menu for GTA VI, Xbox Series build 1.0.2.1. It is an ASI plugin loaded by the
 ViceHook script hook and operates offline only.
 
-This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), GIMZZY's larp build or larp-amd, use
-CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide.
+This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), GIMZZY's larp build, larp-amd, Nerr or
+Vodka, use CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide. MiniXS (a fork of larp) works with
+this package too: run  install.bat minixs  (it installs into %LOCALAPPDATA%\larp\mods). Under MiniXS the menu is on F4.
 
 
 1. REQUIREMENTS
@@ -13,13 +14,14 @@ CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide.
 
 - Windows 10 or 11 (x64).
 - One of the supported emulators, running GTA VI 1.0.2.1. Other game builds are reported as untested at start-up.
-- No administrator rights and no network connection are required.
+- No administrator rights are required. Only update.bat goes online (to GitHub), and only when you run it.
 
 
 2. PACKAGE CONTENTS
 -------------------
 
    install.bat                    Automated installer (plain batch script; review it in any text editor).
+   update.bat                     Updater: installs the newest release from GitHub over every copy (see 7).
    mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.2).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
@@ -32,14 +34,20 @@ CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide.
 
 1. Close the game.
 2. Extract the archive to any folder.
-3. Run install.bat.
+3. Run install.bat. It asks how to install:
+
+      [1] Find my game for me (recommended): it finds the mods directory of VIctory / foxhound / Ocean Drive
+          (%LOCALAPPDATA%\victory\mods) and of darner (%LOCALAPPDATA%\darner\mods), shows what it found and
+          asks before installing.
+      [2] I'll paste the folder: paste the folder you start the game from (the one with darner.exe, victory.exe,
+          foxhound.exe or OceanDrive.exe), or drag it onto the window, and it works out where that emulator loads
+          mods from.
 
 The installer:
-- Locates the mods directory of VIctory / foxhound / Ocean Drive (%LOCALAPPDATA%\victory\mods) and of darner
-  (%LOCALAPPDATA%\darner\mods). If both exist, it asks which one to use.
 - Copies ViceHook.dll, CookieTrainer.asi and the CookieTrainer data directory into it.
 - Moves any other copy of Cookie Trainer, Kerosene or ViceHook out of the mods directory, so exactly one menu loads.
 - Backs up every file it replaces to a CookieTrainer-backup directory next to the mods directory.
+- For darner, adds DARNER_MODS=1 to darner-settings.txt (see 4, step 4), keeping your other settings.
 
 Re-running install.bat from a newer package performs an in-place update.
 
@@ -58,6 +66,14 @@ Re-running install.bat from a newer package performs an in-place update.
 3. Copy the full contents of the package's "mods" directory into it, replacing existing files when prompted:
    ViceHook.dll, CookieTrainer.asi and the CookieTrainer directory. The three must sit side by side, and the data
    directory must keep the name "CookieTrainer".
+4. darner only (v2026.12.08.01 and newer): darner loads its mods directory only when told to. With darner closed,
+   open %LOCALAPPDATA%\darner\darner-settings.txt in Notepad (create it if missing), add this line and save:
+
+      DARNER_MODS=1
+
+   A Windows environment variable does not work (darner clears its own when it starts). If you picked another
+   DARNER FOLDER in darner's F1 menu or set DARNER_HOME, the mods directory and darner-settings.txt are in that
+   folder. If a darner update resets its settings, add the line again (or run install.bat again).
 
 
 5. VERIFICATION
@@ -74,8 +90,17 @@ Start the game. On load, a notification reads "Cookie Trainer ... ready" and nam
    Controller (any emulator)         RB + d-pad left (PlayStation: R1 + left)
 
 Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrainer\settings.ini. darner's own keys
-(F1-F3, F7, F8) cannot be bound under darner; Ocean Drive uses F1 for its own settings. Ocean Drive does not detect PlayStation controllers
-natively: run DS4Windows or Steam Input first so the pad is exposed as an XInput device.
+(F1-F3, F7, F8) cannot be bound under darner; Ocean Drive uses F1 for its own settings.
+
+Controllers: Xbox, PlayStation (DualShock 4, DualSense, Edge) and Switch Pro pads work over USB or Bluetooth with
+nothing else to install (no DS4Windows or Steam Input). Cookie Trainer reads them for the menu itself, and where the
+emulator does not read your pad in the game (Ocean Drive, and VIctory builds that only read Xbox pads) it presents it
+as an Xbox pad. Do not combine this with a real Xbox pad, DS4Windows or Steam Input; pad_emulation=0 in settings.ini
+turns it off.
+
+Keyboard: with the menu open only its own keys (arrows, Enter, Backspace, numpad) are kept from the game, so WASD still
+walks and drives (menu_keys_only=0 keeps the whole keyboard). In the driver's seat W and S always drive; where an
+emulator leaves them out, Cookie Trainer adds them (keyboard_driving=0 turns that off).
 
 Language: Menu Settings > Language > 简体中文 (Simplified Chinese), then restart the game. English is the default.
 
@@ -88,6 +113,9 @@ Language: Menu Settings > Language > 简体中文 (Simplified Chinese), then res
    Select                Enter                   A (cross)
    Back                  Backspace               B (circle)
    Add to Favorites      Space                   X (square)
+   Second action         Right (where shown)     d-pad right
+
+The footer names your pad's own buttons (cross / circle on PlayStation, B / A on Nintendo).
 
 On first launch, a short Quick Tour introduces the controls and lets you pick a theme. It can be shown again from Menu
 Settings > Show Tour Again.
@@ -96,9 +124,16 @@ Settings > Show Tour Again.
 7. UPDATING
 -----------
 
-Run install.bat from the new package, or copy the new "mods" directory over the existing one. User data (settings,
-favorites, bookmarks, outfits, garage, profiles) is not part of the package and is preserved. Do not delete the
-CookieTrainer directory before updating.
+Since 1.2.0: close the game and double-click update.bat. It is in the package and in the CookieTrainer directory of
+every install (for example %LOCALAPPDATA%\victory\mods\CookieTrainer\update.bat). It finds every copy of Cookie
+Trainer on this PC, shows the version of each and asks before changing anything. Older copies get the newest release
+from https://github.com/sn7d/Cookie-Trainer/releases: it downloads only the zip they need, checks it against the
+release's SHA-256 list and runs that release's own install.bat for each copy. It never installs anywhere new unless
+you paste a folder, and never puts an older version over a newer one. update.bat /check only shows what it would do.
+
+Or run install.bat from the new package, or copy the new "mods" directory over the existing one. User data (settings,
+favorites, bookmarks, outfits, garage, profiles, saved NPCs) is not part of the package and is preserved. Do not
+delete the CookieTrainer directory before updating.
 
 
 8. MIGRATING FROM KEROSENE
@@ -136,7 +171,9 @@ depend on it.
 
 No "ready" notification
    ViceHook.dll, CookieTrainer.asi and the CookieTrainer directory must be in the same mods directory. Under darner,
-   use the ViceHook.dll from this package: older ViceHook builds cannot locate the game process.
+   use the ViceHook.dll from this package: older ViceHook builds cannot locate the game process. Under darner
+   v2026.12.08.01 and newer, DARNER_MODS=1 must be in darner-settings.txt (see 4); darner's log in
+   %LOCALAPPDATA%\darner\logs lists each mod it loaded, or says why it did not.
 
 "Untested game build" notification
    Cookie Trainer targets Xbox Series 1.0.2.1. Other builds may fail partially or entirely.
