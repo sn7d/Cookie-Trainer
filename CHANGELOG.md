@@ -78,6 +78,10 @@ Changed (from Kerosene 0.11.1)
 - **Menu Settings > About** credits the Kerosene 0.11.1 fixes, its performance reports and the Vehicles Overhaul.
 - **Every language** has 0.11.1's new texts from Kerosene; Cookie Trainer's own new texts are English for now.
 
+Changed (Cookie Trainer)
+- **One release per version**: the Cookie Addons zip now comes on the Cookie Trainer release only, with no separate
+  *Addon: Cookie Addons* release (Cookie).
+
 Not done (left for the maintainer to decide)
 - **Kerosene's new Vehicle page layout** isn't taken: Cookie Trainer keeps Vehicle Options as it was and adds Mod Shop,
   Wheels & Tires and Saved Vehicles before Vehicle Mods.
