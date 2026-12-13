@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.2.0-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.3.1-alpha
 </p>
 
 <p align="center">
@@ -23,10 +23,8 @@
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
 (CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, LarpCity, bandaid). It's offline only and never touches online play.
 
-**New in 1.2.0:** everything from Kerosene 0.10.1 and 0.10.2. Custom paint in any colour and nitrous, play as any NPC
-and save NPCs, fuel and keyless cars, Criminal Profile and Relationship, six wanted stars and money locks, every
-controller in the menu (PlayStation and Switch Pro too), WASD with the menu open, and `update.bat` to update in one
-click. Details and credits: [CHANGELOG.md](CHANGELOG.md).
+**New in 1.3.1:** a **Mod Shop** with every part of the car you're in, **Wheels & Tires**, **Saved Vehicles**,
+**Brake Power**, every version of every vehicle, and smooth play again after Wear Their Look. [What's new](#new-in-13).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -43,8 +41,8 @@ click. Details and credits: [CHANGELOG.md](CHANGELOG.md).
 | **Wanted Level** | Never wanted, police ignore you, clear your stars, end the search with Heat, set exactly how many you have (up to 6) or lock them. |
 | **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m, unlimited stamina and unlimited Focus. |
 | **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
-| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus police, coast guard, military and taxi versions. Each one lands in a clear spot, with no tracker, and can skip the key. |
-| **Vehicle Options** | **Performance** (engine power, top speed, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
+| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus every version of each (police, coast guard, military, taxi and special kits): press Right on a vehicle. Each one lands in a clear spot, with no tracker, and can skip the key. |
+| **Vehicle Options** | **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
 | **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, Character Looks, Body Shape (EXP) and saved outfits. |
@@ -69,9 +67,14 @@ Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has i
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
 
-## New in 1.3.0
+## New in 1.3
 
-Kerosene 0.11.0 is in: **Wear Their Look** keeps the story working in anyone's look, saved outfits come back piece for
+**1.3.1** brings in Kerosene 0.11.1. Vehicle Options gets a **Mod Shop** (every slot of the car you're in, every part by
+the game's own name, Full Upgrade, Random Look, Back to Stock), **Wheels & Tires** and **Saved Vehicles**, Performance
+gets **Brake Power**, and Right on any car in the Spawner shows every version of it. The stutter some players had after
+Wear Their Look is gone, and so are the black screen and the double menu with Lossless Scaling.
+
+**1.3.0** brought in Kerosene 0.11.0: **Wear Their Look** keeps the story working in anyone's look, saved outfits come back piece for
 piece, **Key Bindings** put any menu row on a key or two pad buttons, and there's **Heat**, **Super Jump**, health
 regeneration, an armour vest, **Grip**, **Vehicle Jump** and a **Police Siren**. The menu now speaks French, German,
 Latin American Spanish, Brazilian Portuguese, Russian and Turkish too. New rows wear a **NEW** tag. Full list, with
@@ -172,7 +175,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2 and 0.11.0 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0 and 0.11.1 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -195,6 +198,19 @@ Rows can carry a badge:
   [IAmZT90](https://github.com/IAmZT90), [xiaomingwa](https://github.com/xiaomingwa),
   [kleokaye-del](https://github.com/kleokaye-del), [0x4D6174](https://github.com/0x4D6174), [joe85](https://github.com/joe85),
   [gtxyy](https://github.com/gtxyy), TreehunterAPP and a Fluxer community user (reports and ideas).
+- From Kerosene 0.11.1: [Gamen0ut](https://github.com/Gamen0ut) (the Mod Shop's part lists, Heat in a chase),
+  [fraustiz](https://github.com/fraustiz) (the Mod Shop request and method), [kellne](https://github.com/kellne)
+  (tuning and the missing versions), [akarakalp](https://github.com/akarakalp) (Density None, deleting a vehicle),
+  [nathanielpj90-ctrl](https://github.com/nathanielpj90-ctrl) and [GoodSmarts](https://github.com/GoodSmarts) (the
+  stutter fix), [DeVerino-DVR](https://github.com/DeVerino-DVR) (the black screen fix),
+  [ACDevkit](https://github.com/ACDevkit) (Wheels & Tires, Saved Vehicles, Brake Power, every version), and
+  [Syarx](https://github.com/Syarx), [Maksim1235678901](https://github.com/Maksim1235678901),
+  [ryleymcc](https://github.com/ryleymcc), [Eisbrecher17](https://github.com/Eisbrecher17),
+  [olegend965](https://github.com/olegend965), [BryanHf2](https://github.com/BryanHf2),
+  [Gage97022751](https://github.com/Gage97022751), [PizzaTimeLOL](https://github.com/PizzaTimeLOL),
+  [lol9h](https://github.com/lol9h), [SgtBlade](https://github.com/SgtBlade), [BlueRigby](https://github.com/BlueRigby)
+  and [fentmonster](https://github.com/fentmonster) (reports and fixes). Vehicle data checked against
+  [DurtyFree](https://github.com/DurtyFree)'s GTA VI data dumps.
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.

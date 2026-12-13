@@ -9,11 +9,12 @@ g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include s
 rm -rf run && mkdir -p run/mods/CookieTrainer && cp -r ../../data/* run/mods/CookieTrainer/
 COOKIETRAINER_SIM_ROOT="$PWD/run/" ./sim
 
-# Kerosene 0.11.0's features, each in its own session (Remember Options and Kerosene's Auto Drive aren't in Cookie Trainer).
+# Kerosene 0.11.0's features, each in its own session (Remember Options and Kerosene's Auto Drive aren't in Cookie Trainer), and 0.11.1's Delete Current Vehicle.
 fresh() { rm -rf "$1" && mkdir -p "$1/mods/CookieTrainer" && cp -r ../../data/* "$1/mods/CookieTrainer/"; }
 fresh run_heat;     COOKIETRAINER_SIM_ROOT="$PWD/run_heat/" COOKIETRAINER_SIM_HEAT=1 ./sim
 fresh run_health;   COOKIETRAINER_SIM_ROOT="$PWD/run_health/" COOKIETRAINER_SIM_HEALTH=1 ./sim
 fresh run_jump;     COOKIETRAINER_SIM_ROOT="$PWD/run_jump/" COOKIETRAINER_SIM_JUMP=1 ./sim
+fresh run_delete;   COOKIETRAINER_SIM_ROOT="$PWD/run_delete/" COOKIETRAINER_SIM_DELETE=1 ./sim
 fresh run_new;      COOKIETRAINER_SIM_ROOT="$PWD/run_new/" COOKIETRAINER_SIM_NEW=1 ./sim
                     COOKIETRAINER_SIM_ROOT="$PWD/run_new/" COOKIETRAINER_SIM_NEW=2 ./sim
 fresh run_grip;     COOKIETRAINER_SIM_ROOT="$PWD/run_grip/" COOKIETRAINER_SIM_GRIP=1 ./sim
@@ -23,6 +24,9 @@ fresh run_padkeys;  COOKIETRAINER_SIM_ROOT="$PWD/run_padkeys/" COOKIETRAINER_SIM
 fresh run_keybinds; COOKIETRAINER_SIM_ROOT="$PWD/run_keybinds/" COOKIETRAINER_SIM_KEYBINDS=1 ./sim
                     COOKIETRAINER_SIM_ROOT="$PWD/run_keybinds/" COOKIETRAINER_SIM_KEYBINDS=2 ./sim
 # The update check: what GitHub answers, and what the menu does with it.
-for m in newer:v99.0.0-alpha same:v1.3.0-alpha older:v1.2.0-alpha none: junk:latest off:v99.0.0-alpha; do
+for m in newer:v99.0.0-alpha same:v1.3.1-alpha older:v1.3.0-alpha none: junk:latest off:v99.0.0-alpha; do
   fresh run_update; COOKIETRAINER_SIM_ROOT="$PWD/run_update/" COOKIETRAINER_SIM_UPDATE="${m%%:*}" COOKIETRAINER_SIM_LATEST="${m#*:}" ./sim
 done
+# Mod Shop, Saved Vehicles, Brake Power, versions (0.11.1).
+fresh run_shop
+COOKIETRAINER_SIM_ROOT="$PWD/run_shop/" COOKIETRAINER_SIM_SHOP=1 ./sim

@@ -11,13 +11,15 @@ Kerosene (MIT) - https://github.com/ACDevkit/Kerosene
 
 ViceHook (MIT) - https://github.com/0x000NULL/vicehook
   ViceHook.dll and, in the larp zip, bin\xinput1_4.dll (ViceHook's loader for larp) are built from the
-  larp-support branch of https://github.com/ACDevkit/vicehook: ViceHook 0.3.2 plus larp support,
-  SDL 3 pads and console / reload keys you can change (reports 0.3.3), offered upstream as a pull request.
+  larp-support branch of https://github.com/ACDevkit/vicehook at its v0.3.4 tag: ViceHook 0.3.4 with larp support,
+  SDL 3 pads, console / reload keys you can change, an overlay window with no owner (no black screen) that
+  stays out of Lossless Scaling's and Magpie's capture and repaints only what changed, offered upstream as a pull request.
   Licence: ViceHook-LICENSE.txt. Its own third-party notes: ViceHook-NOTICE.md.
 
 SDL 3 (zlib) - https://libsdl.org, https://github.com/libsdl-org/SDL
   In the larp zip only: sdl3\SDL3.dll, the official Windows x64 build of SDL 3.4.22, unchanged. install.bat puts it
-  into larp's bin folder only when there is no SDL3.dll there, so larp reads PlayStation, Switch and other pads.
+  into larp's bin folder only where it's needed (plain larp, or a pad the layer can't read itself), so larp reads
+  PlayStation, Switch and other pads.
   Licence: SDL3-LICENSE.txt.
 
 GTA VI NativeDB from ScriptHook VI (CC BY 4.0) - https://github.com/modpapi/scripthook-vi
@@ -57,6 +59,15 @@ Vehicle Mods: paint catalog and nitrous (MIT) - letilav0/VISE (docs/re-deep/vehi
   _GET_PURCHASABLE_PAINT_RGB 0xCC9674C536710C5C, _HAS_NITROUS 0xCAC43A3DF62352DD, _SET_NITROUS_LEVEL 0xF8608BD96BB7A1E7
   and _OVERRIDE_NITROUS_CAPACITY 0x20040CD6E8318D64. Kerosene's code (src/vehmods.cpp, src/vehcustom.cpp) is its own.
   https://github.com/letilav0/VISE
+
+Mod Shop part lists (MIT) - menyoo-dx12 v3.1.x (max_out_vehicle_lsc_mods), via fraustiz's issue #128 and Gamen0ut's
+  pull request #133
+  The Mod Shop (0.11.1) lists a vehicle's slots and the parts each slot accepts with the game's own functions that
+  menyoo-dx12 calls for game build 1.0.2.1: 0x03816DB0 (the car's slots), 0x03817190 (the parts for a slot) and
+  0x04D9C130 (the game's free for their data). Cookie Trainer's code (src/vehmods.cpp, src/vehshop.cpp) is its own.
+
+Vehicle list check - DurtyFree/gta-vi-data-dumps (vehicles.json, build 1.0.2.1)
+  Used only to confirm that data/vehicles.txt lists every one of the game's 327 vehicle models; no data copied.
 
 Relationship and Criminal Profile (MIT) - oakboat/gta6master (src/player_progress.cpp)
   Relationship (0.10.1, pull request #57) sets Jason and Lucia's relationship the way gta6master does: the relationship
