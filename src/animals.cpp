@@ -1,4 +1,4 @@
-// Cookie Trainer - playing as an animal (0.10.0): attack, jump, sounds and flight for an animal you became in Peds.
+// Cookie Trainer - playing as an animal (0.10.0): attack, jump, sounds and flight for an animal you became (Model Changer or the Ped Spawner).
 //
 // Why: as an animal the game gives you its movement and nothing else; the attack, jump and call buttons do nothing.
 // GTA VI has the animal side of RDR2's task set, so Cookie Trainer drives it from your keys and pad:
@@ -220,7 +220,7 @@ void flyStep(const Ped& me, double now) {
     // A bird that hasn't left the ground a second after taking off: the game won't fly it.
     if (now - g_flyFrom > 1.2 && now - g_flyFrom < 1.6 && !ENTITY::IS_ENTITY_IN_AIR(me)) {
         util::log("animal: %s didn't take off (TASK_FLY_TO_COORD ignored)", g_name.c_str());
-        util::notify(i18n::tr("The game won't fly this bird: Player > Noclip moves it through the air instead").c_str());
+        util::notify(i18n::tr("The game won't fly this bird: Movement > Noclip moves it through the air instead").c_str());
         g_flying = false;
         TASK::CLEAR_PED_TASKS(me, FALSE, FALSE);
     }
@@ -473,28 +473,29 @@ void rows(ui::Menu& m) {
                       "and lands), E / pad X calls (barks, growls, hisses). In the air: W / left stick forward, Space and Ctrl or the "
                       "triggers climb and dive, Shift faster. Not while the menu is open."),
              [] { savePrefs(); })
+        .saveAs("Animal Controls")
         .exp()
         .info(i18n::tr("You Are"), i18n::tr("The animal you're playing as, and what it can do."), [] {
             if (!controlling()) return i18n::tr("not an animal");
             return g_label + (g_bird ? " (" + i18n::tr("flies") + ")" : g_water ? " (" + i18n::tr("swims") + ")" : "");
         })
         .action(i18n::tr("Attack"), i18n::tr("Lunge at the ped in front of you and bite, claw or ram it (R / pad B)."), [] {
-            if (!controlling()) return util::notify(i18n::tr("Become an animal in Peds first").c_str());
+            if (!controlling()) return util::notify(i18n::tr("Become an animal in Model Changer first").c_str());
             attack();
         })
         .exp()
         .action(i18n::tr("Jump"), i18n::tr("Jump, or hop for an animal that has no jump of its own (Space / pad A). A bird takes off."), [] {
-            if (!controlling()) return util::notify(i18n::tr("Become an animal in Peds first").c_str());
+            if (!controlling()) return util::notify(i18n::tr("Become an animal in Model Changer first").c_str());
             jump();
         })
         .exp()
         .action(i18n::tr("Call"), i18n::tr("Bark, growl, hiss or cry at the nearest ped (E / pad X)."), [] {
-            if (!controlling()) return util::notify(i18n::tr("Become an animal in Peds first").c_str());
+            if (!controlling()) return util::notify(i18n::tr("Become an animal in Model Changer first").c_str());
             sound();
         })
         .exp()
         .action(i18n::tr("Take Off / Land"), i18n::tr("Birds: into the air, or back down to the ground (Space / pad A; X / pad B lands)."), [] {
-            if (!controlling()) return util::notify(i18n::tr("Become an animal in Peds first").c_str());
+            if (!controlling()) return util::notify(i18n::tr("Become an animal in Model Changer first").c_str());
             takeOff();
         })
         .exp();

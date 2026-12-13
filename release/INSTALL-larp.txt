@@ -115,7 +115,16 @@ the menu shows in larp's full screen (a borderless window). A truly exclusive fu
 overlay does not appear, the "overlay:" lines in mods\ViceHook.log record the reason. The controller shortcut opens
 the menu in every display mode.
 
-Language: Menu Settings > Language > 简体中文 (Simplified Chinese), then restart the game. English is the default.
+Pad combos (1.3.0, from Kerosene 0.11.0): every hotkey can also be two buttons on a controller (Menu Settings >
+Hotkeys: select a row, hold one button and press another). Picking a key, Esc gives it no key (Backspace cancels).
+
+Key Bindings (1.3.0, from Kerosene 0.11.0): Menu Settings > Key Bindings lets any key, a combination such as Alt+E,
+or two controller buttons run any row of the menu with the menu closed (Add Binding, go to the row, press Enter,
+then the key). ViceHook reloads every plugin on Insert; if something else uses Insert (OptiScaler's overlay), move
+it or switch it off in Menu Settings > Hotkeys > Reload Plugins.
+
+Language: Menu Settings > Language (简体中文, Français, Deutsch, Español (Latinoamérica), Português (Brasil), Русский,
+Türkçe), then restart the game. English is the default.
 
 
 7. MENU CONTROLS
@@ -254,7 +263,7 @@ Start the game with Play in the Vodka launcher and press F4.
 
 Vodka uses F5 (force on foot), F6 (cursor lock), F7 (its first-person view), F8 (vehicle camera
 auto-center), F9 (performance HUD) and F10 (its settings menu) itself, so under Vodka Cookie Trainer's keys
-are F4 menu, F3 clean recording, F2 Ghost Observer, F11 Noclip and F12 First Person. Menu Settings >
+are F4 menu, F3 clean recording, F2 Ghost Observer, F11 Noclip and F12 First Person. Settings >
 Hotkeys > Emulator should say Vodka.
 
 To uninstall from Vodka: delete xinput1_4.dll and the mods folder beside vodka.exe.
@@ -276,7 +285,7 @@ By hand: copy everything in this zip's "mods" folder (not the bin folder) into
 Start the game with MiniXS and press F4. MiniXS uses F1 and F10 (its menu), F3 (its panel), F5 (force
 on-foot), F6 (mouse), F7 (first person), F8 (camera auto-center) and F12 (screenshot) itself, so
 Cookie Trainer's keys there are: menu F4, clean recording F2, Ghost Observer Home, Noclip F11, First Person
-End. Menu Settings > Hotkeys > Emulator should say MiniXS (larp).
+End. Settings > Hotkeys > Emulator should say MiniXS (larp).
 
 To uninstall from MiniXS: delete ViceHook.dll, CookieTrainer.asi and the CookieTrainer folder from
 %LOCALAPPDATA%\larp\mods.
