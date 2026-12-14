@@ -1,0 +1,38 @@
+// Cookie Trainer - the version info Windows shows for CookieTrainer.asi (Properties > Details), built in by build.bat (from Kerosene 0.12.0).
+//
+// A DLL with no publisher, product or version is one of the signals antivirus engines weigh against a file, so every
+// release names what it is. The numbers and the version text come from version.h, so a version bump updates this
+// too; release.bat refuses a CookieTrainer.asi whose version info doesn't match version.h. Plain ASCII only (the resource
+// compiler reads it in the system's code page).
+#include <winver.h>
+#include "version.h"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION     COOKIETRAINER_VERSION_MAJOR, COOKIETRAINER_VERSION_MINOR, COOKIETRAINER_VERSION_PATCH, 0
+ PRODUCTVERSION  COOKIETRAINER_VERSION_MAJOR, COOKIETRAINER_VERSION_MINOR, COOKIETRAINER_VERSION_PATCH, 0
+ FILEFLAGSMASK   VS_FFI_FILEFLAGSMASK
+ FILEFLAGS       0x0L
+ FILEOS          VOS_NT_WINDOWS32
+ FILETYPE        VFT_DLL
+ FILESUBTYPE     VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName",      "Cookiecodes"
+            VALUE "FileDescription",  "Cookie Trainer, a story-mode mod menu for ViceHook"
+            VALUE "FileVersion",      COOKIETRAINER_VERSION_STRING
+            VALUE "InternalName",     "CookieTrainer"
+            VALUE "LegalCopyright",   "Copyright (c) 2026 Cookiecodes. Portions copyright (c) 2026 ACDevkit and the Kerosene contributors. MIT License."
+            VALUE "OriginalFilename", "CookieTrainer.asi"
+            VALUE "ProductName",      "Cookie Trainer"
+            VALUE "ProductVersion",   COOKIETRAINER_VERSION_STRING
+            VALUE "Comments",         "Open source: https://github.com/sn7d/Cookie-Trainer, a fork of https://github.com/ACDevkit/Kerosene"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

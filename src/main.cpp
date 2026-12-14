@@ -97,6 +97,8 @@ void buildMenus() {
     const int timeM = world::buildTime();
     const int worldM = world::buildWorld(timeM);
     const int visualsM = visuals::buildMenu();
+    const int spoonerM = spooner::buildMenu();
+    const int sandboxM = sandbox::buildMenu();
     const int mission = world::buildMission();
     const int addonsM = addons::buildMenu();
     const int settingsM = settingsm::buildMenu();
@@ -138,13 +140,23 @@ void buildMenus() {
         .link("Wardrobe", wardrobeM, "Dress Jason, Lucia or any model you turned into: clothing, hair, tattoos, accessories, Character Looks, Body Shape and saved outfits.").icon("shirt")
         .link("Animations", animsM, "Make yourself or the people around you dance, smoke, sit, lean, work out and more.").icon("dance")
         .link("Peds", pedM, "Spawn any person or animal beside you, turn into one, play as the nearest person or save NPCs to come back to.").icon("peds")
+        .link("Spawn by Hash", hashspawn::buildMenu(), "Anything the game has, by its hash or name: vehicles, people and animals "
+              "(spawn or become), objects, clothing and accessories (wear), vehicle parts, weapons and presets. Ctrl+V pastes.",
+              [] { hashspawn::preset(hashspawn::kAuto); })
+        .icon("hash").markNew("1.4.0")
         .link("NPC Inspector", npcM, "Pick a person near you and control them: freeze, bring, arm, make them flee or fight.").icon("inspect")
         .link("Bodyguards", guardsM, "Hire armed guards who follow you, ride in your car and fight anyone who comes for you.").icon("shield")
         .link("Camera & Freecam", camM, "Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming.").icon("camera")
+        .link("Spooner", spoonerM, "Place objects, vehicles and people from a free camera: select, drag, turn, edit exactly, attach "
+              "to vehicles. By Kyuhl (Kerosene pull request #106).")
+        .icon("spooner")  // NEW until opened: the page's own newIn (spooner.cpp)
         .link("World", worldM, "Clear the area, freeze traffic, start a riot, change how many cars and people there are, gravity.").icon("globe")
+        .link("Sandbox", sandboxM, "Tornado, Black Hole, Vehicle Gun, Super Punch, Ground Slam, Telekinesis, Car & Ped "
+              "Rain, Meteor Shower, Earthquake and more: 24 toys for the world around you. By Gamen0ut (Kerosene pull request #174).")
+        .icon("sandbox")  // NEW until opened: the page's own newIn (sandbox.cpp)
         .link("Time & Weather", timeM, "Set the time of day, freeze the clock, slow motion and any weather in the game.").icon("weather")
         .link("Visuals", visualsM, "See through walls: boxes and names over people and vehicles, a crosshair, a radar and an info panel.").icon("eye")
-        .link("Story & Mission", mission, "Fail the mission you're on (to retry or skip it) and bring the other story character to you.").icon("flag")
+        .link("Story & Mission", mission, "Fail the mission you're on (to retry or skip it), bring the other story character to you or swap to them.").icon("flag")
         .link("Addons", addonsM, "Pages added by other plugins that use Kerosene's addon API.").icon("addons")
         .link("Report a Problem", reportM, "Something broken, or an idea? Opens the GitHub page where you can report it, "
               "with your version and what to attach.").icon("report")
@@ -214,6 +226,8 @@ void uiMain() {
             if (!recovered && game::me().valid()) {
                 freecam::recoverAfterReload();
                 noclip::recoverAfterReload();
+                spooner::recoverAfterReload();
+                sandbox::recoverAfterReload();
                 recovered = true;
             }
             PERF("pads::tick", pads::tick());       // the pad reader's log lines; the game's GameInput filter (pads.cpp)
@@ -234,6 +248,7 @@ void uiMain() {
             PERF("game::learnRotationUnits", game::learnRotationUnits());
             PERF("game::trackAim", game::trackAim(now));
             PERF("player::tick", player::tick(now));
+            PERF("trainingMenu::tick", trainingMenu::tick(now));
             PERF("criminal::tick", criminal::tick(now));
             PERF("relation::tick", relation::tick(now));
             PERF("heat::tick", heat::tick(now));
@@ -247,13 +262,16 @@ void uiMain() {
             PERF("visuals::tick", visuals::tick(now));
             PERF("peds::tick", peds::tick(now));
             PERF("wearlook::tick", wearlook::tick(now));  // Wear Their Look: the look put back when the game dresses Jason or Lucia again (0.11.0)
+            PERF("failsafe::tick", failsafe::tick(now));  // Restore Character (Failsafe): each lead's restore point, once a session (0.12.0)
             PERF("game::transformTick", game::transformTick(now));
             PERF("npc::tick", npc::tick(now));
             PERF("bodyguards::tick", bodyguards::tick(now));
             PERF("world::tick", world::tick(now));
+            PERF("sandbox::tick", sandbox::tick(now));  // Sandbox (0.12.0, Gamen0ut's #174)
             PERF("noclip::tick", noclip::tick(now, dt));
             PERF("animals::tick", animals::tick(now));
             PERF("freecam::tick", freecam::tick(now, dt));
+            PERF("spooner::tick", spooner::tick(now, dt));  // Spooner (0.12.0, Kyuhl's #106): after the freecam
             PERF("firstperson::tick", firstperson::tick(now));
             PERF("keep::tick", keep::tick(now));
             PERF("tour::tick", tour::tick());
@@ -264,6 +282,7 @@ void uiMain() {
             PERF("npc::drawHud", npc::drawHud());
             PERF("freecam::drawHud", freecam::drawHud());
             PERF("noclip::drawHud", noclip::drawHud());
+            PERF("spooner::drawHud", spooner::drawHud());
             PERF("visuals::draw", visuals::draw());
             PERF("speedometer::draw", speedometer::draw());
             perf::frameEnd(now);
@@ -290,6 +309,7 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
     case DLL_PROCESS_DETACH:
         pads::shutdown();         // the game gets every pad button back; the HID reader ends (no natives)
         bodyshape::shutdown(reserved != nullptr);  // our pose callbacks off, once no game thread is inside them (no natives)
+        spooner::shutdown();      // the game window's messages stop coming to this DLL (no natives)
         firstperson::shutdown();  // puts the game's camera call and view request back (no natives)
         fovhook::shutdown();      // puts the game's field of view code back (no natives)
         keyboardHandlerUnregister(ui::onKeyboard);

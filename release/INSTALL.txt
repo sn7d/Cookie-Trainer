@@ -87,10 +87,17 @@ Start the game. On load, a notification reads "Cookie Trainer ... ready" and nam
    Ghost Observer                    F9                                  F9
    Noclip                            F11                                 F11
    First Person                      F5                                  F5
+   Spooner Mode                      F6                                  F12
    Controller (any emulator)         RB + d-pad left (PlayStation: R1 + left)
 
 Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrainer\settings.ini. darner's own keys
 (F1-F3, F7, F8) cannot be bound under darner; Ocean Drive uses F1 for its own settings.
+
+Spooner Mode (1.4.0, Kyuhl's Spooner from Kerosene 0.12.0) places objects, vehicles and peds from a free camera: WASD
+fly, mouse look, left click selects (hold to drag), the wheel pushes it nearer or farther; G ground, F freeze, R level,
+C copy, V spawn again, T attach, Delete. Tab opens the object browser. Controller: left stick fly, right stick look,
+LT / RT down / up, A select (hold: drag), B deselect, LB / RB turn, Y object browser. All of it is listed on the
+Spooner page of the main menu, under Controls.
 
 Controllers: Xbox, PlayStation (DualShock 4, DualSense, Edge) and Switch Pro pads work over USB or Bluetooth with
 nothing else to install (no DS4Windows or Steam Input). Cookie Trainer reads them for the menu itself, and where the

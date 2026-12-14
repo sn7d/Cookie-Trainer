@@ -53,6 +53,9 @@ ICONS = {
     "report": ("outline", 0xEA06),   # alert-triangle: Report a Problem
     "search": ("outline", 0xEB1C),   # Search Menu
     "addons": ("outline", 0xEB10),   # puzzle: Addons
+    "hash": ("outline", 0xEABC),     # Spawn by Hash
+    "spooner": ("outline", 0xFA96),  # cube-plus: Spooner
+    "sandbox": ("outline", 0xECE2),  # tornado: Sandbox
 }
 STROKE = 15    # Tabler's line width at BIG size, for the outlined pistol
 

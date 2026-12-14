@@ -5,11 +5,11 @@ set -e
 cd "$(dirname "$0")"
 VICEHOOK=${VICEHOOK:-../../../vicehook}
 python3 gen_native_db.py "$VICEHOOK/data/natives-1794606036.json"
-g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim
+g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim
 rm -rf run && mkdir -p run/mods/CookieTrainer && cp -r ../../data/* run/mods/CookieTrainer/
 COOKIETRAINER_SIM_ROOT="$PWD/run/" ./sim
 
-# Kerosene 0.11.0's features, each in its own session (Remember Options and Kerosene's Auto Drive aren't in Cookie Trainer), and 0.11.1's Delete Current Vehicle.
+# Kerosene's features, each in its own session (Remember Options and Kerosene's Auto Drive aren't in Cookie Trainer), and 0.11.1's Delete Current Vehicle.
 fresh() { rm -rf "$1" && mkdir -p "$1/mods/CookieTrainer" && cp -r ../../data/* "$1/mods/CookieTrainer/"; }
 fresh run_heat;     COOKIETRAINER_SIM_ROOT="$PWD/run_heat/" COOKIETRAINER_SIM_HEAT=1 ./sim
 fresh run_health;   COOKIETRAINER_SIM_ROOT="$PWD/run_health/" COOKIETRAINER_SIM_HEALTH=1 ./sim
@@ -23,8 +23,13 @@ fresh run_padkeys;  COOKIETRAINER_SIM_ROOT="$PWD/run_padkeys/" COOKIETRAINER_SIM
                     COOKIETRAINER_SIM_ROOT="$PWD/run_padkeys/" COOKIETRAINER_SIM_PADKEYS=2 ./sim
 fresh run_keybinds; COOKIETRAINER_SIM_ROOT="$PWD/run_keybinds/" COOKIETRAINER_SIM_KEYBINDS=1 ./sim
                     COOKIETRAINER_SIM_ROOT="$PWD/run_keybinds/" COOKIETRAINER_SIM_KEYBINDS=2 ./sim
+# Kerosene 0.12.0's Training Levels and Spawn by Hash: two sessions each, the second under MiniXS's keys.
+fresh run_training; COOKIETRAINER_SIM_ROOT="$PWD/run_training/" COOKIETRAINER_SIM_TRAINING=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_training/" COOKIETRAINER_SIM_LAYER=minixs COOKIETRAINER_SIM_TRAINING=2 ./sim
+fresh run_hash;     COOKIETRAINER_SIM_ROOT="$PWD/run_hash/" COOKIETRAINER_SIM_HASH=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_hash/" COOKIETRAINER_SIM_LAYER=minixs COOKIETRAINER_SIM_HASH=2 ./sim
 # The update check: what GitHub answers, and what the menu does with it.
-for m in newer:v99.0.0-alpha same:v1.3.1-alpha older:v1.3.0-alpha none: junk:latest off:v99.0.0-alpha; do
+for m in newer:v99.0.0-alpha same:v1.4.0-alpha older:v1.3.1-alpha none: junk:latest off:v99.0.0-alpha; do
   fresh run_update; COOKIETRAINER_SIM_ROOT="$PWD/run_update/" COOKIETRAINER_SIM_UPDATE="${m%%:*}" COOKIETRAINER_SIM_LATEST="${m#*:}" ./sim
 done
 # Mod Shop, Saved Vehicles, Brake Power, versions (0.11.1).

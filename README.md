@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.3.1-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.4.0-alpha
 </p>
 
 <p align="center">
@@ -23,8 +23,9 @@
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
 (CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, LarpCity, bandaid). It's offline only and never touches online play.
 
-**New in 1.3.1:** a **Mod Shop** with every part of the car you're in, **Wheels & Tires**, **Saved Vehicles**,
-**Brake Power**, every version of every vehicle, and smooth play again after Wear Their Look. [What's new](#new-in-13).
+**New in 1.4:** the **Spooner** for placing anything from a free camera, a **Sandbox** of 24 toys (Tornado, Black
+Hole, Vehicle Gun), **Training Levels** for Jason and Lucia, **Spawn by Hash**, NPC gear in the Wardrobe and **Swap
+Character**. [What's new](#new-in-14).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -36,8 +37,8 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 | Section | What you can do |
 |---|---|
 | ⭐ **Favorites** | Star any row with Space (X on a pad) and it lands here, kept between sessions. Starred cars, peds and places work straight from this page. |
-| **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, Criminal Profile and Relationship (with locks). |
-| **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). |
+| **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, Criminal Profile, Relationship and **Training Levels** (strength, cardio, focus, max health and stamina). |
+| **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). BuckMe money is real money the game lets you spend. |
 | **Wanted Level** | Never wanted, police ignore you, clear your stars, end the search with Heat, set exactly how many you have (up to 6) or lock them. |
 | **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m, unlimited stamina and unlimited Focus. |
 | **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
@@ -45,18 +46,21 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 | **Vehicle Options** | **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
-| **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, Character Looks, Body Shape (EXP) and saved outfits. |
+| **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
-| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer, or Wear Their Look to keep playing the story in anyone's look (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. |
+| **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer, or Wear Their Look to keep playing the story in anyone's look (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. 2,540 peds in 27 categories, and a restore point that brings back an invisible Jason or Lucia. |
+| **Spawn by Hash** | Anything the game has by its hash or name: vehicles, peds, objects, clothing, parts and weapons. |
 | **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
 | **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
 | **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
+| **Spooner** | Place objects, vehicles and peds from a free camera, then move, turn, freeze or attach them. Works on a controller. |
 | **World** | Clear an area, freeze traffic, start a riot, change how many cars and people there are, gravity. |
+| **Sandbox** | 24 toys for the world around you: Tornado, Black Hole, Vehicle Gun, Super Punch, Ground Slam, Zombie Mode and more. |
 | **Time & Weather** | Any time of day, freeze the clock, slow motion, and every weather type, set at once and kept. |
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
-| **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), and bring the other story character to you. |
+| **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), bring the other story character to you, or swap to them. |
 | **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
-| **Menu Settings** | Theme, language (eight of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics. |
+| **Menu Settings** | Theme, language (eight of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics, and Reset Cookie Trainer. |
 
 Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
@@ -67,9 +71,17 @@ Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has i
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
 
-## New in 1.3
+## New in 1.4
 
-**1.3.1** brings in Kerosene 0.11.1. Vehicle Options gets a **Mod Shop** (every slot of the car you're in, every part by
+**1.4.0** brings in Kerosene 0.12.0. The **Spooner** puts objects, vehicles and peds anywhere from a free camera, the
+**Sandbox** brings 24 toys from a Tornado to a Vehicle Gun, and **Spawn by Hash** spawns anything the game has. Jason and
+Lucia get **Training Levels** and **Swap Character**, the Wardrobe gets every piece NPCs wear, BuckMe money can be
+spent, and **Reset Cookie Trainer** puts everything back as it came. Full list, with credits:
+[CHANGELOG.md](CHANGELOG.md).
+
+## Earlier: 1.3
+
+**1.3.1** brought in Kerosene 0.11.1. Vehicle Options gets a **Mod Shop** (every slot of the car you're in, every part by
 the game's own name, Full Upgrade, Random Look, Back to Stock), **Wheels & Tires** and **Saved Vehicles**, Performance
 gets **Brake Power**, and Right on any car in the Spawner shows every version of it. The stutter some players had after
 Wear Their Look is gone, and so are the black screen and the double menu with Lossless Scaling.
@@ -175,7 +187,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0 and 0.11.1 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1 and 0.12.0 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -211,6 +223,15 @@ Rows can carry a badge:
   [lol9h](https://github.com/lol9h), [SgtBlade](https://github.com/SgtBlade), [BlueRigby](https://github.com/BlueRigby)
   and [fentmonster](https://github.com/fentmonster) (reports and fixes). Vehicle data checked against
   [DurtyFree](https://github.com/DurtyFree)'s GTA VI data dumps.
+- From Kerosene 0.12.0: [Kyuhl](https://github.com/Kyuhl) (the Spooner), [Gamen0ut](https://github.com/Gamen0ut) (the
+  Sandbox, Ctrl+V), [Daniel210191](https://github.com/Daniel210191), [codeApe-7](https://github.com/codeApe-7) and
+  [Syarx](https://github.com/Syarx) (Training Levels), [realKarasu](https://github.com/realKarasu) and Størm (BuckMe money
+  you can spend), [ACDevkit](https://github.com/ACDevkit) (Spawn by Hash, NPC gear, the restore point, Swap Character,
+  Reset), and [Randomx6hype](https://github.com/Randomx6hype), [EgoHeroic](https://github.com/EgoHeroic),
+  [fulltunn101](https://github.com/fulltunn101), [drako3333](https://github.com/drako3333),
+  [j4n3dyn4m1t3](https://github.com/j4n3dyn4m1t3), [tomycrosound](https://github.com/tomycrosound),
+  [TheAngryPenguin](https://github.com/TheAngryPenguin) and [worldsmithh](https://github.com/worldsmithh) (requests,
+  reports and research). Peds sorted with [DurtyFree](https://github.com/DurtyFree)'s GTA VI data dumps.
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.

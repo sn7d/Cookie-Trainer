@@ -1249,6 +1249,65 @@ call :lines "%UPDATER%" "SecurityProtocol" 0 "U16 PowerShell downloads nothing (
 rem CookieTrainer-update followed by anything but r: the old temp folder, not the curl user agent CookieTrainer-updater.
 call :lines "%UPDATER%" "CookieTrainer-update[^r]" 0 "U16 no copy of itself in the temp folder"
 call :has "%UPDATER%" "System32\curl.exe" "U16 downloads use Windows' curl.exe"
+rem The installer neither (0.12.0): -ExecutionPolicy covers script files, never -Command, so it did nothing there.
+call :lines "%INSTALLER%" "ExecutionPolicy" 0 "U16 install.bat: no -ExecutionPolicy Bypass either"
+
+rem ================================ a ^ in a folder's name ================================
+rem A ^ in a path (pasted, dragged in, found by searching, or handed over by update.bat) reaches every step as it
+rem is (0.12.0). CALL doubles each ^ in the text it's given, so these tests hand such paths to CALL as %%NAME%%
+rem (expanded after that), and run install.bat with :runq, which starts it the way update.bat does, with no CALL.
+
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+set "CP=%HOME%\Games ^1\larp^^2 & co"
+call :fake_larp "%%CP%%"
+set "RQ_DIR=%ROOT%\zip-larp"
+set "RQ_ARG=%CP%"
+call :runq /y
+call :rc 0 "C1 larp folder with a caret in its name, named: succeeds"
+call :same "%ROOT%\zip-larp\mods\CookieTrainer.asi" "%%CP%%\mods\CookieTrainer.asi" "C1 CookieTrainer.asi installed there"
+call :same "%ROOT%\zip-larp\bin\xinput1_4.dll" "%%CP%%\bin\xinput1_4.dll" "C1 loader installed in its bin"
+set "CPD=%HOME%\Games ^^1"
+call :missing "%%CPD%%" "C1 no folder with a doubled caret made"
+set "CPT=larp^^2 & co"
+call :has "%LOCAL%\CookieTrainer\installer-larp-folder.txt" "%%CPT%%" "C1 remembered as it is"
+call :has "%LOCAL%\CookieTrainer\installs.txt" "%%CPT%%" "C1 noted in installs.txt as it is"
+call :run_to "%ROOT%\list.txt" "%ROOT%\zip-larp" /list
+call :has "%ROOT%\list.txt" "%%CPT%%" "C1 /list names it as it is"
+
+call :reset
+call :zip_larp "%ROOT%\zip-larp"
+set "CP=%HOME%\Desk^top\larp^3"
+call :fake_larp "%%CP%%"
+set "COOKIETRAINER_LARP_SEARCH=%HOME%\Desk^top"
+call :run "%ROOT%\zip-larp" /y
+call :rc 0 "C2 larp found by searching a folder with a caret in its name: succeeds"
+call :exists "%%CP%%\mods\CookieTrainer.asi" "C2 installed where it was found"
+call :exists "%%CP%%\bin\xinput1_4.dll" "C2 loader in its bin"
+
+call :reset
+set "CZ=%ROOT%\zip ^vd"
+call :zip_vd "%%CZ%%"
+mkdir "%LOCAL%\victory"
+set "RQ_DIR=%CZ%"
+set "RQ_ARG="
+call :runq victory /y
+call :rc 0 "C3 zip extracted into a folder with a caret in its name: succeeds"
+call :same "%%CZ%%\mods\CookieTrainer.asi" "%LOCAL%\victory\mods\CookieTrainer.asi" "C3 installed"
+
+call :reset
+call :pkg "%ROOT%\oldlarp" 0.0.1-alpha larp
+set "CP=%HOME%\Desktop\larp ^5"
+call :fake_larp "%%CP%%"
+set "RQ_DIR=%ROOT%\oldlarp"
+set "RQ_ARG=%CP%"
+call :runq /y
+call :feed_make "%ROOT%\feed" 0.0.2-alpha
+set "COOKIETRAINER_LARP_SEARCH=%HOME%\Desktop"
+call :urun "%ROOT%\oldlarp" /y
+call :rc 0 "C4 update.bat, a larp copy with a caret in its folder's name: succeeds"
+call :same "%ROOT%\feed\pkg-0.0.2-alpha-larp\mods\CookieTrainer.asi" "%%CP%%\mods\CookieTrainer.asi" "C4 updated there"
+call :has "%%CP%%\mods\CookieTrainer\version.txt" "0.0.2-alpha" "C4 version.txt says the new version"
 
 rem ====================================== done =======================================
 set "COOKIETRAINER_LARP_SEARCH="
@@ -1395,6 +1454,24 @@ cmd /d /c call "%RUNDIR%\update.bat" %1 %2 %3 /nopause > "%ROOT%\update-out.txt"
 set "GOT=%ERRORLEVEL%"
 type "%ROOT%\update-out.txt" >> "%LOG%"
 endlocal & set "GOT=%GOT%"
+exit /b 0
+
+:runq
+rem Like :run, but install.bat starts with no CALL in between, as update.bat starts it (CALL doubles every ^): RQ_DIR
+rem the folder with install.bat, RQ_ARG one argument passed exactly as it is (none when empty), then the other
+rem arguments (plain words: /y, victory...).
+>> "%LOG%" echo ==== "%RQ_DIR%" %* "%RQ_ARG%"
+setlocal
+set "LOCALAPPDATA=%LOCAL%"
+set "USERPROFILE=%HOME%"
+set "OneDrive="
+set "DARNER_HOME=%T_DARNER_HOME%"
+set "RQ_REST=%*"
+setlocal EnableDelayedExpansion
+if defined RQ_ARG cmd /d /c ""!RQ_DIR!\install.bat" !RQ_REST! "!RQ_ARG!" /nopause" >> "%LOG%" 2>&1
+if not defined RQ_ARG cmd /d /c ""!RQ_DIR!\install.bat" !RQ_REST! /nopause" >> "%LOG%" 2>&1
+set "GOT=!ERRORLEVEL!"
+endlocal & endlocal & set "GOT=%GOT%"
 exit /b 0
 
 :run
