@@ -129,7 +129,7 @@ Not done: bank and stash buckets (their hashes are VISE's, not tried), the HUD r
 ## BuckMe through the game's own transaction (0.12.0, issue #53, pull requests #98 and #125)
 - Why the old Add BuckMe failed: writing the Bank item's quantity changes only the balance the game shows. While that and the
   real balance differ, the game refuses every bank transaction (purchases charged to BuckMe, the ATM, family savings
-  transfers) until a reload puts the real one back (Cookie Trainer-VN's notes, 2026-12-09). Since the account's limit rose with the
+  transfers) until a reload puts the real one back (Kerosene-VN's notes, 2026-12-09). Since the account's limit rose with the
   story (#53: $500,000 in Dantasstic's game), a written number above it didn't even show.
 - The fix pays in the way the game's cash credit does (0x02EC47E0, `kPayRva`), but with the bank's currency definition
   (0x545AA73A through 0x03338D40) given to the slot search: new transaction (0x02EC2410, query, reason 0xBC9403C8, 0, 0),

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.4.0-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.4.1-alpha
 </p>
 
 <p align="center">
@@ -24,8 +24,8 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 (CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, LarpCity, bandaid). It's offline only and never touches online play.
 
 **New in 1.4:** the **Spooner** for placing anything from a free camera, a **Sandbox** of 24 toys (Tornado, Black
-Hole, Vehicle Gun), **Training Levels** for Jason and Lucia, **Spawn by Hash**, NPC gear in the Wardrobe and **Swap
-Character**. [What's new](#new-in-14).
+Hole, Vehicle Gun), **Training Levels**, **Spawn by Hash**, **Aim Assist**, **Body Layers**, the menu in Polish and a
+**Linux installer**. [What's new](#new-in-14).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -37,16 +37,16 @@ Character**. [What's new](#new-in-14).
 | Section | What you can do |
 |---|---|
 | ⭐ **Favorites** | Star any row with Space (X on a pad) and it lands here, kept between sessions. Starred cars, peds and places work straight from this page. |
-| **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, Criminal Profile, Relationship and **Training Levels** (strength, cardio, focus, max health and stamina). |
+| **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, no falling off bikes, Criminal Profile, Relationship and **Training Levels** (strength, cardio, focus, max health and stamina). |
 | **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). BuckMe money is real money the game lets you spend. |
 | **Wanted Level** | Never wanted, police ignore you, clear your stars, end the search with Heat, set exactly how many you have (up to 6) or lock them. |
-| **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m, unlimited stamina and unlimited Focus. |
-| **Weapons** | Every weapon by name, infinite ammo, explosive rounds, one-hit kills, saved loadouts. |
+| **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m (with an Explosive Landing if you like), unlimited stamina and unlimited Focus. |
+| **Weapons** | Every weapon by name, infinite ammo (or none at all), explosive rounds, one-hit kills, saved loadouts, and **Aim Assist** (silent aim inside a circle round your crosshair). |
 | **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus every version of each (police, coast guard, military, taxi and special kits): press Right on a vehicle. Each one lands in a clear spot, with no tracker, and can skip the key. |
 | **Vehicle Options** | **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
-| **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP) and saved outfits. |
+| **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP), **Body Layers** (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
 | **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer, or Wear Their Look to keep playing the story in anyone's look (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. 2,540 peds in 27 categories, and a restore point that brings back an invisible Jason or Lucia. |
 | **Spawn by Hash** | Anything the game has by its hash or name: vehicles, peds, objects, clothing, parts and weapons. |
@@ -60,7 +60,7 @@ Character**. [What's new](#new-in-14).
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
 | **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), bring the other story character to you, or swap to them. |
 | **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
-| **Menu Settings** | Theme, language (eight of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics, and Reset Cookie Trainer. |
+| **Menu Settings** | Theme, language (nine of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics, and Reset Cookie Trainer. |
 
 Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
@@ -73,7 +73,13 @@ icons. The six classic colour themes are there too, and you can make your own in
 
 ## New in 1.4
 
-**1.4.0** brings in Kerosene 0.12.0. The **Spooner** puts objects, vehicles and peds anywhere from a free camera, the
+**1.4.1** brings in Kerosene 0.12.1. **Aim Assist** puts your shots on whoever is nearest your crosshair,
+**Body Layers** takes any layer of Jason's or Lucia's body off, a super jump can land with an **Explosive Landing**, **No
+Vehicle Ejection** keeps you on a bike in a crash, and **Remove All Ammo** and **Clear Wanted Level** now do what they
+say. The menu speaks **Polish**, addons can spawn things, and Linux players (Wine, Proton, Steam Deck) get
+`install.sh` and `update.sh` in the same zips.
+
+**1.4.0** brought in Kerosene 0.12.0. The **Spooner** puts objects, vehicles and peds anywhere from a free camera, the
 **Sandbox** brings 24 toys from a Tornado to a Vehicle Gun, and **Spawn by Hash** spawns anything the game has. Jason and
 Lucia get **Training Levels** and **Swap Character**, the Wardrobe gets every piece NPCs wear, BuckMe money can be
 spent, and **Reset Cookie Trainer** puts everything back as it came. Full list, with credits:
@@ -103,7 +109,7 @@ and **Field of View**. Download `CookieAddons-<version>-addon.zip` from a Cookie
 
 ## Install
 
-**Requirements:** Windows 10/11 x64, one of the emulators above, GTA VI 1.0.2.1. No administrator rights needed, and
+**Requirements:** Windows 10/11 x64 (or Linux with Wine or Proton), one of the emulators above, GTA VI 1.0.2.1. No administrator rights needed, and
 no network except for `update.bat`.
 
 | Package | Emulators | Contents |
@@ -120,6 +126,9 @@ loads, and backs up everything it replaces to `CookieTrainer-backup`. It's a pla
 
 **Updating:** close the game and double-click `update.bat` (in the `CookieTrainer` folder of your install). It gets the
 newest release from GitHub, checks it against the release's SHA-256 list and keeps your settings.
+
+**Linux (Wine, Proton, Steam Deck):** the same zips work. Open a terminal in the extracted folder and run
+`bash install.sh`; `bash update.sh` updates later. The Linux section of `INSTALL.txt` covers Wayland and Gamescope.
 
 **Manual:** copy the package's `mods` directory contents into the emulator's mods directory:
 
@@ -181,13 +190,14 @@ Rows can carry a badge:
    with the **Desktop development with C++** workload.
 2. Double-click `build.bat`. It builds against the ViceHook SDK in `sdk\vicehook` and writes `build\CookieTrainer.asi`.
 
-`release.bat` does the same, then makes the two install zips and the Cookie Addons zip in `dist\`. How the code is organised:
+`release.bat` does the same, then makes the two install zips and the Cookie Addons zip in `dist\`. On Linux or macOS,
+`make` builds `build-linux/CookieTrainer.asi` with clang-cl (see the `Makefile`). How the code is organised:
 [docs/DEVELOPING.md](docs/DEVELOPING.md). `tests/sim/run_sim.sh` runs the menu against a simulated game on Linux.
 
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1 and 0.12.0 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0 and 0.12.1 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -232,6 +242,16 @@ Rows can carry a badge:
   [j4n3dyn4m1t3](https://github.com/j4n3dyn4m1t3), [tomycrosound](https://github.com/tomycrosound),
   [TheAngryPenguin](https://github.com/TheAngryPenguin) and [worldsmithh](https://github.com/worldsmithh) (requests,
   reports and research). Peds sorted with [DurtyFree](https://github.com/DurtyFree)'s GTA VI data dumps.
+- From Kerosene 0.12.1: [selebate](https://github.com/selebate) (Aim Assist), [herabel](https://github.com/herabel)
+  (the Linux installer), [An0th3r](https://github.com/An0th3r) (Polish), [Syarx](https://github.com/Syarx) (Body Layers,
+  Clear Wanted Level), [Gamen0ut](https://github.com/Gamen0ut) (Explosive Landing, Remove All Ammo),
+  [TRYINGTHINGSYO](https://github.com/TRYINGTHINGSYO) and [menger288](https://github.com/menger288) (No Vehicle
+  Ejection), [Kyuhl](https://github.com/Kyuhl) (addon spawning), [ReSerendipity](https://github.com/ReSerendipity)
+  (Chinese), [saucecode](https://github.com/saucecode) (the Makefile), [Maksim1235678901](https://github.com/Maksim1235678901)
+  (the Hotkeys NEW dot), and [To0wnn](https://github.com/To0wnn), [justAnameIG](https://github.com/justAnameIG),
+  [TimxSan](https://github.com/TimxSan), [CashKhonshu](https://github.com/CashKhonshu),
+  [ai-joe-git](https://github.com/ai-joe-git), [progsunc](https://github.com/progsunc) and
+  [Randomx6hype](https://github.com/Randomx6hype) (reports and requests).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.

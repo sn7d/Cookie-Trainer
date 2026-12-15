@@ -469,6 +469,7 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             vautodrive::reset();
+            aimassist::off();
             util::notify("All Cookie Trainer effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
         })
@@ -497,6 +498,7 @@ int buildMenu() {
             visuals::reset();
             npc::reset();
             vautodrive::reset();
+            aimassist::off();
             bodyshape::off();
             addons::shutdown();
             ui::close();
@@ -511,8 +513,12 @@ int buildMenu() {
         .link("About", about, "Version, credits and licences.");
 
     // Hotkeys: press a row, then the new key (Esc: no key; Backspace cancels). Two hotkeys can't share a key.
-    ui::get(keysM).newInside = "0.11.0";  // six new hotkeys: the dot on its link before it's first built
-    ui::get(keysM).rebuild = [](ui::Menu& m) {
+    // 0.12.1 (Maksim1235678901's #172): built once, here, instead of each time it opens. Its NEW dot (on Settings > Hotkeys)
+    // then comes from its rows and what you've seen of them; it used to come from a version stamped on the page while it
+    // wasn't built yet ("0.11.0"), so the dot came back at every start once you had seen every row (0.11.x), and showed
+    // nothing for the 0.12.0 row (Spooner Mode). Nothing on it needs rebuilding: every value is read when it's drawn.
+    {
+        ui::Menu& m = ui::get(keysM);
         for (int i = 0; i < int(ui::Hotkey::Count); ++i) {
             const ui::Hotkey h = ui::Hotkey(i);
             if (h == ui::Hotkey::ReloadPlugins) {  // ViceHook's own key (0.11.0)
@@ -564,7 +570,7 @@ int buildMenu() {
                   "hotkeys: darner F1-F3, F7 and F8; larp F5-F10 (GIMZZY's build F2 too); Nerr F1-F4, F6, F7, F9 and "
                   "F10; MiniXS F1, F3, F5-F8, F10 and F12; Vodka F5-F10.",
                   [] { return std::string(ui::layerName()); });
-    };
+    }
 
     ui::get(diag).rebuild = [](ui::Menu& m) {
         m.info("Cookie Trainer", "Plugin version.", [] { return std::string("v" COOKIETRAINER_VERSION_STRING); })
@@ -609,13 +615,17 @@ int buildMenu() {
         .info("GTA VI NativeDB", "Native names and signatures: ScriptHook VI's NativeDB (CC BY 4.0), github.com/modpapi/scripthook-vi.")
         .info("Model Names", "Public GTA VI name list (ViceViewerVI, MIT; OpenVI-CE file list). Keys are MurmurHash3 of the names.")
         .info("Translation", "Simplified Chinese and the translation system: xuanwoa (github.com/xuanwoa), Kerosene pull request #15, with wangziyi12939. "
+              "Simplified Chinese for everything Kerosene 0.12.0 added: ReSerendipity (github.com/ReSerendipity), Kerosene pull request #189. "
               "French: urattems, Kerosene pull request #80. Brazilian Portuguese: Guilherme, Kerosene pull request #73. Turkish: "
-              "akarakalp, Kerosene pull request #51. German, Latin American Spanish and Russian: Kerosene 0.11.0.")
+              "akarakalp, Kerosene pull request #51. Polish: An0th3r (github.com/An0th3r), Kerosene pull request #141. German, Latin "
+              "American Spanish and Russian: Kerosene 0.11.0.")
         .info("Wardrobe for Any Ped", "The CMetaPed load-and-equip path: nvianin (github.com/nvianin), Kerosene issue #1.")
         .info("Character Looks", "dschmidt10 (github.com/dschmidt10), Kerosene pull request #26, after the Protagonist Swap Mod (github.com/Sweet-Victory).")
         .info("No Ragdoll", "Explosion-proof hold and high-fall recovery: lemonteaau (github.com/lemonteaau), Kerosene pull request #16.")
         .info("Take Off Everything", "The game's MetaPed removal routine: arcalone (github.com/arcalone), Kerosene issue #13.")
         .info("Addons", "The addon API and the Addons page: NaVAWU (github.com/NaVAWU), Kerosene pull request #30.")
+        .info("Addon Spawning", "Vehicles, peds and props made through Cookie Trainer for addons (addon API 1.2): Kyuhl (github.com/Kyuhl), "
+              "Kerosene pull request #102.")
         .info("Vodka and NPCs", "The Vodka port, Play as Nearest NPC, Saved Character Looks, Select Nearest Ped, Unlimited Focus and the "
               "idea of Saved NPCs: woxa99 (github.com/woxa99), Kerosene pull request #20.")
         .info("Focus", "Refill Focus and the special-ability natives behind Unlimited Focus, checked in game: Gamen0ut (github.com/Gamen0ut), "
@@ -668,6 +678,24 @@ int buildMenu() {
               "(github.com/akarakalp), Kerosene pull request #92; the waypoint key asked for by gtxyy (github.com/gtxyy), Kerosene issue #78.")
         .info("Wardrobe Reports", "The Kerosene 0.11.0 wardrobe and model fixes: BrianFinch-1 (#75, with the cause), Shametal (#25), "
               "IAmZT90 (#76), xiaomingwa (#89), kleokaye-del (#40), 0x4D6174 and joe85 (#41), Kerosene issues.")
+        .info("Aim Assist", "Silent aim inside a circle round the crosshair, its target filters and line-of-sight check: selebate "
+              "(github.com/selebate), Kerosene pull request #29.")
+        .info("Linux", "The Linux installer and updater and their search of Wine prefixes: herabel (github.com/herabel), Kerosene pull "
+              "request #42. Building on Linux: saucecode (github.com/saucecode), Kerosene pull request #118. The keys and the "
+              "leftover menu under Gamescope: To0wnn (github.com/To0wnn), Kerosene issue #38. The menu on Wayland: CashKhonshu and "
+              "ai-joe-git (Kerosene issue #22), progsunc (Kerosene issue #87).")
+        .info("Clear Wanted Level", "Clear Wanted Level ending the chase and the heat in one press: Syarx (github.com/Syarx), "
+              "Kerosene pull request #85.")
+        .info("Body Layers", "Wardrobe > Body Layers, any layer of the body off and kept off: Syarx, Kerosene pull request #66, after the "
+              "Skin pieces of worldsmith by worldsmithh (the idea and the pubic hair list; no code taken).")
+        .info("No Vehicle Ejection", "Never knocked off a motorcycle or bicycle in a crash: TRYINGTHINGSYO (github.com/TRYINGTHINGSYO), "
+              "Kerosene pull request #161, first proposed by menger288 (github.com/menger288), Kerosene pull request #107.")
+        .info("Remove All Ammo", "Remove All Ammo through the game's ammo records, and filling an emptied gun again: Gamen0ut, "
+              "Kerosene pull request #120 (Kerosene issue #115).")
+        .info("Explosive Landing", "A super jump landing with a blast, bigger with the Jump Height: Gamen0ut, Kerosene pull request #138, "
+              "asked for by Randomx6hype (github.com/Randomx6hype), Kerosene issue #126.")
+        .info("Kerosene 0.12.1 Fixes", "The Hotkeys NEW dot that came back after a restart: Maksim1235678901 (github.com/Maksim1235678901), "
+              "Kerosene pull request #172. Everyone Ignores You holding: from the report of justAnameIG, Kerosene issue #207.")
         .info("Fighting and Looks", "Research behind Fight Like Your Character, Wear Their Look and Match Body: VISE by letilav0 (MIT), "
               "the Protagonist Swap Mod by Sweet-Victory, VIper's Ped Shared Assets and DurtyFree's GTA VI data dumps. No code taken.")
         .info("LarpCity Controller", "The report behind the controller fix, with the setting that showed it: TreehunterAPP "

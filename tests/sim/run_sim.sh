@@ -29,9 +29,22 @@ fresh run_training; COOKIETRAINER_SIM_ROOT="$PWD/run_training/" COOKIETRAINER_SI
 fresh run_hash;     COOKIETRAINER_SIM_ROOT="$PWD/run_hash/" COOKIETRAINER_SIM_HASH=1 ./sim
                     COOKIETRAINER_SIM_ROOT="$PWD/run_hash/" COOKIETRAINER_SIM_LAYER=minixs COOKIETRAINER_SIM_HASH=2 ./sim
 # The update check: what GitHub answers, and what the menu does with it.
-for m in newer:v99.0.0-alpha same:v1.4.0-alpha older:v1.3.1-alpha none: junk:latest off:v99.0.0-alpha; do
+for m in newer:v99.0.0-alpha same:v1.4.1-alpha older:v1.4.0-alpha none: junk:latest off:v99.0.0-alpha; do
   fresh run_update; COOKIETRAINER_SIM_ROOT="$PWD/run_update/" COOKIETRAINER_SIM_UPDATE="${m%%:*}" COOKIETRAINER_SIM_LATEST="${m#*:}" ./sim
 done
 # Mod Shop, Saved Vehicles, Brake Power, versions (0.11.1).
 fresh run_shop
 COOKIETRAINER_SIM_ROOT="$PWD/run_shop/" COOKIETRAINER_SIM_SHOP=1 ./sim
+# Kerosene 0.12.1 (Cookie Trainer 1.4.1): Aim Assist (selebate's #29), then a second start on the same folder.
+fresh run_aim;      COOKIETRAINER_SIM_ROOT="$PWD/run_aim/" COOKIETRAINER_SIM_AIM=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_aim/" COOKIETRAINER_SIM_AIM=2 ./sim
+# Linux (wine.cpp, herabel's #42 and To0wnn's #38): Windows, Gamescope (UseTakeFocus unset and set), Wayland (two starts) and Proton's Wayland driver.
+for mode in windows gamescope gamescope-set wayland driver; do
+  fresh run_wine;   COOKIETRAINER_SIM_ROOT="$PWD/run_wine/" COOKIETRAINER_SIM_WINE_RUN=$mode ./sim
+  if [ "$mode" = wayland ]; then COOKIETRAINER_SIM_ROOT="$PWD/run_wine/" COOKIETRAINER_SIM_WINE_RUN=$mode COOKIETRAINER_SIM_WINE_SECOND=1 ./sim; fi
+done
+# No Vehicle Ejection (#161): switched on on a bike, a restart, then off while mounted.
+fresh run_ejection; COOKIETRAINER_SIM_ROOT="$PWD/run_ejection/" COOKIETRAINER_SIM_EJECTION=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_ejection/" COOKIETRAINER_SIM_EJECTION=2 ./sim
+# Remove All Ammo through the ammo records (#120): a fake weapon pool in memory.
+fresh run_ammo;     COOKIETRAINER_SIM_ROOT="$PWD/run_ammo/" COOKIETRAINER_SIM_AMMO=1 ./sim

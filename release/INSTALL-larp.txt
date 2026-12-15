@@ -3,6 +3,7 @@ COOKIE TRAINER {VERSION}  -  Installation Guide (larp / CNF)
 
 Cookie Trainer is a story-mode mod menu for GTA VI, Xbox Series build 1.0.2.1. It is an ASI plugin loaded by the
 ViceHook script hook and operates offline only.
+On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.sh  (see 14a. LINUX below).
 
 This package targets larp (listed as CNF) and its forks: GIMZZY's larp build, larp-amd, Nerr, Vodka, MiniXS and
 bandaid. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSION}-victory-darner.zip instead.
@@ -136,7 +137,7 @@ or two controller buttons run any row of the menu with the menu closed (Add Bind
 then the key). ViceHook reloads every plugin on Insert; if something else uses Insert (OptiScaler's overlay), move
 it or switch it off in Menu Settings > Hotkeys > Reload Plugins.
 
-Language: Menu Settings > Language (简体中文, Français, Deutsch, Español (Latinoamérica), Português (Brasil), Русский,
+Language: Menu Settings > Language (简体中文, Français, Deutsch, Polski, Español (Latinoamérica), Português (Brasil), Русский,
 Türkçe), then restart the game. English is the default.
 
 
@@ -165,6 +166,7 @@ shows the version of each and asks before changing anything. Older copies get th
 https://github.com/sn7d/Cookie-Trainer/releases: it downloads only the zip they need, checks it against the release's
 SHA-256 list and runs that release's own install.bat for each copy. It never installs anywhere new unless you paste a
 folder, and never puts an older version over a newer one. update.bat /check only shows what it would do.
+On Linux: bash update.sh does the same (update.sh --check only shows what it would do).
 
 Or run install.bat from the new package, or copy the new "bin" and "mods" directories over the existing ones. User data
 (settings, favorites, bookmarks, outfits, garage, profiles, saved NPCs) is not part of the package and is preserved.
@@ -325,6 +327,48 @@ first-person view, when it's on) itself, and Cookie Trainer keeps off larp's F5 
 install.bat again after one, or after a build that empties target\release.
 
 To uninstall from bandaid: delete target\release\xinput1_4.dll and target\release\mods.
+
+
+14a. LINUX (WINE, PROTON, STEAM DECK)
+-------------------------------------
+
+Cookie Trainer runs under Wine and Proton just as it does on Windows: the same files, so this zip is for Linux too. larp's
+Linux builds (CNF's larp-linux, LarpCity's), Nerr, Vodka and bandaid run larp.exe under Wine or Proton, and
+Cookie Trainer goes into the same folders as on Windows: larp's mods folder, and the loader in its bin folder.
+
+Install: close the game, open a terminal in the folder you extracted this zip to, and run
+
+   bash install.sh
+
+It does what install.bat does, with the same [1] and [2]: it finds larp's, Nerr's, Vodka's and bandaid's folders
+(in your home folder, Games, Downloads, other drives and your Wine prefixes, the ones you installed into before, and
+the game that is running now) and MiniXS's mods folder in its Wine prefix, shows what it found and asks before
+installing. Or name the folder:
+   bash install.sh ~/Games/larp           (the folder with bin/larp.exe)
+   bash install.sh minixs                 (MiniXS: AppData/Local/larp/mods in its prefix)
+To update later: bash update.sh (in the zip, and in the CookieTrainer folder of every install). Both need only bash and
+the tools every desktop Linux and SteamOS has (curl, unzip, sha256sum, python3). No root, nothing outside your
+game's folders.
+
+Cookie Trainer doesn't start (no mods/ViceHookLoader.log)? Under Proton, Wine can load its own xinput1_4.dll instead of
+the loader in bin. Tell it to take the loader: Steam, Properties, Launch Options:
+     WINEDLLOVERRIDES="xinput1_4=n,b" %command%
+(or put WINEDLLOVERRIDES="xinput1_4=n,b" in front of the command that starts larp).
+
+If the menu doesn't show, or doesn't get your keys:
+- A Wayland desktop (GNOME, KDE Plasma, niri, Hyprland...): the menu can come out black, invisible or flickering.
+  Play borderless (Alt+Enter), or start the game with Proton's Wayland driver: Steam, Properties, Launch Options:
+     PROTON_ENABLE_WAYLAND=1 %command%
+  Cookie Trainer says this once in game. Under X11 nothing is needed.
+- Gamescope (the Steam Deck's game mode, a gamescope session): Wine's UseTakeFocus has to be off, or Wine keeps the
+  keyboard from the game and the menu never sees a key. Cookie Trainer turns it off by itself the first time it starts
+  there (a notification says so): restart the game once. By hand, with the game closed:
+     WINEPREFIX="<your prefix>" wine reg add "HKCU\Software\Wine\X11 Driver" /v UseTakeFocus /d N /f
+  Under Gamescope Cookie Trainer also clears the menu's last picture when it closes (Gamescope kept showing it).
+- ViceHook.log in the mods folder has a "[CookieTrainer] Linux:" line: Wine's version, X11 or Wayland, Gamescope.
+  Include it when you report a problem.
+- The menu is a window over the game, so a few Linux setups can't show it at all yet; drawing it inside the game's
+  own picture comes with VISE (docs/KNOWN-LIMITS.md).
 
 
 15. NOTES

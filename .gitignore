@@ -22,6 +22,10 @@ tests/sim/run_update/
 tests/sim/run_keybinds/
 tests/sim/run_delete/
 tests/sim/run_shop/
+tests/sim/run_aim/
+tests/sim/run_ammo/
+tests/sim/run_ejection/
+tests/sim/run_wine/
 tests/sim/sim
 *.obj
 *.pdb

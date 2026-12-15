@@ -7,6 +7,7 @@ ViceHook script hook and operates offline only.
 This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), GIMZZY's larp build, larp-amd, Nerr or
 Vodka, use CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide. MiniXS (a fork of larp) works with
 this package too: run  install.bat minixs  (it installs into %LOCALAPPDATA%\larp\mods). Under MiniXS the menu is on F4.
+On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.sh  (see 4a. LINUX below).
 
 
 1. REQUIREMENTS
@@ -76,6 +77,45 @@ Re-running install.bat from a newer package performs an in-place update.
    folder. If a darner update resets its settings, add the line again (or run install.bat again).
 
 
+4a. LINUX (WINE, PROTON, STEAM DECK)
+------------------------------------
+
+Cookie Trainer runs under Wine and Proton just as it does on Windows: the same files in the same mods folder, so this zip
+is for Linux too. Only the folders differ: where Windows has %LOCALAPPDATA%, the game's Wine prefix has
+drive_c/users/<you>/AppData/Local (under Proton the user is steamuser), and VIctory, foxhound, Ocean Drive and
+darner load mods from victory\mods and darner\mods in there.
+
+Install: close the game, open a terminal in the folder you extracted this zip to, and run
+
+   bash install.sh
+
+It does what install.bat does, with the same [1] and [2]. [1] looks in every Wine prefix it finds (Steam's
+compatdata in every library, Flatpak and Snap Steam too, Lutris, Heroic, Bottles, umu, ~/.wine, $WINEPREFIX, and
+the prefix of a game that is running now), shows what it found and asks before installing. Not found? A layer makes
+its folder the first time it runs: start the game once, then run install.sh again while it runs. Or name the folder:
+   bash install.sh ~/.local/share/Steam/steamapps/compatdata/<id>/pfx        (a Wine prefix)
+   bash install.sh darner                                                     (darner, in whichever prefix has it)
+   bash install.sh ".../pfx/drive_c/users/steamuser/AppData/Local/darner/mods" (a mods folder)
+To update later: bash update.sh (in the zip, and in the CookieTrainer folder of every install). Both need only bash and
+the tools every desktop Linux and SteamOS has (curl, unzip, sha256sum, python3). No root, nothing outside your
+game's folders. Rather do it by hand? Follow 4. MANUAL INSTALLATION above, in the prefix's AppData/Local folder.
+
+If the menu doesn't show, or doesn't get your keys:
+- A Wayland desktop (GNOME, KDE Plasma, niri, Hyprland...): the menu can come out black, invisible or flickering.
+  Play borderless (Alt+Enter), or start the game with Proton's Wayland driver: Steam, Properties, Launch Options:
+     PROTON_ENABLE_WAYLAND=1 %command%
+  Cookie Trainer says this once in game. Under X11 nothing is needed.
+- Gamescope (the Steam Deck's game mode, a gamescope session): Wine's UseTakeFocus has to be off, or Wine keeps the
+  keyboard from the game and the menu never sees a key. Cookie Trainer turns it off by itself the first time it starts
+  there (a notification says so): restart the game once. By hand, with the game closed:
+     WINEPREFIX="<your prefix>" wine reg add "HKCU\Software\Wine\X11 Driver" /v UseTakeFocus /d N /f
+  Under Gamescope Cookie Trainer also clears the menu's last picture when it closes (Gamescope kept showing it).
+- ViceHook.log in the mods folder has a "[CookieTrainer] Linux:" line: Wine's version, X11 or Wayland, Gamescope.
+  Include it when you report a problem.
+- The menu is a window over the game, so a few Linux setups can't show it at all yet; drawing it inside the game's
+  own picture comes with VISE (docs/KNOWN-LIMITS.md).
+
+
 5. VERIFICATION
 ---------------
 
@@ -117,7 +157,7 @@ or two controller buttons run any row of the menu with the menu closed (Add Bind
 then the key). ViceHook reloads every plugin on Insert; if something else uses Insert (OptiScaler's overlay), move
 it or switch it off in Menu Settings > Hotkeys > Reload Plugins.
 
-Language: Menu Settings > Language (简体中文, Français, Deutsch, Español (Latinoamérica), Português (Brasil), Русский,
+Language: Menu Settings > Language (简体中文, Français, Deutsch, Polski, Español (Latinoamérica), Português (Brasil), Русский,
 Türkçe), then restart the game. English is the default.
 
 
@@ -146,6 +186,7 @@ Trainer on this PC, shows the version of each and asks before changing anything.
 from https://github.com/sn7d/Cookie-Trainer/releases: it downloads only the zip they need, checks it against the
 release's SHA-256 list and runs that release's own install.bat for each copy. It never installs anywhere new unless
 you paste a folder, and never puts an older version over a newer one. update.bat /check only shows what it would do.
+On Linux: bash update.sh does the same (update.sh --check only shows what it would do).
 
 Or run install.bat from the new package, or copy the new "mods" directory over the existing one. User data (settings,
 favorites, bookmarks, outfits, garage, profiles, saved NPCs) is not part of the package and is preserved. Do not
