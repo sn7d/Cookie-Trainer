@@ -28,8 +28,23 @@ fresh run_training; COOKIETRAINER_SIM_ROOT="$PWD/run_training/" COOKIETRAINER_SI
                     COOKIETRAINER_SIM_ROOT="$PWD/run_training/" COOKIETRAINER_SIM_LAYER=minixs COOKIETRAINER_SIM_TRAINING=2 ./sim
 fresh run_hash;     COOKIETRAINER_SIM_ROOT="$PWD/run_hash/" COOKIETRAINER_SIM_HASH=1 ./sim
                     COOKIETRAINER_SIM_ROOT="$PWD/run_hash/" COOKIETRAINER_SIM_LAYER=minixs COOKIETRAINER_SIM_HASH=2 ./sim
+# Kerosene 0.13.0 (Cookie Trainer 1.5.0): text boxes, Search All and Favorites (two sessions on one folder), the weapon
+# catalog (#17), the Item Spawner (#17), Cookie Trainer's favorites.txt brought over (two sessions), Customize Weapons
+# (#195), and Fix Game Weather on a stand-in game image; then
+# Fix Game Weather again with Snow on the Ground built in, as a lab build has it (-DCOOKIETRAINER_SNOW_GROUND).
+fresh run_quick;    COOKIETRAINER_SIM_ROOT="$PWD/run_quick/" COOKIETRAINER_SIM_QUICK=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_quick/" COOKIETRAINER_SIM_QUICK=2 ./sim
+fresh run_weapons;  COOKIETRAINER_SIM_ROOT="$PWD/run_weapons/" COOKIETRAINER_SIM_WEAPONS=1 ./sim
+fresh run_items;    COOKIETRAINER_SIM_ROOT="$PWD/run_items/" COOKIETRAINER_SIM_ITEMS=1 ./sim
+fresh run_favimport; COOKIETRAINER_SIM_ROOT="$PWD/run_favimport/" COOKIETRAINER_SIM_FAVIMPORT=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_favimport/" COOKIETRAINER_SIM_FAVIMPORT=2 ./sim
+fresh run_wmods;    COOKIETRAINER_SIM_ROOT="$PWD/run_wmods/" COOKIETRAINER_SIM_WMODS=1 ./sim
+fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim
+g++ -std=c++17 -O1 -w -DCOOKIETRAINER_SNOW_GROUND -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim_ground
+fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim_ground
+rm -f sim_ground
 # The update check: what GitHub answers, and what the menu does with it.
-for m in newer:v99.0.0-alpha same:v1.4.1-alpha older:v1.4.0-alpha none: junk:latest off:v99.0.0-alpha; do
+for m in newer:v99.0.0-alpha same:v1.5.0-alpha older:v1.4.1-alpha none: junk:latest off:v99.0.0-alpha; do
   fresh run_update; COOKIETRAINER_SIM_ROOT="$PWD/run_update/" COOKIETRAINER_SIM_UPDATE="${m%%:*}" COOKIETRAINER_SIM_LATEST="${m#*:}" ./sim
 done
 # Mod Shop, Saved Vehicles, Brake Power, versions (0.11.1).
@@ -48,3 +63,5 @@ fresh run_ejection; COOKIETRAINER_SIM_ROOT="$PWD/run_ejection/" COOKIETRAINER_SI
                     COOKIETRAINER_SIM_ROOT="$PWD/run_ejection/" COOKIETRAINER_SIM_EJECTION=2 ./sim
 # Remove All Ammo through the ammo records (#120): a fake weapon pool in memory.
 fresh run_ammo;     COOKIETRAINER_SIM_ROOT="$PWD/run_ammo/" COOKIETRAINER_SIM_AMMO=1 ./sim
+# Vehicle Pictures (Kerosene 0.13.0): the game's own pictures, when its store is there (COOKIETRAINER_SIM_TTPF, else skipped).
+fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VPIC=1 ./sim

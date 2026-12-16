@@ -1141,21 +1141,21 @@ int buildWanted() {
             if (g_lockWanted) g_lockedWanted = S.wanted;
             util::notify(S.wanted == 1 ? "Wanted level %d star" : "Wanted level %d stars", S.wanted);  // the game applies it a moment later
         })
-        .toggle("Lock Wanted Level", &g_lockWanted, "Keeps your wanted level where it is now (or where Set Wanted Level puts it) "
-                "whatever you do: stars you'd earn or lose are set back within a second. Never Wanted wins over it.", [] {
+        .toggle("Lock Wanted Level", &g_lockWanted, "Keeps your wanted level where it is: stars you'd gain or lose "
+                "are set back within a second. Never Wanted overrides it.", [] {
             if (!g_lockWanted) return;
             g_lockedWanted = PLAYER::GET_PLAYER_WANTED_LEVEL(game::me());
             util::notify("Wanted level locked on %d", g_lockedWanted);
         })
-        .link("Heat", heatM, "The police search after a chase (the red stars under the minimap) and what they know about you: "
-              "clear it, or switch the clothing, appearance and vehicle icons off.")
+        .link("Heat", heatM, "The police search after a chase and what they know about you: clear it, or turn off "
+              "the clothing, appearance and vehicle icons.")
         .val(heat::levelText);
     // ---- Heat page: the police records in memory (heat.cpp, 0.11.0, from Gamen0ut's #62) ----
     ui::get(heatM)
-        .info("Heat Level", "The red stars in the police records Cookie Trainer found: \"-\" before the first heat option is used, "
-              "or when there's no heat; \"...\" while it looks for them.", heat::levelText)
-        .action("Clear Heat", "Ends the police search that follows a chase (the red stars under the minimap) at once: the game "
-                "says \"Heat cleared\". The first time takes a few seconds: Cookie Trainer looks for the police records in memory.",
+        .info("Heat Level", "The red heat stars Cookie Trainer found. \"-\": no heat (or not looked for yet); \"...\": "
+              "still looking.", heat::levelText)
+        .action("Clear Heat", "Ends the police search after a chase at once. The first time takes a few seconds "
+                "while Cookie Trainer finds the police records.",
                 [] { heat::clearHeat(); })
         .action("Clear Identification", "Makes the police forget what they know about you: the clothing, appearance and "
                 "vehicle icons go while the search goes on (the three switches below go off). The weapon icon isn't stored: "

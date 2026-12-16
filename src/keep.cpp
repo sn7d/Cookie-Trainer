@@ -1,6 +1,6 @@
 // Cookie Trainer - Remember Toggles: your switches, sliders and choices come back after a restart (opt in, Menu Settings).
 //
-// Which: every toggle, number and list on the pages you reach from the main menu, found the way Search Menu finds them
+// Which: every toggle, number and list on the pages you reach from the main menu, found the way Search All finds them
 // (pages a link's own "before" step fills, like a vehicle category, are left out). Each is saved in settings.ini as
 // keep.<page>><label>=value. Never brought back (they change the world, the clock or the story, or could trap you):
 // the pages and rows in kSkipPages / kSkipRows below.

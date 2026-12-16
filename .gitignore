@@ -70,3 +70,13 @@ research/*/*
 tools/re/wardrobe/
 research/vicerpf-src/
 tests/sim/native_db.inc
+# a menu dump the simulator writes when run from tests/sim (docs/menu.json is the one kept)
+tests/sim/menu.json
+tests/sim/run_quick/
+tests/sim/run_weapons/
+tests/sim/run_items/
+tests/sim/run_wmods/
+tests/sim/run_wfix/
+tests/sim/run_vpic/
+tests/sim/sim_ground
+tests/sim/run_favimport/

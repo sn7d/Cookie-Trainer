@@ -71,7 +71,7 @@ void load(const std::string name) {  // by value, as store()
         else DeleteFileW(to.c_str());
     }
     settingsm::load();
-    favorites::load();
+    favorites::reload();
     const int changed = ui::settings.remember ? keep::apply() : 0;
     util::log("profiles: loaded \"%s\" (%d remembered options changed)", name.c_str(), changed);
     util::notify("Profile \"%s\" loaded", name.c_str());

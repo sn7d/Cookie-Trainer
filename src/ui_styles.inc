@@ -259,8 +259,7 @@ bool styleIcon(const char* dir, const std::string& name, char variant, float x, 
 // rowMarks for the themes: the star left of the value, the section icon left of the label, both in the theme's art.
 float styleMarks(const char* dir, char variant, const Menu& m, const Item& it, float lx, float cy, float* end, float iconPx,
                  uint32_t textCol) {
-    if (!it.noFav && favorites::has(favorites::keyOf(m, it))) {
-        favorites::remember(m, it);
+    if (favorites::marked(menuIdOf(m), it)) {
         styleIcon(dir, "star", variant, *end - UX(iconPx * 0.85f), cy, iconPx * 0.8f, textCol);
         *end -= UX(iconPx + 4.f);
     }

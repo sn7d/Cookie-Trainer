@@ -78,7 +78,6 @@ void frameEnd(double now) {
 
 void buildMenus() {
     const int home = ui::create("Main Menu", "main_menu");  // id 0: where the menu opens
-    const int favM = favorites::buildMenu();
     const int playerM = player::buildMenu();
     const int moneyM = player::buildMoney();
     const int wantedM = player::buildWanted();
@@ -102,7 +101,8 @@ void buildMenus() {
     const int mission = world::buildMission();
     const int addonsM = addons::buildMenu();
     const int settingsM = settingsm::buildMenu();
-    search::buildMenu();
+    const int favM = favorites::buildMenu();      // Kerosene 0.13.0's Favorites (replaces Cookie Trainer's own since 1.1)
+    const int searchM = search::buildMenu();      // Kerosene 0.13.0's Search All: last, so every page it searches exists
     tour::buildMenu();
     const int reportM = ui::create("Report a Problem", "main_menu");
     ui::get(reportM)
@@ -122,17 +122,19 @@ void buildMenus() {
     ui::get(camM).link("Saved Locations", bookmarks::listMenu(), "Your bookmarks: save where you stand or where the freecam is, and teleport back later.");
     // The main menu, by what you're doing: you, your stuff, getting around, other people, the world, the menu.
     ui::get(home)
-        .link("Favorites", favM, "Every option you starred, in one list. Press Space (X on a pad) on any option in the menu to add it here.")
-        .icon("star").nofav().val([] { return favorites::count() ? util::fmt("%d", favorites::count()) : std::string(); })
-        .action("Search Menu...", "Type a word (\"god\", \"speed\", \"rain\") to find any option in the whole menu, then pick "
-                "a result to jump to it. Jumping only opens its page with the option selected: nothing is switched on.",
-                [] { search::prompt(); })
-        .icon("search").nofav()
+        .link("Search All", searchM, "Find anything as you type: every option and page, plus vehicles, peds, animations, "
+              "weapons, items and places. Use a result right there or press Right to go to it. / opens it from anywhere in "
+              "the menu.", [] { search::beginTyping(); })
+        .icon("search").markNew("1.5.0")
+        .link("Favorites", favM, "Your own shortlist of up to 50 options and pages, plus favorite vehicles, peds, weapons, "
+              "items, places and animations. Space (X on a pad) or = adds or removes the option you're on; Shift+= the page.")
+        .icon("star").val([] { const int n = favorites::count() + favorites::thingTotal(); return n ? util::fmt("%d", n) : std::string(); })
+        .markNew("1.5.0")
         .link("Player", playerM, "Keep yourself alive and out of sight: god mode, invisible, freeze, heal, no ragdoll, your Criminal Profile and Relationship.").icon("player")
         .link("Cash / BuckMe", moneyM, "See and change the cash in your wallet and the money in your BuckMe bank account, add cash even from $0, and lock either amount.").icon("money")
         .link("Wanted Level", wantedM, "Never wanted, police ignore you, clear your stars, set exactly how many you have (up to 6) or lock them.").icon("wanted")
         .link("Movement", moveM, "Noclip through walls, run faster, sprint without getting tired, and unlimited Focus.").icon("movement")
-        .link("Weapons", weaponsM, "Get any weapon by name, save loadouts, infinite ammo, explosive rounds and special gun modes.").icon("weapons")
+        .link("Weapons", weaponsM, "Get any weapon by name, customize it, save weapons and loadouts, infinite ammo, no spread or recoil, explosive rounds and gun modes.").icon("weapons")
         .link("Vehicle Spawner", spawner, "Spawn any car, bike, boat or aircraft in the game, by category or by name.").icon("car")
         .link("Vehicle Options", vopts, "The vehicle you're in: Performance (engine and speed), Appearance, Vehicle Mods (live paint, nitrous), Damage & Repair, fuel, no key, and the speedometer.").icon("wheel")
         .link("Locations", locs, "Teleport to 1,400+ named places in Leonida: search by name, nearest to you, by region or by category.").icon("map")
@@ -143,7 +145,10 @@ void buildMenus() {
         .link("Spawn by Hash", hashspawn::buildMenu(), "Anything the game has, by its hash or name: vehicles, people and animals "
               "(spawn or become), objects, clothing and accessories (wear), vehicle parts, weapons and presets. Ctrl+V pastes.",
               [] { hashspawn::preset(hashspawn::kAuto); })
-        .icon("hash").markNew("1.4.0")
+        .icon("hash")
+        .link("Item Spawner", items::buildMenu(), "Put any item in your inventory: STAKS cards, treasures, magazines, story "
+              "items, food, tools and more. Missing Only shows what you haven't found yet.")
+        .icon("items").markNew("1.5.0")
         .link("NPC Inspector", npcM, "Pick a person near you and control them: freeze, bring, arm, make them flee or fight.").icon("inspect")
         .link("Bodyguards", guardsM, "Hire armed guards who follow you, ride in your car and fight anyone who comes for you.").icon("shield")
         .link("Camera & Freecam", camM, "Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming.").icon("camera")
@@ -194,7 +199,6 @@ void uiMain() {
     models::load();
     bookmarks::load();
     locations::load();
-    favorites::load();
     buildMenus();
     remember::snapshotDefaults();  // every module has loaded its own settings: what the rows hold now is their default
 
@@ -244,6 +248,8 @@ void uiMain() {
                     util::notify("This ViceHook.dll can't reload on a pad combo: install Kerosene 0.11.0's ViceHook.dll (update.bat)");
             }
             PERF("keybinds::tick", keybinds::tick(now));  // Key Bindings (0.11.0): after the menu, which had this frame's keys first
+            PERF("search::tick", search::tick(now));        // Search All and Favorites' hotkeys (0.13.0)
+            PERF("favorites::tick", favorites::tick(now));
             PERF("bookmarks::tickHotkeys", bookmarks::tickHotkeys());
             PERF("models::validateSome", models::validateSome(40));
             PERF("game::learnRotationUnits", game::learnRotationUnits());
@@ -314,8 +320,13 @@ BOOL APIENTRY DllMain(HMODULE module, DWORD reason, LPVOID reserved) {
         pads::shutdown();         // the game gets every pad button back; the HID reader ends (no natives)
         bodyshape::shutdown(reserved != nullptr);  // our pose callbacks off, once no game thread is inside them (no natives)
         spooner::shutdown();      // the game window's messages stop coming to this DLL (no natives)
+        ui::shutdownInput();      // the same for the text boxes' key-message guard (0.13.0)
+        weatherfix::shutdown();   // Fix Game Weather's three bytes back as the game has them (0.13.0)
+        weather::shutdown();      // the game's own snow cover look and snow level back (0.13.0)
         firstperson::shutdown();  // puts the game's camera call and view request back (no natives)
         fovhook::shutdown();      // puts the game's field of view code back (no natives)
+        wmods::shutdown();        // No Spread / No Recoil (Gamen0ut's #242): the game's values back (no natives)
+        vpreview::shutdown();     // the vehicle pictures' thread stops (no natives)
         keyboardHandlerUnregister(ui::onKeyboard);
         scriptUnregister(module);
         instance::release();      // a copy that waits can take the game over (no natives)

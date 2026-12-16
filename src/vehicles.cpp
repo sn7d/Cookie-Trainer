@@ -781,7 +781,8 @@ void captureCurrent() {
     });
 }
 
-// One spawn row; starring it keeps "veh:<key>:<setup>", which the Favorites resolver below turns back into this row.
+// One spawn row. It stands for the vehicle and its version (Kerosene 0.13.0's favorites::addKind "vehicle"), so = or
+// Space puts it on Favorites > Vehicles.
 void addModelRow(ui::Menu& menu, const models::Model& m) {
     uint64_t key = m.key;
     std::string pretty = models::vehicleName(m);
@@ -796,18 +797,8 @@ void addModelRow(ui::Menu& menu, const models::Model& m) {
             g_versionsKey = key;
             ui::push(g_versionsMenu);
         }, "Versions")
-        .fav(util::fmt("veh:%016llX:", (unsigned long long)key) + setup);
+        .thing("vehicle", util::fmt("%016llX|", (unsigned long long)key) + setup);
     if (m.state < 0) menu.na();
-}
-
-bool resolveFavorite(const std::string& id, ui::Menu& into) {
-    const size_t colon = id.find(':');
-    if (colon == std::string::npos) return false;
-    const uint64_t key = strtoull(id.substr(0, colon).c_str(), nullptr, 16);
-    const std::string setup = id.substr(colon + 1);
-    for (const models::Model& m : models::list(models::VEHICLES))
-        if (m.key == key && m.setup == setup) { addModelRow(into, m); return true; }
-    return false;
 }
 
 void addModelItems(ui::Menu& menu, const std::vector<int>& idx, const std::string& filter) {
@@ -1075,7 +1066,36 @@ int buildSpawner() {
     g_catMenu = ui::create("Category", "vehicle_category");
     g_searchMenu = ui::create("Search Vehicles", "vehicle_search");
     buildGarage();
-    favorites::addResolver("veh", resolveFavorite);
+    vpreview::init();  // the selected vehicle's picture beside the menu (0.13.0)
+    // Favorites (0.13.0): = on a vehicle or a version of it anywhere (a category, a search, Search All) puts it on
+    // Favorites > Vehicles: Enter spawns it as from its category, Right lists every version of it.
+    favorites::addKind("vehicle", "Vehicles", "Your favorite vehicles and versions: Enter spawns one, Right lists its versions.",
+                       [](ui::Menu& m, const std::string& id) {
+        const size_t bar = id.find('|');
+        if (bar == std::string::npos) return false;
+        const uint64_t key = strtoull(id.substr(0, bar).c_str(), nullptr, 16);
+        const std::string setup = id.substr(bar + 1);
+        auto& all = models::list(models::VEHICLES);
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (all[i].key != key || all[i].setup != setup) continue;
+            const bool rej = g_showRejected;
+            g_showRejected = true;  // a favorite stays listed (grayed if the game rejects it)
+            const size_t before = m.items.size();
+            addModelItems(m, std::vector<int>{int(i)}, "");
+            g_showRejected = rej;
+            return m.items.size() == before + 1;
+        }
+        return false;
+    });
+    // Search All (0.13.0): vehicles by name, spawned as from Search Vehicles (Right: every version of it).
+    search::addSource("Vehicles", [](ui::Menu& m, const std::string& q) {
+        std::vector<int> all(models::list(models::VEHICLES).size());
+        for (size_t i = 0; i < all.size(); ++i) all[i] = int(i);
+        addModelItems(m, all, q);
+    }, [](const std::string& q) {
+        ui::get(g_searchMenu).filter = q;
+        ui::push(g_searchMenu);
+    });
 
     ui::get(g_catMenu).rebuild = [](ui::Menu& m) {
         auto& cats = models::categories(models::VEHICLES);
@@ -1137,20 +1157,16 @@ int buildSpawner() {
                     "moved into the new one and the old one goes at once. Off: they stay, each in its own clear spot, up to the "
                     "Spawn Limit.")
             .list("Placement", &g_place, {"Beside You", "On the Road"},
-                  "Where a new vehicle goes. Beside You: the nearest clear spot ahead of you, then beside and behind, like a "
-                  "car park. On the Road (EXP): lined up on the nearest road, facing the traffic, using the game's own road "
-                  "nodes; beside you when there's no clear road spot. Every spot is checked against the vehicles around it.")
-            .toggle(i18n::tr("No Trackers"), &vtrackers::enabled(), i18n::tr("Every vehicle you spawn comes without "
-                    "a tracker, the factory part most police, military and expensive cars have: it's taken off with "
-                    "the game's own remove call and checked again. If it won't come off, a plain spawn gets a "
-                    "tracker-free preset (paint and trim can differ); a police version keeps its look. Vehicle "
-                    "Modifications > Remove Tracker does it for the car you're in."))
+                  "Beside You: the nearest clear spot ahead or around you. On the Road (EXP): lined up on the "
+                  "nearest road, facing traffic.")
+            .toggle(i18n::tr("No Trackers"), &vtrackers::enabled(), i18n::tr("Spawned vehicles come without a "
+                    "tracker. If one won't come off, you get a tracker-free version (paint may differ). Remove "
+                    "Tracker does it for the car you're in."))
             .saveAs("No Trackers")
-            .toggle("No Key Needed", &vnokey::enabled(), "Every vehicle you spawn starts without the Key Cloner, at any point "
-                    "in the story: no \"Clone Key\", the engine starts. Cookie Trainer unlocks it and clears its immobilizer as it "
-                    "appears (and again 1 s and 4 s later). Vehicle > Fuel & Keys > Unlock (No Key) does it for the car you're in.")
-            .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: the most spawned vehicles kept. "
-                     "Spawning one more deletes the oldest (never the one you're in).")
+            .toggle("No Key Needed", &vnokey::enabled(), "Spawned vehicles start without the Key Cloner, at any "
+                    "point in the story: no \"Clone Key\", the engine just starts.")
+            .integer("Spawn Limit", &g_limit, 2, 50, 1, "%d", "With Despawn Previous off: how many spawned vehicles "
+                     "are kept. The oldest goes first (never the one you're in).")
             .action("Delete Last Spawned", "Remove the last vehicle you spawned.", [] { deleteVehicleJob(g_last, g_lastName); })
             .val([] { return game::exists(g_last) ? g_lastName : std::string(); })
             .action("Delete All Spawned", "Remove every vehicle this spawner made that's still in the world.", [] { deleteAllSpawned(); })
@@ -1158,8 +1174,7 @@ int buildSpawner() {
             .link("Search All Vehicles", g_searchMenu, "Find any vehicle by name.")
 
             .action("Spawn by Model Name...",
-                    "Type an internal model name exactly as in the game files (e.g. banshee), or a 64-bit key (0x...) "
-                    "from the ViceHook console's GET_ENTITY_MODEL veh.", [] {
+                    "Type a model name exactly as in the game files (e.g. banshee), or a 64-bit key (0x...).", [] {
                 ui::textInput("Model name or 0x key:", "", [](const std::string& typed) {
                     std::string s = util::trim(typed);
                     if (s.empty()) return;
@@ -1167,10 +1182,9 @@ int buildSpawner() {
                     spawn(hex ? strtoull(s.c_str() + 2, nullptr, 16) : util::modelKey(s), s);  // label: exactly as typed
                 });
             })
-            .action(i18n::tr("Add Current Vehicle to List"), i18n::tr("Sit in any vehicle (a police car, a mission car...) and press this: its exact "
-                    "model and its version (a police car's police preset: lightbar, sirens, livery) are saved under Captured "
-                    "(vehicles_captured.txt) with a name you give it, so you can "
-                    "spawn it the same way any time."), [] { captureCurrent(); });
+            .action(i18n::tr("Add Current Vehicle to List"), i18n::tr("Sit in any vehicle (a police car, a mission "
+                    "car...) and press this: its model and version are saved under Captured with your name, so you "
+                    "can spawn it any time."), [] { captureCurrent(); });
         auto& cats = models::categories(models::VEHICLES);
         for (size_t c = 0; c < cats.size(); ++c) {
             int n = visibleCount(cats[c]);
@@ -1182,6 +1196,11 @@ int buildSpawner() {
              })
                 .val([n] { return util::fmt("%d", n); });
         }
+        m.toggle("Vehicle Pictures", vpreview::enabled(), "Shows the selected vehicle's own picture from the game in "
+                 "a card beside the menu. Read from the game's files; nothing downloaded. Same as Settings > "
+                 "Menu Settings > Picture Previews.", [] { settingsm::save(); })
+            .noSave()
+            .markNew("0.13.0");
         m.toggle("Show Rejected Models", &g_showRejected, "Also list names the game rejected (for research: they can't spawn).", [] { ui::refresh(); })
             .info("Models Checked", "Vehicles are checked in the background against the running game.",
                   [] { return util::fmt("%d / %zu", models::checked(models::VEHICLES), models::list(models::VEHICLES).size()); });
@@ -1238,9 +1257,8 @@ int buildPerformance() {
             if (v.valid()) VEHICLE::MODIFY_VEHICLE_TOP_SPEED(v, float(g_topSpeed));
         })
         .list("Brake Power", &g_brake, std::vector<std::string>(std::begin(kBrakeNames), std::end(kBrakeNames)),
-              "Stronger brakes for the vehicle you drive: 2x, 3x, 5x or 10x the stopping power, or Instant (a dead stop "
-              "the moment you brake). Braking is the left trigger or S, while rolling forward; reversing is left alone. "
-              "Not on boats, aircraft or trailers.")
+              "Stronger brakes for the vehicle you drive: 2x to 10x, or Instant (a dead stop). Reversing isn't "
+              "affected. Not on boats, aircraft or trailers.")
         .markNew("0.11.1")
         .action("Max Performance", "One press: Engine Power x5, Top Speed Boost +40%, Indestructible on, and a full repair.", [] {
             Vehicle v = needVehicle();

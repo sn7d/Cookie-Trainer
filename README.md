@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.4.1-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.5.0-alpha
 </p>
 
 <p align="center">
@@ -23,9 +23,9 @@
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
 (CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, LarpCity, bandaid). It's offline only and never touches online play.
 
-**New in 1.4:** the **Spooner** for placing anything from a free camera, a **Sandbox** of 24 toys (Tornado, Black
-Hole, Vehicle Gun), **Training Levels**, **Spawn by Hash**, **Aim Assist**, **Body Layers**, the menu in Polish and a
-**Linux installer**. [What's new](#new-in-14).
+**New in 1.5:** **Search All** for the whole menu as you type, **Favorites** for options, pages, cars, guns and places,
+an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No Spread / No Recoil**, and each car's own
+**picture** beside the menu. [What's new](#new-in-15).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -36,27 +36,29 @@ Hole, Vehicle Gun), **Training Levels**, **Spawn by Hash**, **Aim Assist**, **Bo
 
 | Section | What you can do |
 |---|---|
-| ⭐ **Favorites** | Star any row with Space (X on a pad) and it lands here, kept between sessions. Starred cars, peds and places work straight from this page. |
+| 🔎 **Search All** | Type any option, page, vehicle, ped, weapon or place (or press / on any page) and use it right from the results. |
+| ⭐ **Favorites** | Space or = (X on a pad) on any row or page adds it here, up to 50, plus lists of your favorite cars, peds, guns, items and places. |
 | **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, no falling off bikes, Criminal Profile, Relationship and **Training Levels** (strength, cardio, focus, max health and stamina). |
 | **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). BuckMe money is real money the game lets you spend. |
 | **Wanted Level** | Never wanted, police ignore you, clear your stars, end the search with Heat, set exactly how many you have (up to 6) or lock them. |
 | **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m (with an Explosive Landing if you like), unlimited stamina and unlimited Focus. |
-| **Weapons** | Every weapon by name, infinite ammo (or none at all), explosive rounds, one-hit kills, saved loadouts, and **Aim Assist** (silent aim inside a circle round your crosshair). |
-| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus every version of each (police, coast guard, military, taxi and special kits): press Right on a vehicle. Each one lands in a clear spot, with no tracker, and can skip the key. |
+| **Weapons** | Every weapon by name, infinite ammo (or none at all), explosive rounds, one-hit kills, **Customize Weapons** (every part, finish and camo), No Spread / No Recoil, saved weapons and loadouts, and **Aim Assist** (silent aim inside a circle round your crosshair). |
+| **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus every version of each (police, coast guard, military, taxi and special kits): press Right on a vehicle. Each one lands in a clear spot, with no tracker, and can skip the key. The car's own picture from the game shows beside the menu. |
 | **Vehicle Options** | **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
 | **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP), **Body Layers** (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
 | **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer, or Wear Their Look to keep playing the story in anyone's look (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. 2,540 peds in 27 categories, and a restore point that brings back an invisible Jason or Lucia. |
-| **Spawn by Hash** | Anything the game has by its hash or name: vehicles, peds, objects, clothing, parts and weapons. |
+| **Spawn by Hash** | Anything the game has by its hash or name: vehicles, peds, objects, clothing, parts, weapons and items. |
+| **Item Spawner** | Any of 1,627 items into your pockets: STAKS cards, treasures, magazines, story items. Missing Only shows what you missed. |
 | **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
 | **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
 | **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
 | **Spooner** | Place objects, vehicles and peds from a free camera, then move, turn, freeze or attach them. Works on a controller. |
 | **World** | Clear an area, freeze traffic, start a riot, change how many cars and people there are, gravity. |
 | **Sandbox** | 24 toys for the world around you: Tornado, Black Hole, Vehicle Gun, Super Punch, Ground Slam, Zombie Mode and more. |
-| **Time & Weather** | Any time of day, freeze the clock, slow motion, and every weather type, set at once and kept. |
+| **Time & Weather** | Any time of day, freeze the clock, slow motion, every weather type, and **Fix Game Weather** (EXP) for the game's own stuck weather. |
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
 | **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), bring the other story character to you, or swap to them. |
 | **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
@@ -71,9 +73,17 @@ Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has i
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
 (see `themes\README.txt`).
 
-## New in 1.4
+## New in 1.5
 
-**1.4.1** brings in Kerosene 0.12.1. **Aim Assist** puts your shots on whoever is nearest your crosshair,
+**1.5.0** brings in Kerosene 0.13.0. **Search All** finds anything in the menu as you type, and **Favorites** keeps your
+own shortlist plus your favorite cars, peds, guns, items and places (your old favorites come along by themselves). The
+**Item Spawner** gives back any collectible you missed, **Give Weapons** has every gun the game defines, and **Customize
+Weapons** fits any part, finish or camo the game's way. Text boxes type like text boxes, RB + Left no longer puts you in
+cover, and **Fix Game Weather** gets the seasons moving again. Full list, with credits: [CHANGELOG.md](CHANGELOG.md).
+
+## Earlier: 1.4
+
+**1.4.1** brought in Kerosene 0.12.1. **Aim Assist** puts your shots on whoever is nearest your crosshair,
 **Body Layers** takes any layer of Jason's or Lucia's body off, a super jump can land with an **Explosive Landing**, **No
 Vehicle Ejection** keeps you on a bike in a crash, and **Remove All Ammo** and **Clear Wanted Level** now do what they
 say. The menu speaks **Polish**, addons can spawn things, and Linux players (Wine, Proton, Steam Deck) get
@@ -167,7 +177,8 @@ The bundled ViceHook draws the menu over larp's full screen; an exclusive full s
 | Change a value, page a long list | Left / Right (or A / D) | d-pad left / right |
 | Select | Enter | A (cross) |
 | Back | Backspace | B (circle) |
-| Star a row for Favorites | Space | X (square) |
+| Add a row or page to Favorites | Space or = | X (square) |
+| Search All | / on any page | |
 | Ghost Observer | F9 (F1 under larp) | |
 | Noclip | F11 | |
 | First Person | F5 (F12 under larp) | |
@@ -197,7 +208,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0 and 0.12.1 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1 and 0.13.0 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -252,6 +263,15 @@ Rows can carry a badge:
   [TimxSan](https://github.com/TimxSan), [CashKhonshu](https://github.com/CashKhonshu),
   [ai-joe-git](https://github.com/ai-joe-git), [progsunc](https://github.com/progsunc) and
   [Randomx6hype](https://github.com/Randomx6hype) (reports and requests).
+- From Kerosene 0.13.0: [Gamen0ut](https://github.com/Gamen0ut) (No Spread and No Recoil, ideas for Search All and text
+  boxes), [lemonteaau](https://github.com/lemonteaau) (All Switches on Favorites), [ReSerendipity](https://github.com/ReSerendipity),
+  [Maxello1](https://github.com/Maxello1), [badswine](https://github.com/badswine), [realKarasu](https://github.com/realKarasu)
+  and [AC-Storm-YT](https://github.com/AC-Storm-YT) (how the Item Spawner and weapon parts work),
+  [kipavy](https://github.com/kipavy) and [afkarxyz](https://github.com/afkarxyz) (Vehicle Pictures),
+  [Ahmet Dedeler](https://github.com/Ahmet-Dedeler) (bcpack-rs), lowbit, ZiZc3, TaPiOn-, idarius, sov87 and maxdoorman
+  (weather research), and [king-linxi](https://github.com/king-linxi), [Lenny4250gh](https://github.com/Lenny4250gh),
+  [wy2503240700-source](https://github.com/wy2503240700-source), HassanHitman88, [sshihabb007](https://github.com/sshihabb007),
+  [HACKDATESECK](https://github.com/HACKDATESECK) and [manyuedefuyun](https://github.com/manyuedefuyun) (requests and reports).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.

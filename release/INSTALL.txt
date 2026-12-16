@@ -168,8 +168,13 @@ Türkçe), then restart the game. English is the default.
    Adjust / page         Left / Right            d-pad left / right
    Select                Enter                   A (cross)
    Back                  Backspace               B (circle)
-   Add to Favorites      Space                   X (square)
+   Add to Favorites      Space or =              X (square)
+   Search All            /  (on any page; type, Up / Down, Enter uses a result)
    Second action         Right (where shown)     d-pad right
+
+Shift+= adds the page you're on to Favorites, and Shift+Up / Down moves one on the Favorites page. In a text box,
+hold Backspace to keep deleting; Left / Right / Home / End move the caret, Ctrl+Backspace takes a word, and
+Ctrl+A / C / X / V work as usual.
 
 The footer names your pad's own buttons (cross / circle on PlayStation, B / A on Nintendo).
 

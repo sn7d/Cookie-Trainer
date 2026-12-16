@@ -39,10 +39,10 @@ int buildMenu() {
              "Up/Down picks a row, Left/Right changes a value, Select opens a page or switches a toggle, Back goes up a "
              "page. The menu opens and closes with OPENKEY."},
             {"Favorites", "Star what you use most",
-             "Press Space (controller: X) on any row to star it. Starred rows are on the Favorites page, the first row of "
+             "Press Space or = (controller: X) on any row to add it. They're on the Favorites page, the second row of "
              "the main menu."},
             {"Search", "Find anything",
-             "Search Menu... on the main menu finds any option by name (\"god\", \"speed\", \"rain\") and takes you to it. "
+             "Search All on the main menu (or / on any page) finds any option by name (\"god\", \"speed\", \"rain\") and takes you to it. "
              "Menu Settings has Remember Toggles, Profiles, the menu's size and this tour again. Last: pick your theme."},
         };
         const int n = int(std::size(steps)) + 1;  // + the theme
