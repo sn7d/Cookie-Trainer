@@ -1035,6 +1035,40 @@ std::string relationText() {
 double g_nextFocus = 0;
 }  // namespace
 
+// 0.13.1 (#177): the swap Swap Character, Story Characters' Become Jason / Become Lucia and a lead's own body in Choose a
+// Model all make. Worker fiber.
+int swapTo(int want, std::string* why) {
+    std::string w;
+    if (!why) why = &w;
+    if (game::transformed()) {  // a model or an NPC: your story character first (the game still takes you for them)
+        util::log("swap to %s: you're a model or an NPC: back to your story character first", want ? "Jason" : "Lucia");
+        if (!game::restoreOriginal(why)) {
+            if (why->empty()) *why = i18n::tr("the game didn't hand control back");
+            return -1;
+        }
+        if (game::lead() == want) return 1;
+    }
+    const int l = game::lead();
+    if (l < 0) {
+        *why = i18n::tr("you aren't Jason or Lucia right now");
+        return -1;
+    }
+    if (l == want) return 0;
+    const bool undo = game::swappedFrom() == want;  // Match Body had swapped you away from them: this swaps back
+    const bool ok = undo ? game::swapBack(why) > 0 : game::switchLead(want == 1, why);
+    if (!ok && why->empty()) *why = i18n::tr("the game didn't switch");
+    return ok ? 1 : -1;
+}
+void swapNotify(int want, int r, const std::string& why) {
+    const char* to = want ? "Jason" : "Lucia";
+    if (r < 0)
+        return util::notify(i18n::tr("Couldn't swap to %s: %s. Try on foot, outside a vehicle or mission").c_str(), i18n::tr(to).c_str(),
+                            why.empty() ? i18n::tr("the game didn't switch").c_str() : why.c_str());
+    if (r == 0) return util::notify(i18n::tr("You're already %s").c_str(), i18n::tr(to).c_str());
+    util::notify(i18n::tr("You're %s now. A save keeps you as %s: swap back first if this part of the story is %s's").c_str(),
+                 i18n::tr(to).c_str(), i18n::tr(to).c_str(), i18n::tr(want ? "Lucia" : "Jason").c_str());
+}
+
 namespace {
 // Swap Character (0.12.0): control into the other lead where you stand (game::switchLead, the swap Match Body uses). One
 // at a time: more presses while it runs wait for it. When Match Body had swapped you, this is the swap back, and it's
@@ -1042,25 +1076,27 @@ namespace {
 bool g_swapping = false;
 void swapCharacter() {
     if (g_swapping) return util::toast("%s", i18n::tr("Swapping character...").c_str());
-    if (game::transformed())
-        return util::notify("%s", i18n::tr("You're playing as a model: Restore Original Character first, then swap").c_str());
-    const int l = game::lead();
-    if (l < 0) return util::notify("%s", i18n::tr("Swap Character works as Jason or Lucia").c_str());
+    // 0.13.1 (#177): from a model or an NPC too (it used to say "Restore Original Character first"): back to your story
+    // character, then the swap to the other one.
+    const bool model = game::transformed();
+    if (game::lead() < 0 && !model) return util::notify("%s", i18n::tr("Swap Character works as Jason or Lucia").c_str());
     g_swapping = true;
     util::toast("%s", i18n::tr("Swapping character...").c_str());
-    const bool posted = jobs::post("Swapping character", [l] {
+    const bool posted = jobs::post("Swapping character", [model] {
         struct Done { ~Done() { g_swapping = false; } } done;
-        const char* to = l ? "Lucia" : "Jason";
         std::string why;
-        const bool undo = game::swappedFrom() == 1 - l;  // Match Body had swapped you here: this swaps back
-        const bool ok = undo ? game::swapBack(&why) > 0 : game::switchLead(l == 0, &why);
-        if (!ok) {
-            if (why.empty()) why = i18n::tr("the game didn't switch");
-            util::notify(i18n::tr("Couldn't swap to %s: %s. Try on foot, outside a vehicle or mission").c_str(), i18n::tr(to).c_str(), why.c_str());
-        } else {
-            util::notify(i18n::tr("You're %s now. A save keeps you as %s: swap back first if this part of the story is %s's").c_str(),
-                         i18n::tr(to).c_str(), i18n::tr(to).c_str(), i18n::tr(l ? "Jason" : "Lucia").c_str());
+        if (model && !game::restoreOriginal(&why)) {
+            if (why.empty()) why = i18n::tr("the game didn't hand control back");
+            util::notify(i18n::tr("Couldn't swap: the way back from the model didn't work: %s").c_str(), why.c_str());
+            return ui::refresh();
         }
+        const int now = game::lead();
+        if (now < 0) {
+            util::notify("%s", i18n::tr("Swap Character works as Jason or Lucia").c_str());
+            return ui::refresh();
+        }
+        const int r = swapTo(1 - now, &why);
+        swapNotify(1 - now, r, why);
         ui::refresh();
     });
     if (!posted) g_swapping = false;
@@ -1200,8 +1236,7 @@ int buildMovement() {
         .toggle("Explosive Landing", &S.explosiveLanding, "A super jump lands with an explosion at your feet, bigger the "
                 "higher the Jump Height (from 8 m, a ring of blasts around it). You're protected through the landing; "
                 "what's around you isn't.")
-        .exp()
-        .markNew("1.4.1");
+        .markNew("1.4.1");  // Kerosene 0.13.1: checked in game, no longer EXP
     return id;
 }
 
@@ -1212,9 +1247,9 @@ int buildMoney() {
     int id = ui::create("Cash / BuckMe", "money");
     ui::get(id)
         .info("Cash", "The cash of the character you control right now, refreshed twice a second: $0 when the wallet is empty, "
-              "\"no wallet\" for an NPC without one of its own, n/a when the game won't say.", cashText).exp()
+              "\"no wallet\" for an NPC without one of its own, n/a when the game won't say.", cashText)
         .list("Cash Amount", &g_cashIdx, cashLabels(), "Pick an amount here first: Add Cash adds it, Set Cash makes your wallet exactly this. "
-              "The game holds at most $20,000 in cash per character; shops refuse purchases above that.").exp();
+              "The game holds at most $20,000 in cash per character; shops refuse purchases above that.");
     std::string why;
     const bool ok = wallet::supported(&why);
     const bool pays = ok && wallet::creditSupported();

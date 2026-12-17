@@ -5,8 +5,8 @@ Cookie Trainer is a story-mode mod menu for GTA VI, Xbox Series build 1.0.2.1. I
 ViceHook script hook and operates offline only.
 On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.sh  (see 14a. LINUX below).
 
-This package targets larp (listed as CNF) and its forks: GIMZZY's larp build, larp-amd, Nerr, Vodka, MiniXS and
-bandaid. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSION}-victory-darner.zip instead.
+This package targets larp (listed as CNF) and its forks: GIMZZY's larp build, larp-amd, larp-more-better, Nerr, Vodka,
+vodka-rdna, MiniXS, bandaid and SHADDER. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSION}-victory-darner.zip instead.
 
 
 1. REQUIREMENTS
@@ -24,7 +24,7 @@ bandaid. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSIO
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 8).
    bin\xinput1_4.dll              Proxy loader: forwards all XInput calls to Windows and loads ViceHook.
    sdl3\SDL3.dll                  SDL 3.4.22 (zlib licence, libsdl.org), for larp builds without one (see 6).
-   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.10.1).
+   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.13.0).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.
@@ -48,15 +48,16 @@ mods\ViceHookLoader.log. larp does not ship a file with that name, so none of la
 3. Run install.bat. It asks how to install:
 
       [1] Find my game for me (recommended): it finds larp's directory (the one containing bin\larp.exe, including
-          GIMZZY's build and larp-amd), Nerr, Vodka and MiniXS, shows what it found and asks before installing. If
+          GIMZZY's build and larp-amd), larp-more-better, Nerr, Vodka, vodka-rdna, MiniXS and SHADDER, shows what it found and asks before installing. If
           several are found it asks which one to use.
       [2] I'll paste the folder: paste the folder you start the game from (larp's folder with its bin folder,
-          Nerr-Windows-x64, the folder with vodka.exe or MiniXS.exe, or bandaid's folder), or drag it onto the window.
+          Nerr-Windows-x64, the folder with vodka.exe, MiniXS.exe or Shadder.exe, or bandaid's folder), or drag it onto the window.
 
 The installer:
 - Copies bin\xinput1_4.dll and the mods directory into it, and asks before replacing another mod's xinput1_4.dll.
   On Nerr it installs into the runtime folder, on Vodka beside vodka.exe, on bandaid beside target\release\bandaid.exe,
-  and on MiniXS into %LOCALAPPDATA%\larp\mods with no loader (see 14).
+  on MiniXS into %LOCALAPPDATA%\larp\mods, on larp-more-better into its mods folder and on SHADDER into
+  engine\mods, those three with no loader (see 14).
 - Puts sdl3\SDL3.dll into larp's bin directory only where it is needed: plain larp, or a connected pad the layer cannot
   read itself. A layer that reads PlayStation pads itself keeps its adaptive triggers and light bar, so a copy that an
   earlier install added there is moved to the backup. A build's own SDL3.dll is never touched (see 6).
@@ -97,6 +98,9 @@ Start the game as usual (series-x.cmd, or play.cmd in GIMZZY's build). On load, 
    First Person            F12              F12         F12         End
    Spooner Mode            Home             End         F1          F9
    Controller              RB + d-pad left (PlayStation: R1 + left)
+
+vodka-rdna uses Vodka's keys. larp-more-better uses larp's, with First Person on End. SHADDER: menu F4, Clean
+Recording F3, Ghost Observer F2, Noclip Home, First Person F12, Spooner Mode F1.
 
 Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrainer\settings.ini. larp's own keys
 (F5 force on-foot, F6 mouse release, F7 first-person view, F8 vehicle camera auto-center, F9, F10; F2 in GIMZZY's
@@ -238,8 +242,8 @@ Collecting logs
    directly on GitHub.
 
 
-14. NERR, VODKA, MINIXS AND BANDAID
------------------------------------
+14. NERR, VODKA, VODKA-RDNA, MINIXS, BANDAID, LARP-MORE-BETTER AND SHADDER
+--------------------------------------------------------------------------
 
 Nerr
 ----
@@ -284,9 +288,17 @@ Start the game with Play in the Vodka launcher and press F4.
 Vodka uses F5 (force on foot), F6 (cursor lock), F7 (its first-person view), F8 (vehicle camera
 auto-center), F9 (performance HUD) and F10 (its settings menu) itself, so under Vodka Cookie Trainer's keys
 are F4 menu, F3 clean recording, F2 Ghost Observer, F11 Noclip, F12 First Person and F1 Spooner Mode.
-Settings > Hotkeys > Emulator should say Vodka.
+Menu Settings > Hotkeys > Emulator should say Vodka.
 
 To uninstall from Vodka: delete xinput1_4.dll and the mods folder beside vodka.exe.
+
+VODKA-RDNA
+----------
+
+vodka-rdna (VGLALALA's fork of Vodka for AMD cards: github.com/VGLALALA/vodka-rdna) is laid out like Vodka, with
+vodka.exe and vodka-launcher.exe, and has Vodka's keys: everything in VODKA above applies to it. install.bat finds it
+the same ways (its launcher's settings too) and names it vodka-rdna; Menu Settings > Hotkeys > Emulator says
+"vodka-rdna (Vodka)". If its launcher's Mods page lists CookieTrainer.asi or ViceHook.dll, leave both on.
 
 
 MiniXS
@@ -305,7 +317,7 @@ By hand: copy everything in this zip's "mods" folder (not the bin folder) into
 Start the game with MiniXS and press F4. MiniXS uses F1 and F10 (its menu), F3 (its panel), F5 (force
 on-foot), F6 (mouse), F7 (first person), F8 (camera auto-center) and F12 (screenshot) itself, so
 Cookie Trainer's keys there are: menu F4, clean recording F2, Ghost Observer Home, Noclip F11, First Person
-End, Spooner Mode F9. Settings > Hotkeys > Emulator should say MiniXS (larp).
+End, Spooner Mode F9. Menu Settings > Hotkeys > Emulator should say MiniXS (larp).
 
 To uninstall from MiniXS: delete ViceHook.dll, CookieTrainer.asi and the CookieTrainer folder from
 %LOCALAPPDATA%\larp\mods.
@@ -332,6 +344,61 @@ first-person view, when it's on) itself, and Cookie Trainer keeps off larp's F5 
 install.bat again after one, or after a build that empties target\release.
 
 To uninstall from bandaid: delete target\release\xinput1_4.dll and target\release\mods.
+
+
+LARP-MORE-BETTER
+----------------
+
+larp-more-better (git.gtahub.st/larp-more-better) is laid out like larp: bin\larp.exe (bin\larp-znver5.exe
+on AMD Zen 5), larp-launcher.exe and series-x.cmd. Unlike larp it loads plugins by itself from its mods
+folder, so it needs no loader: install.bat puts Cookie Trainer in mods\ and moves out a loader an earlier
+install put in bin (larp-more-better would skip it anyway). It finds the folder like larp's, or run:
+   install.bat "C:\path\to\larp-more-better-v0.6.3-universal"
+
+By hand: copy everything in this zip's "mods" folder (not the bin folder) into a folder named mods in
+larp-more-better's folder (beside larp-launcher.exe; make it if it's missing), so you end up with:
+
+      larp-more-better\mods\ViceHook.dll, CookieTrainer.asi and CookieTrainer\
+
+Start the game with larp-launcher.exe (or series-x.cmd) and press F4. larp-more-better uses larp's F5
+(force on-foot), F7 (first person), F8 (vehicle camera auto-center), F9 (performance HUD), F10 (its
+settings panel) and Ctrl+F12 (a bug bundle) itself, so Cookie Trainer's keys there are larp's with First
+Person on End: menu F4, clean recording F3, Ghost Observer F1, Noclip F11, First Person End, Spooner
+Mode Home. Menu Settings > Hotkeys > Emulator should say larp-more-better (larp).
+
+If you use an external MFG Unlocker (winmm.dll) with it, that opens its own menu on Backspace: use - to
+go back in Cookie Trainer's menu instead. larp-more-better's built-in unlocker has no such key.
+
+To uninstall from larp-more-better: delete ViceHook.dll, CookieTrainer.asi and the CookieTrainer folder from mods.
+
+
+SHADDER
+-------
+
+SHADDER (shadder6/SHADDER, a fork of larp: Shadder.exe, its launcher, beside an engine folder with
+shadder-v10-engine.exe) loads every DLL in engine\mods by itself, so it needs no loader: don't put
+xinput1_4.dll beside its engine. install.bat finds its folder (the one with Shadder.exe), or run:
+   install.bat "C:\path\to\SHADDER-v10.0"
+(its folder, the engine folder, Shadder.exe or the engine .exe all work).
+
+By hand: copy everything in this zip's "mods" folder (not the bin folder) into engine\mods, so you
+end up with:
+
+      SHADDER-v10.0\engine\mods\ViceHook.dll, CookieTrainer.asi and CookieTrainer\   (beside SHADDER's worldsmith.dll)
+
+Start the game with Shadder.exe and press F4. SHADDER uses F5 (on-foot mode), F6 (cursor lock), F7
+(first person), F8 (vehicle camera auto-center), F9 (performance HUD), F10 (its settings), F11
+(borderless full screen) and [ / ] (aim sensitivity) itself, so Cookie Trainer's keys there are: menu F4,
+clean recording F3, Ghost Observer F2, Noclip Home, First Person F12, Spooner Mode F1. Menu
+Settings > Hotkeys > Emulator should say SHADDER (larp).
+
+SHADDER also ships worldsmith, another trainer, switched on (engine\mods\worldsmith.dll). It opens on
+F8 and on RB + d-pad left, the same combo as Cookie Trainer's menu, so on a controller one press opens
+both. Switch it off in SHADDER's Launcher > Mods > Trainer Mod Menu, or give Cookie Trainer another combo
+in Menu Settings > Hotkeys (Cookie Trainer says this once in game).
+
+To uninstall from SHADDER: delete ViceHook.dll, CookieTrainer.asi and the CookieTrainer folder from
+engine\mods (not worldsmith.dll).
 
 
 14a. LINUX (WINE, PROTON, STEAM DECK)
