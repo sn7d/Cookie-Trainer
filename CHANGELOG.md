@@ -72,7 +72,9 @@ Fixed (from Kerosene 0.13.0)
   ([Kerosene pull request #202](https://github.com/ACDevkit/Kerosene/pull/202)).
 
 Changed (from Kerosene 0.13.0)
-- **ViceHook 0.10.1** in both zips (Vehicle Pictures needs it).
+- **ViceHook 0.10.1** in both zips (Vehicle Pictures needs it): the GitHub build now builds the same larp-support
+  commit Kerosene 0.13.0 ships, where it built 0.3.4 before.
+- **Addons are told Kerosene 0.13.0-alpha** as the version whose addon API Cookie Trainer carries.
 - **Spawn by Hash knows inventory items** (a new Type, Inventory Item).
 - **Menu Settings > About** credits every 0.13.0 feature and the people behind it.
 

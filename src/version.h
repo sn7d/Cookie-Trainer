@@ -19,6 +19,6 @@
 // The Kerosene release whose addon API (include/kerosene_addon.h) this build carries. Addons are told this as
 // kerosene_version, so one written for Kerosene sees the version it checks for. Update it with COOKIETRAINER_BASED_ON.
 #define KEROSENE_COMPAT_MAJOR        0
-#define KEROSENE_COMPAT_MINOR        12
-#define KEROSENE_COMPAT_PATCH        1
-#define KEROSENE_COMPAT_STRING       "0.12.1-alpha"
+#define KEROSENE_COMPAT_MINOR        13
+#define KEROSENE_COMPAT_PATCH        0
+#define KEROSENE_COMPAT_STRING       "0.13.0-alpha"
