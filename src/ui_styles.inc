@@ -1080,7 +1080,7 @@ void draw(SCtx& c) {
 // =============================================================================================
 //  Dispatch
 // =============================================================================================
-enum Style { StyleNone, StyleCookieBox, StyleReceipt, StyleTabloid, StyleFacts, StyleHighway, StyleCaseFile };
+enum CookieStyle { StyleNone, StyleCookieBox, StyleReceipt, StyleTabloid, StyleFacts, StyleHighway, StyleCaseFile };
 
 void drawMenuStyled(int style) {
     Frame& f = g_nav.back();

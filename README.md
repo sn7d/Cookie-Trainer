@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.5.1-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.5.5-alpha
 </p>
 
 <p align="center">
@@ -25,7 +25,8 @@ Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **O
 
 **New in 1.5:** **Search All** for the whole menu as you type, **Favorites** for options, pages, cars, guns and places,
 an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No Spread / No Recoil**, and each car's own
-**picture** beside the menu. 1.5.1 keeps Jason and Lucia themselves across restarts. [What's new](#new-in-15).
+**picture** beside the menu. 1.5.5 adds the **Workshop**, **Theme Studio** and addons that draw on your screen.
+[What's new](#new-in-15).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -62,7 +63,8 @@ an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No S
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
 | **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), bring the other story character to you, or swap to them. |
 | **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
-| **Menu Settings** | Theme, language (nine of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics, and Reset Cookie Trainer. |
+| **Workshop** | Kerosene's themes and addons from [kerosene.gg](https://kerosene.gg/workshop/): try a theme on, then install, update or remove with one press. Off the network until you turn it on. |
+| **Menu Settings** | Theme, Theme Studio, HUD Widgets, language (nine of them), hotkeys on keys or pad buttons, Key Bindings for any row, an update check, menu position and size, Clean Recording Mode, diagnostics, and Reset Cookie Trainer. |
 
 Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't work yet: [docs/KNOWN-LIMITS.md](docs/KNOWN-LIMITS.md).
 
@@ -71,9 +73,15 @@ Every feature and its status: [docs/FEATURES.md](docs/FEATURES.md). What can't w
 Six looks of its own, picked in **Menu Settings > Theme**: **Receipt** (the default, shown above), **Cookie
 Box**, **Tabloid**, **Trainer Facts**, **Highway** and **Case File**. Each has its own layout, lettering and
 icons. The six classic colour themes are there too, and you can make your own in `CookieTrainer\themes\*.ini`
-(see `themes\README.txt`).
+(see `themes\README.txt`). **Theme Studio** (Menu Settings) makes one right in the menu: colours, fonts, pictures,
+GIFs, sounds and particles, with Undo, and an export you can share on the Workshop.
 
 ## New in 1.5
+
+**1.5.5** brings in Kerosene 0.13.5. The **Workshop** puts Kerosene's themes and addons in the menu, **Theme Studio**
+lets you make your own theme, and themes can now style every part of the menu with pictures, GIFs, fonts, sounds and
+particles. Addons can draw **HUD widgets** you move and resize, and get **hotkeys** you change. ViceHook 0.15.0 comes in
+both zips.
 
 **1.5.1** brings in Kerosene 0.13.1. Jason and Lucia no longer load faceless or invisible after a restart, and a
 broken character **repairs itself**. **Wear Their Look** holds, and you can change a look's mask, hat or clothes and keep
@@ -213,7 +221,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0 and 0.13.1 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1 and 0.13.5 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -283,11 +291,13 @@ Rows can carry a badge:
   [t0et0e](https://github.com/t0et0e), GuitarFreak027, thumpnail, [rxsvid](https://github.com/rxsvid),
   [moyun157](https://github.com/moyun157), xrnrvn, [P1nkz](https://github.com/P1nkz), [Eldrax2](https://github.com/Eldrax2),
   [drako3333](https://github.com/drako3333) and [j4n3dyn4m1t3](https://github.com/j4n3dyn4m1t3) (requests and reports).
+- From Kerosene 0.13.5: the Workshop, Theme Studio, the style engine, HUD widgets and addon API 1.3, by
+  [ACDevkit](https://github.com/ACDevkit) and the Kerosene team; every Workshop theme and addon is its maker's own.
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
-  `sdk\vicehook`. The bundled `ViceHook.dll` is the [`larp-support`](https://github.com/ACDevkit/vicehook/tree/larp-support) build.
+  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.15.0's official release files, unchanged.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.
 - [Tabler Icons](https://tabler.io/icons) (MIT) and [Font Awesome Free](https://fontawesome.com) (CC BY 4.0): the

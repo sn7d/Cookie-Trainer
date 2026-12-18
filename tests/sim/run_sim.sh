@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 VICEHOOK=${VICEHOOK:-../../../vicehook}
 python3 gen_native_db.py "$VICEHOOK/data/natives-1794606036.json"
-g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim
+g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim -ldl
 rm -rf run && mkdir -p run/mods/CookieTrainer && cp -r ../../data/* run/mods/CookieTrainer/
 COOKIETRAINER_SIM_ROOT="$PWD/run/" ./sim
 
@@ -40,7 +40,7 @@ fresh run_favimport; COOKIETRAINER_SIM_ROOT="$PWD/run_favimport/" COOKIETRAINER_
                     COOKIETRAINER_SIM_ROOT="$PWD/run_favimport/" COOKIETRAINER_SIM_FAVIMPORT=2 ./sim
 fresh run_wmods;    COOKIETRAINER_SIM_ROOT="$PWD/run_wmods/" COOKIETRAINER_SIM_WMODS=1 ./sim
 fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim
-g++ -std=c++17 -O1 -w -DCOOKIETRAINER_SNOW_GROUND -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim_ground
+g++ -std=c++17 -O1 -w -DCOOKIETRAINER_SNOW_GROUND -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim_ground -ldl
 fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim_ground
 rm -f sim_ground
 # The update check: what GitHub answers, and what the menu does with it.
@@ -65,3 +65,28 @@ fresh run_ejection; COOKIETRAINER_SIM_ROOT="$PWD/run_ejection/" COOKIETRAINER_SI
 fresh run_ammo;     COOKIETRAINER_SIM_ROOT="$PWD/run_ammo/" COOKIETRAINER_SIM_AMMO=1 ./sim
 # Vehicle Pictures (Kerosene 0.13.0): the game's own pictures, when its store is there (COOKIETRAINER_SIM_TTPF, else skipped).
 fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VPIC=1 ./sim
+# Kerosene 0.13.5 (Cookie Trainer 1.5.5): HUD widgets, addon hotkeys and input, events, services and dependencies (addon
+# API 1.3): fake addons that draw, read and keep input, hear the game (through a stand-in for ViceHook's event bus) and
+# each other, need each other and call each other's services; and examples/api-test-addon, run as it is.
+# examples/library-addon (Wallet and Bounties), built as they are, for the services run to load.
+for x in wallet bounties; do g++ -std=c++17 -O1 -shared -fPIC -I../../include ../../examples/library-addon/${x}_addon.cpp -o lib$x.so; done
+export COOKIETRAINER_SIM_EXAMPLES="$PWD"
+for m in HUD=1 HUD=2 INPUT=1 EVENTS=1 SERVICES=1 APITEST=1; do
+  fresh run_api13;  env COOKIETRAINER_SIM_ROOT="$PWD/run_api13/" COOKIETRAINER_SIM_$m ./sim
+done
+# Themes (Kerosene 0.13.5): every built-in theme, the example themes and the style engine's test themes on six pages each
+# (theme_*.txt; tools/theme_render.py draws them, tools/theme_compare.py compares two builds); the theme key list
+# matches src/ui.cpp.
+fresh run_theme;    COOKIETRAINER_SIM_ROOT="$PWD/run_theme/" COOKIETRAINER_SIM_THEME=1 ./sim
+command -v python3 >/dev/null 2>&1 && python3 ../../tools/theme_keys.py --check
+# The Workshop (Kerosene 0.13.5): a kerosene.gg made by Kerosene's publish tool (Node 18+), two sessions on one folder.
+if command -v node >/dev/null 2>&1; then
+  ws_fixture=$(mktemp -d)
+  node workshop_fixture.mjs "$ws_fixture"
+  fresh run_ws;     COOKIETRAINER_SIM_ROOT="$PWD/run_ws/" COOKIETRAINER_SIM_WORKSHOP_FIXTURE="$ws_fixture" COOKIETRAINER_SIM_WORKSHOP=1 ./sim
+                    COOKIETRAINER_SIM_ROOT="$PWD/run_ws/" COOKIETRAINER_SIM_WORKSHOP_FIXTURE="$ws_fixture" COOKIETRAINER_SIM_WORKSHOP=2 ./sim
+  rm -rf "$ws_fixture"
+  node ../../tools/workshop/test.mjs
+else
+  echo "the Workshop run needs Node 18+: skipped"
+fi

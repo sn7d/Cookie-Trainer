@@ -27,6 +27,7 @@ tests/sim/run_ammo/
 tests/sim/run_ejection/
 tests/sim/run_wine/
 tests/sim/sim
+tests/sim/lib*.so
 *.obj
 *.pdb
 *.ilk
@@ -80,3 +81,6 @@ tests/sim/run_wfix/
 tests/sim/run_vpic/
 tests/sim/sim_ground
 tests/sim/run_favimport/
+tests/sim/run_api13/
+tests/sim/run_theme/
+tests/sim/run_ws/

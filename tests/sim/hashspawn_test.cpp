@@ -125,10 +125,7 @@ void hashTest(int phase, void (*frames)(int)) {
     check(testFoundKind() == kAuto && testResults() == 0 && !testFoundWhy().empty(), "a name that matches nothing says so");
 
     printf("== Spawn by Hash: the menu\n");
-    const int spawner = ui::get(0).items[row(0, "Spawner")].target;
-    ui::push(spawner);
-    frames(3);
-    check(row(spawner, "Spawn by Hash") >= 0, "Spawner > Spawn by Hash");
+    check(row(0, "Spawn by Hash") >= 0, "Main Menu > Spawn by Hash");  // Cookie Trainer: on the main menu, no Spawner page
     const int page = buildMenu();
     ui::push(page);
     testSet("", kAuto);

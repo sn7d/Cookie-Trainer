@@ -29,6 +29,10 @@
 //   favorites.cpp  Favorites: your own rows and pages of the menu (0.13.0; on the menu engine only)
 //   search.cpp     Search All: the whole menu and things by name, as you type (0.13.0; on the menu engine only)
 //   weatherfix.cpp Fix Game Weather: the game's own weather on 1.0.2.1 unstuck (0.13.0)
+//   workshop.cpp   The Workshop (0.13.5): themes and addons from kerosene.gg (net.cpp, wcrypto.cpp, json.cpp; workshop.h)
+//   hud.cpp        HUD widgets (0.13.5): what addons draw on the screen (addon API 1.3), placed in Menu Settings > HUD Widgets
+//   pixtex.cpp     pictures from pixels on any ViceHook (0.13.5): from memory, or through PNG files createTexture loads
+//   input.cpp      addons' hotkeys and input (0.13.5, addon API 1.3): Menu Settings > Hotkeys > Addon Hotkeys, keys, pad, mouse
 //   settings.cpp   Menu settings, diagnostics, about
 //   main.cpp       DllMain, the two script fibers, the frame loop
 #pragma once
@@ -652,21 +656,30 @@ namespace settingsm {
 int buildMenu();
 void load();
 void save();
-void rebindHotkey(ui::Hotkey h);        // press the new key for h (Esc: no key; Backspace cancels), as in Settings > Hotkeys
+void rebindHotkey(ui::Hotkey h);        // press the new key for h (Esc: no key; Backspace cancels), as in Menu Settings > Hotkeys
 std::string hotkeyValue(ui::Hotkey h);  // "End", "F4 (auto) / RB+Left", "- / LB+Down", "-" (none)
 void clearHotkey(ui::Hotkey h);         // its key back to automatic, no pad combo (Right on a hotkey row)
 // 0.13.0: a feature's own hotkey row on its page ("Noclip Hotkey"): Enter picks the key or pad combo, Right clears it,
-// its value the key in effect; the same hotkey as on Settings > Hotkeys.
+// its value the key in effect; the same hotkey as on Menu Settings > Hotkeys.
 void hotkeyRow(ui::Menu& m, ui::Hotkey h, const char* label);
 // A key or pad combo a hotkey has, or ViceHook's reload or console key: who names it. For Key Bindings.
 bool hotkeyUses(int vk, std::string* who);
 bool hotkeyUsesPad(int combo, std::string* who);
 }  // namespace settingsm
+// ============================================================================================
+//  Theme Studio (studio.cpp, 0.13.5): Menu Settings > Theme Studio. Your own copy of a theme, changed live from
+//  the menu and kept in its own folder (themes\<name>\theme.ini), every key the themes have, Undo and Redo.
+// ============================================================================================
+namespace studio {
+int buildMenu();          // its pages (Settings builds them); the Theme Studio page's id
+void tick(double now);    // UI fiber, every frame (ui::tick): saving a second after the last change, Ctrl+Z / Ctrl+Y
+void flush();             // writes a change still waiting (Unload Cookie Trainer)
+}  // namespace studio
 // Key Bindings (keybinds.cpp, 0.11.0; Gamen0ut's #109): any key, a combination such as Alt+E, or two pad buttons run a
 // menu row with the menu closed. UI fiber.
 namespace keybinds {
 void load();
-int buildMenu();          // Settings > Key Bindings
+int buildMenu();          // Menu Settings > Key Bindings
 void tick(double now);    // after ui::tick: this frame's keys and pad
 // A binding has this key (with these modifiers; -1: with any) or this pad combo: who names it ("Alt+E runs God Mode").
 // For the hotkeys and ViceHook's reload key, which can't share a key with a binding.
@@ -697,7 +710,7 @@ void snapshotDefaults();  // after the menus are built: every static row's value
 void changed();           // a row changed in the menu (ui.cpp): write soon
 void eachKey(const std::function<void(const std::string&)>& fn);  // every saveable row's key (built pages): for checks
 void pageBuilt(int id);   // a dynamic page built its rows (ui.cpp): the first build gives their defaults
-void forget();            // Settings > Forget Remembered Options
+void forget();            // Menu Settings > Forget Remembered Options
 int count();              // remembered options in settings.ini
 void tick(double now);
 }  // namespace remember
@@ -945,7 +958,7 @@ std::string list(const std::vector<uint32_t>& categories);
 // Restore Character (Failsafe) (failsafe.cpp, 0.12.0; #149, discussion #140, #101): a restore point per lead, taken when
 // a session starts and before its first change, only from a whole look (a head and a body), kept in restore_point.ini;
 // and a restore from it that works when the character is invisible and nothing else brings them back.
-// Reset Cookie Trainer (reset.cpp, 0.12.0, issue #101 by tomycrosound): Settings > Reset Cookie Trainer: every setting back to its
+// Reset Cookie Trainer (reset.cpp, 0.12.0, issue #101 by tomycrosound): Menu Settings > Reset Cookie Trainer: every setting back to its
 // default (the settings files moved to CookieTrainer\backup, Cookie Trainer reloaded) and Jason and Lucia back as they were.
 namespace resetkero {
 int buildMenu();
@@ -1017,6 +1030,8 @@ struct Module {
     KeroseneAddonShutdownFn shutdown;  // may be null
     uint64_t base;                     // module base address: one addon per module
     std::string file;
+    const KeroseneAddonManifestV1* manifest = nullptr;  // (API 1.3) its static manifest, if it exports one
+    const char (*reqs)[KEROSENE_MAX_REQUIRE] = nullptr;  // (API 1.3) its KEROSENE_ADDON_REQUIRES lines, if it exports them
 };
 int buildMenu();                         // the Addons page
 int settingsMenu();                      // Menu Settings > Addon Settings (after buildMenu)
@@ -1024,6 +1039,8 @@ int known();                             // addons Cookie Trainer knows of (load
 bool load(const Module& m);              // UI fiber: info, then init; false if the addon was rejected
 void tick(double now, float dt);         // UI fiber, every frame: the addons' tick functions
 void reap(const std::vector<uint64_t>& present);  // addons whose module is no longer loaded are switched off
+void scanBegin();                        // (API 1.3) the module scan starts: addons it finds start together at its end
+void scanEnd();                          // ... it ended: they start, what they require first (dependencies)
 #ifdef _WIN32
 void found(HMODULE m, const std::wstring& path);  // the module scan: loads m if it exports kerosene_addon_init
 #endif
@@ -1036,6 +1053,16 @@ void event(uint32_t type);                                       // an event wit
 void teleported(Vector3 at, bool water);                         // any fiber
 void readSettings(const util::Ini& ini);   // settings.ini: addons_enabled, addon_job_cap, addon_disabled
 void writeSettings(util::Ini& ini);
+// The Workshop (0.13.5): the addons Cookie Trainer knows (running, switched off or failed; not one whose file is gone).
+struct Loaded {
+    std::string id, name, version, file;
+    bool running = false;
+};
+std::vector<Loaded> loaded();
+void switchOff(const std::string& id, const std::string& why);  // a version taken off the Workshop: off, and saved as off
+void forgetSwitch(const std::string& id);                       // a fresh Workshop install starts switched on
+void stopForRemoval(const std::string& id);                     // its shutdown runs and it stops (not saved as off)
+void updateReady(const std::string& id, const std::string& version);  // KEROSENE_EVENT_ADDON_UPDATE_READY
 }  // namespace addons
 // One Cookie Trainer per game (instance.cpp): copies of Cookie Trainer in the same game elect one that runs; the others wait.
 namespace instance {
@@ -1081,3 +1108,113 @@ bool lastTimedOut();
 size_t pendingLate();
 void tickLate(double now);
 }
+// ============================================================================================
+//  HUD widgets (hud.cpp, 0.13.5): what addons draw on the screen (addon API 1.3), each in a box the player places in
+//  Menu Settings > HUD Widgets. owner is the addon's record (addons.cpp); every call is on the UI fiber.
+// ============================================================================================
+namespace hud {
+using Handle = uint32_t;
+struct Desc {
+    std::string id, name, desc;
+    float w = 100, h = 100;   // units: 1 = a pixel of a 1080-pixel-tall window at 100%
+    int anchor = 0;           // KEROSENE_ANCHOR_*
+    float x = 0, y = 0;       // offset from the anchor, units
+    float scale = 1, hz = 0;  // first size; draws a second (0: every frame)
+    uint32_t flags = 0;       // KEROSENE_HUD_*
+};
+// Calls the addon's draw function for one frame; false if it faulted (its drawing is dropped).
+using DrawFn = std::function<bool(const KeroHudFrameV1&)>;
+Handle create(void* owner, const std::string& ownerId, const std::string& ownerName, const Desc& d, DrawFn draw);  // 0: the id is taken
+bool remove(void* owner, Handle h);
+void removeAll(void* owner);          // the addon stopped: its widgets, pictures and fonts go
+int count(void* owner);
+bool setVisible(void* owner, Handle h, bool visible);
+bool setSize(void* owner, Handle h, float w, float hgt);
+bool redraw(void* owner, Handle h);
+bool info(void* owner, Handle h, KeroHudInfoV1* out);
+// Drawing, in units: only while one of owner's widgets draws (recording(owner)); elsewhere they do nothing.
+bool recording(void* owner);
+void rect(float x, float y, float w, float h, uint32_t color);
+void boxStyled(float x, float y, float w, float h, const KeroBoxStyleV1* style);
+void line(float x0, float y0, float x1, float y1, float width, uint32_t color);
+void lines(const float* xy, uint32_t n, float width, uint32_t color, bool closed);
+void poly(const float* xy, uint32_t n, uint32_t color);
+void circle(float cx, float cy, float r, float width, uint32_t color);
+void arc(float cx, float cy, float r, float width, float startDeg, float endDeg, uint32_t color);
+void textSimple(float x, float y, const char* utf8, float size, uint32_t color, uint32_t flags);
+void textStyled(float x, float y, const char* utf8, const KeroTextStyleV1* style);
+float measure(const char* utf8, const KeroTextStyleV1* style, float* outHeight);  // anywhere
+void image(uint32_t tex, float x, float y, float w, float h, float opacity, uint32_t glow);  // glow 0: a plain picture
+void clipBegin(float x, float y, float w, float h, float radius);
+void clipEnd();
+bool worldToUnits(const float xyz[3], float out[2]);
+// Pictures and fonts (handles from 1; fonts from 256), owned by the addon that made them.
+uint32_t textureLoad(void* owner, const std::wstring& path);
+uint32_t textureCreate(void* owner, uint32_t w, uint32_t h, const uint32_t* rgba);
+int textureUpdate(void* owner, uint32_t tex, uint32_t w, uint32_t h, const uint32_t* rgba);
+int textureSize(void* owner, uint32_t tex, uint32_t out[2]);
+int textureRelease(void* owner, uint32_t tex);
+int textureCount(void* owner);
+uint32_t fontLoad(void* owner, const std::wstring& dir);
+void draw(double now);               // every frame, before the menu: each widget drawn (when due) and shown
+int buildMenu();                     // Menu Settings > HUD Widgets
+int menu();
+void readSettings(const util::Ini& ini);  // hud_enabled, hud_scale, hud_widget.<addon>.<widget>
+void writeSettings(util::Ini& ini);
+std::vector<std::string> testDrawn();  // the simulator: "<addon>/<widget>" of each widget on screen
+int pointIn(void* owner, Handle h, float fx, float fy, float* ux, float* uy);  // 1 in it, 0 not, -1 not shown, -2 not owner's
+}  // namespace hud
+
+// pixtex.cpp (0.13.5): a picture from pixels in memory (premultiplied BGRA, 0xAARRGGBB) on any ViceHook: its
+// createTextureFromPixels where it has one, else a PNG file in CookieTrainer\cache\pictures loaded with createTexture.
+// update may hand back another id (the picture's other file): use the one it returns. -1 on failure.
+namespace pixtex {
+bool fromMemory();  // ViceHook takes the pixels itself
+int create(const uint32_t* bgra, int w, int h);
+int update(int id, const uint32_t* bgra, int w, int h);
+}  // namespace pixtex
+
+// input.cpp (0.13.5, addon API 1.3): addons' hotkeys (register_hotkey), listed and rebound in Menu Settings > Hotkeys >
+// Addon Hotkeys and kept in settings.ini (addon_hotkey.<addon>.<id>), and the input addons read and keep from the game.
+namespace input {
+struct HotkeyDesc {
+    std::string id, name, desc;
+    int key = 0, mods = 0, pad = 0;
+    uint32_t flags = 0;
+};
+using HotkeyFn = std::function<void(uint32_t hotkey, uint32_t event)>;  // KEROSENE_HOTKEY_DOWN / UP / REPEATED
+uint32_t hotkeyAdd(void* owner, const std::string& ownerId, const std::string& ownerName, const HotkeyDesc& d, HotkeyFn fn);
+bool hotkeyRemove(void* owner, uint32_t h);
+void removeAll(void* owner);         // its hotkeys, and any input it was keeping from the game
+int hotkeyCount(void* owner);
+bool hotkeyMine(void* owner, uint32_t h);
+uint32_t hotkeyState(void* owner, uint32_t h);  // KEROSENE_INPUT_* this frame
+bool hotkeySetEnabled(void* owner, uint32_t h, bool on);
+struct HotkeyNow { int key = 0, mods = 0, pad = 0; bool enabled = true; std::string keyText, padText; };
+bool hotkeyInfo(void* owner, uint32_t h, HotkeyNow* out);
+std::string hotkeyName(uint32_t h);  // its label ("" when gone)
+std::string hotkeyHelp(uint32_t h);  // its row's help line
+void rebind(uint32_t h);             // press a key (or two pad buttons) for it: its rows in Settings and on the addon's page
+std::string valueText(uint32_t h);   // its row's value: "Ctrl+F6 / RB+Left", "-"
+void toDefault(uint32_t h);          // Right on its row: the addon's own key and combo
+// Kerosene's own hotkeys and Key Bindings ask these before taking a key or a pad combo (mods -1: with any modifiers).
+bool keyUsed(int vk, int mods, std::string* who);
+bool padUsed(int combo, std::string* who);
+int padCombos(int* out, int max);
+// Reading input (this frame) and keeping it from the game.
+uint32_t keyState(int vk);
+int modifiers();
+std::string typed();                 // starts collecting on the first call
+bool pad(KeroPadStateV1* out);
+bool mouse(KeroMouseStateV1* out);
+uint32_t capture(void* owner, uint32_t what);  // KEROSENE_CAPTURE_*: those that took
+bool blockKey(int vk);
+bool keyboardCaptured();             // an addon keeps the keyboard this frame (Key Bindings pause)
+std::string inputName(int key, int mods, int pad);
+void tick(double now);               // after the menu: this frame's input, then the hotkeys that were pressed
+int menu();                          // Menu Settings > Hotkeys > Addon Hotkeys
+void readSettings(const util::Ini& ini);
+void writeSettings(util::Ini& ini);
+}  // namespace input
+
+#include "workshop.h"  // the Workshop (0.13.5): wcrypto, json, net and workshop

@@ -6,7 +6,8 @@
 #   their SHA-256 list (update.bat needs it) and CookieAddons-<version>-addon.zip, all on this one release.
 #     The tag must match src/version.h. Every version, -alpha ones included, is published as a full release marked
 #     Latest, so it shows in the Releases box on the repository page.
-# ViceHook.dll and its larp loader (xinput1_4.dll) are built from ViceHook's larp-support branch, pinned below.
+# ViceHook.dll and its larp loader (xinput1_4.dll) are ViceHook's official release files (0x000NULL/vicehook), unchanged,
+# fetched and checked against the release's SHA-256 by update_vicehook.ps1, for the release pinned below.
 name: Build
 
 on:
@@ -22,8 +23,7 @@ permissions:
   contents: write
 
 env:
-  VICEHOOK_REPO: ACDevkit/vicehook
-  VICEHOOK_REF: 48e0e7f59c7566a8e2a926abe9a1c4c46d49e092  # larp-support at 0.13.0, 2026-12-17: the ViceHook Kerosene 0.13.1 ships (upstream 0.13.0 plus createTextureFromPixels / setTexturePixels)
+  VICEHOOK_TAG: v0.15.0  # the ViceHook Kerosene 0.13.5 ships (Cookie Trainer 1.5.5)
 
 jobs:
   build:
@@ -31,22 +31,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get ViceHook
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.VICEHOOK_REPO }}
-          ref: ${{ env.VICEHOOK_REF }}
-          path: vicehook-src
-
-      - name: Build ViceHook.dll and xinput1_4.dll
-        shell: cmd
+      - name: Get ViceHook (its official release)
+        shell: pwsh
         run: |
-          cmake -S vicehook-src -B vicehook-build -G "Visual Studio 17 2022" -A x64 || exit /b 1
-          cmake --build vicehook-build --config Release --target ViceHook ViceHookLoader || exit /b 1
-          if not exist build mkdir build
-          for /r vicehook-build %%F in (ViceHook.dll xinput1_4.dll) do if exist "%%F" copy /y "%%F" build\ >nul
-          if not exist build\ViceHook.dll (echo ViceHook.dll was not built & exit /b 1)
-          if not exist build\xinput1_4.dll (echo xinput1_4.dll was not built & exit /b 1)
+          ./update_vicehook.ps1 tag $env:VICEHOOK_TAG nopause
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          foreach ($f in 'build/ViceHook.dll', 'build/xinput1_4.dll') { if (-not (Test-Path $f)) { throw "$f is missing" } }
 
       - name: Build Cookie Trainer, Cookie Addons and the zips
         shell: cmd

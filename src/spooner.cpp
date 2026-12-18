@@ -1,7 +1,7 @@
 // Cookie Trainer - Spooner: place objects, vehicles and peds from a free camera, in the spirit of Menyoo's Object Spooner
 // for GTA V (0.10.3, by Kyuhl; first released as the Spooner addon, github.com/Kyuhl/spooner-kerosene).
 //
-// Spooner Mode (its hotkey: Settings > Hotkeys): a script camera you fly (WASD, mouse look), a crosshair, and a
+// Spooner Mode (its hotkey: Menu Settings > Hotkeys): a script camera you fly (WASD, mouse look), a crosshair, and a
 // box around what's under it. Left click selects an object, vehicle or ped, holding the left button drags it with the
 // camera, the wheel pushes it nearer or farther, and Shift / Alt / Ctrl with the wheel turn it. Every key used in
 // Spooner Mode can be changed (Spooner > Controls). Pages: spawn objects (objects.txt), vehicles and peds (Cookie Trainer's
@@ -383,7 +383,7 @@ void select(const Entity& e) {
 // ============================================================================================
 //  controls (Spooner > Controls; kept in settings.ini)
 // ============================================================================================
-// Every key Spooner Mode uses can be changed; Spooner Mode itself is a hotkey (Settings > Hotkeys). Mouse buttons
+// Every key Spooner Mode uses can be changed; Spooner Mode itself is a hotkey (Menu Settings > Hotkeys). Mouse buttons
 // and the wheel are fixed: left selects / drags, right deselects, the wheel does what Nearer / Farther do.
 struct KeyOpt { int vk; std::string name; };
 std::vector<KeyOpt> g_keyOpts;
@@ -1746,8 +1746,8 @@ void drawBrowser() {
     const ui::PanelLook& L = ui::panelLook();
     const uint32_t acc = ui::accent(), acc2 = ui::accent2();
     auto withA = [](uint32_t c, uint32_t a) { return (c & 0xFFFFFF00u) | (a & 0xFF); };
-    const float x = ui::settings.x, w = std::max(ui::settings.width, 0.235f);
-    float y = ui::settings.y;
+    const float x = ui::menuX(), w = std::max(ui::menuWidth(), 0.235f);
+    float y = ui::menuY();
     const int n = int(b.rows.size());
 
     // Where the next one goes: a marker at the crosshair's spot.
@@ -2151,7 +2151,7 @@ void buildDb(ui::Menu& m) {
 }
 
 void buildControls(ui::Menu& m) {
-    m.info("Spooner Mode On / Off", "A hotkey: change it in Settings > Hotkeys.", [] { return modeKey(); });
+    m.info("Spooner Mode On / Off", "A hotkey: change it in Menu Settings > Hotkeys.", [] { return modeKey(); });
     m.info("Mouse", "Fixed: left click selects (hold to drag), right click deselects, the wheel does Nearer / Farther.",
            [] { return std::string("left, right, wheel"); });
     // 0.12.0: the pad's buttons are fixed (every pad Cookie Trainer reads; the game gets none of it in Spooner Mode)

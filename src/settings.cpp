@@ -8,7 +8,7 @@ extern bool g_unloaded;  // main.cpp
 namespace settingsm {
 namespace {
 std::wstring path() { return util::dataDir() + L"settings.ini"; }
-int g_waiting = -1;  // the hotkey waiting for a key press (Settings > Hotkeys), or -1
+int g_waiting = -1;  // the hotkey waiting for a key press (Menu Settings > Hotkeys), or -1
 int g_languageChoice = 0;
 
 struct NativeCheck { const char* feature; const char* name; uint64_t id; };
@@ -69,6 +69,10 @@ static void bindPad(ui::Hotkey h, int combo) {
         util::notify("%s: change that key binding first", who.c_str());
         return ui::refresh();
     }
+    if (input::padUsed(combo, &who)) {  // an addon's hotkey (0.13.5)
+        util::notify("%s: change that one first (Addon Hotkeys)", who.c_str());
+        return ui::refresh();
+    }
     ui::settings.pads[int(h)] = combo;
     save();
     if (combo & (0x0001 | 0x0002 | 0x0004 | 0x0008 | 0x1000 | 0x2000)) {
@@ -111,6 +115,10 @@ static void rebindReload(int vk) {
         }
         if (keybinds::keyUsed(vk, -1, &who)) {
             util::notify("%s: change that key binding first", who.c_str());
+            return ui::refresh();
+        }
+        if (input::keyUsed(vk, -1, &who)) {  // an addon's hotkey (0.13.5)
+            util::notify("%s: change that one first (Addon Hotkeys)", who.c_str());
             return ui::refresh();
         }
     }
@@ -160,6 +168,10 @@ void rebindHotkey(ui::Hotkey h) {
             util::notify("%s: change that key binding first", who.c_str());
             return ui::refresh();
         }
+        if (input::keyUsed(vk, -1, &who)) {  // an addon's hotkey, with any modifiers (0.13.5)
+            util::notify("%s: change that one first (Addon Hotkeys)", who.c_str());
+            return ui::refresh();
+        }
         // A key you picked for another hotkey: change that one first. One an automatic hotkey has: that one moves to a
         // spare key.
         int moved = -1;
@@ -204,7 +216,7 @@ void clearHotkey(ui::Hotkey h) {
     if (h == ui::Hotkey::ReloadPlugins && ui::vhKeysChangeable() && ui::vhKey(1) != VK_INSERT) {
         // ViceHook's key back to Insert, unless a hotkey or a key binding has Insert now.
         std::string who;
-        bool taken = keybinds::keyUsed(VK_INSERT, -1, &who);
+        bool taken = keybinds::keyUsed(VK_INSERT, -1, &who) || input::keyUsed(VK_INSERT, -1, &who);
         for (int j = 0; j < int(ui::Hotkey::Count) && !taken; ++j)
             if (j != int(h) && ui::hotkey(ui::Hotkey(j)) == VK_INSERT)
                 taken = true, who = util::fmt("Insert is the %s hotkey", i18n::tr(ui::hotkeyLabel(ui::Hotkey(j))).c_str());
@@ -275,7 +287,10 @@ void load() {
     // Kept as snow2, so a settings.ini that saved snow=1 under the old default doesn't turn it back on; switching it on
     // in Menu Settings keeps it on.
     s.snow = ini.geti("snow2", s.snow) != 0;
+    s.themeAnimations = ini.geti("theme_animations", s.themeAnimations ? 1 : 0) != 0;  // 0.13.5
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
+    s.menuSounds = ini.geti("menu_sounds", s.menuSounds) != 0;
+    s.menuSoundVolume = std::max(0, std::min(100, ini.geti("menu_sound_volume", s.menuSoundVolume)));
     s.warnings = ini.geti("warning_notifications", s.warnings) != 0;  // 0.13.1
     s.pictures = ini.geti("picture_previews", s.pictures) != 0;
     s.padWindow = std::clamp(ini.geti("pad_combo_window", s.padWindow), 0, 400);
@@ -328,6 +343,9 @@ void load() {
         util::toast("%s: %s is %s, so it's %s now", i18n::tr(ui::hotkeyLabel(h)).c_str(), was.c_str(), i18n::tr(who).c_str(), ui::keyName(ui::hotkey(h)).c_str());
     }
     addons::readSettings(ini);
+    workshop::readSettings(ini);  // 0.13.5
+    hud::readSettings(ini);       // 0.13.5: HUD widgets
+    input::readSettings(ini);     // 0.13.5: addons' hotkeys
     // Clean recording mode always starts off, so a fresh game never hides the menu's notifications.
 }
 
@@ -344,7 +362,10 @@ void save() {
     ini.set("theme_file", ui::themeFile(s.accent));
     ini.seti("show_logo", s.showLogo);
     ini.seti("snow2", s.snow);
+    ini.seti("theme_animations", s.themeAnimations);
     ini.seti("show_hints", s.showHints);
+    ini.seti("menu_sounds", s.menuSounds);
+    ini.seti("menu_sound_volume", s.menuSoundVolume);
     ini.seti("warning_notifications", s.warnings);
     ini.seti("picture_previews", s.pictures);
     ini.seti("pad_combo_window", s.padWindow);
@@ -362,6 +383,9 @@ void save() {
         ini.set(padIniKey(ui::Hotkey(i)).c_str(), s.pads[i] ? ui::padComboName(s.pads[i], true) : std::string(i ? "none" : "auto"));
     }
     addons::writeSettings(ini);
+    workshop::writeSettings(ini);  // 0.13.5
+    hud::writeSettings(ini);       // 0.13.5
+    input::writeSettings(ini);     // 0.13.5: addons' hotkeys
     ini.saveSoon(path(), "# Cookie Trainer settings (written by the menu; safe to edit while the game is closed)\n"
                          "# Hotkeys (menu_key, clean_key, ghost_key, noclip_key, first_person_key, waypoint_key, undo_teleport_key,\n"
                          "# auto_drive_key, vehicle_jump_key, restore_character_key, spooner_key, search_key, favorites_key,\n"
@@ -413,6 +437,9 @@ int buildMenu() {
               "receipt), Tabloid (a gossip magazine), Trainer Facts (a nutrition label), Highway (a road sign) and Case "
               "File (a police file). The classic ones are dark with a neon colour; Christmas (Limited) adds snow. "
               "Your own: drop a .ini file in CookieTrainer\\themes and it's listed here (see themes\\README.txt).", persist)
+        .link("Theme Studio", studio::buildMenu(), "Make your own theme, right here: copy the one you're wearing, then "
+              "change any color, font, picture, sound, corner or size, and see it at once. Saved as you go, with Undo.")
+        .markNew("0.13.5")
         .action("Reload Themes", "Re-scan CookieTrainer\\themes for theme files (also done every time the menu opens).", [] {
             int n = ui::reloadThemes();
             util::notify("%d custom theme%s found", n, n == 1 ? "" : "s");
@@ -424,6 +451,9 @@ int buildMenu() {
         .val([] { return util::fmt("%d options", keep::count()); })
         .toggle("Show Logo Banner", &s.showLogo, "The Cookie Trainer banner (CookieTrainer\\banner.png) in the header, or the drawn wordmark.", persist)
         .toggle("Snow", &s.snow, "Falling snow in the banner on the Christmas theme (and custom themes with snow=1). Off: the menu is completely still while you aren't moving through it.", persist)
+        .toggle("Theme Animations", &s.themeAnimations, "A theme's particles (snow, rain, sparks, bubbles, stars, confetti) "
+                "and its animated pictures (GIFs). Off: none of them move, so the menu stays still.", persist)
+        .markNew("0.13.5")
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
         .toggle("Pricedown Headings", &s.pricedown, "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.", persist)
         .toggle("Warning & Error Notifications", &s.warnings, "Notifications that say why something didn't work or what to "
@@ -435,6 +465,11 @@ int buildMenu() {
             util::notify("Language saved: %s. Reload Cookie Trainer to apply it.", ui::settings.language.c_str());
         })
         .real("Text Vertical Nudge", &s.textNudge, -0.30f, 0.30f, 0.02f, "%+.2f", "Raise or lower text inside its rows if it sits off-centre on your setup.", persist)
+        .toggle("Menu Sounds", &s.menuSounds, "The sounds of a theme that has them, as you move, select, go back, switch "
+                "and open or close the menu. Cookie Trainer's own themes have none.", persist)
+        .markNew("0.13.5")
+        .integer("Menu Sounds Volume", &s.menuSoundVolume, 0, 100, 5, "%d%%", "How loud a theme's sounds play.", persist)
+        .markNew("0.13.5")
         .toggle("Experimental Options", &s.experimental,
                 "EXP options are built on natives whose GTA VI arguments aren't confirmed in game yet. Off: they're locked.", persist)
         .toggle("Clean Recording Mode", &s.cleanMode,
@@ -468,11 +503,17 @@ int buildMenu() {
                 "favorites, search, and picking a theme.", [] { tour::show(); })
         .link("Hotkeys", keysM, "The keys and pad combos for the menu, clean recording, Ghost Observer, Noclip, First Person, "
               "the teleports, Vehicle Jump and ViceHook's Reload Plugins. Press one, then the new key or two pad buttons.")
+        .link("HUD Widgets", hud::menu(), "What addons draw on the screen (speedometers, minimaps, custom HUDs): show or "
+              "hide each one, move it, resize it, fade it, or hide them all.")
+        .markNew("0.13.5")
         .link("Key Bindings", bindM, "Any key, a combination such as Alt+E, or two pad buttons run any row of the menu with "
               "the menu closed: Speed Boost, God Mode, a list's next option, a page to open. Add Binding, go to the row, "
               "press Enter, then the key.")
         .markNew("1.3.0")
         .link("Addon Settings", addons::settingsMenu(), "Switch addons on and off, rescan for new ones, their limits.")
+        .link("Workshop", workshop::settingsMenu(), "Themes and addons from kerosene.gg: on or off, automatic updates, "
+              "the picture cache.")
+        .markNew("0.13.5")
         .link("Diagnostics", diag, "What this game build supports, checked live.")
         .action("Reload Data Files", "Re-read vehicles.txt, peds.txt, bookmarks.txt and locations.txt from the CookieTrainer folder.", [] {
             models::load();
@@ -526,6 +567,7 @@ int buildMenu() {
             aimassist::off();
             bodyshape::off();
             addons::shutdown();
+            studio::flush();
             ui::close();
             g_unloaded = true;
             util::notify("Cookie Trainer unloaded");
@@ -538,7 +580,7 @@ int buildMenu() {
         .link("About", about, "Version, credits and licences.");
 
     // Hotkeys: press a row, then the new key (Esc: no key; Backspace cancels). Two hotkeys can't share a key.
-    // 0.12.1 (Maksim1235678901's #172): built once, here, instead of each time it opens. Its NEW dot (on Settings > Hotkeys)
+    // 0.12.1 (Maksim1235678901's #172): built once, here, instead of each time it opens. Its NEW dot (on Menu Settings > Hotkeys)
     // then comes from its rows and what you've seen of them; it used to come from a version stamped on the page while it
     // wasn't built yet ("0.11.0"), so the dot came back at every start once you had seen every row (0.11.x), and showed
     // nothing for the 0.12.0 row (Spooner Mode). Nothing on it needs rebuilding: every value is read when it's drawn.
@@ -588,6 +630,12 @@ int buildMenu() {
             if (h == ui::Hotkey::Spooner) m.markNew("0.12.0");  // Kyuhl's #106
             if (h == ui::Hotkey::Search || h == ui::Hotkey::Favorites || h == ui::Hotkey::FavoriteRow) m.markNew("0.13.0");
         }
+        // 0.13.5: addons' own hotkeys (addon API 1.3, register_hotkey), on a page of their own: they come and go with
+        // their addons
+        m.link("Addon Hotkeys", input::menu(), "Hotkeys your addons add: change, clear or reset each one here (or on "
+               "the addon's own page, if it shows one). Two can't share a key or a pad combo, nor one with Cookie Trainer's "
+               "hotkeys or Key Bindings.")
+            .markNew("0.13.5");
         m.integer("Pad Combo Window", &ui::settings.padWindow, 0, 400, 10, "%d ms",
                   "How close together a pad combo's two buttons must be pressed. Until then neither reaches the "
                   "game, so RB + Left won't take cover. 0: the game gets every button at once.", [] { save(); })
@@ -793,6 +841,14 @@ int buildMenu() {
               "(#258, with mokkamokacaffe and jcnnik), t0et0e (#251, with GuitarFreak027 and thumpnail). Keys Windows reads as held: "
               "rxsvid (#252), moyun157 (#260, with xrnrvn), P1nkz (#3). Kerosene issues.")
         .info("Fix Game Weather Lag", "The lag spikes with Fix Game Weather on: from the report of Eldrax2, Kerosene issue #255.")
+        // Kerosene 0.13.5 (Cookie Trainer 1.5.5).
+        .info("Workshop", "Kerosene's Workshop and kerosene.gg, the site its themes and addons come from: ACDevkit and the Kerosene "
+              "team (github.com/ACDevkit/Kerosene). Every theme and addon there is its maker's own.")
+        .info("Theme Studio and Themes", "The style engine, Theme Studio, particles, GIFs, fonts and sounds in themes: Kerosene 0.13.5, "
+              "by ACDevkit and the Kerosene team.")
+        .info("Addon API 1.3", "HUD widgets, addon hotkeys and input, events, services and dependencies: Kerosene 0.13.5. The "
+              "Wallet and Bounties examples and the API Test addon are Kerosene's too.")
+        .info("ViceHook 0.15.0", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;

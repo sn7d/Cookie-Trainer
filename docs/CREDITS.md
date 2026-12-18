@@ -1,6 +1,6 @@
 # Credits
 
-Everyone who sent Cookie Trainer code, research, translations and reports. The third-party code and data Cookie Trainer uses, with
+Everyone who sent Kerosene code, research, translations and reports, all of which Cookie Trainer carries. The third-party code and data used, with
 their licences, are in the [README](../README.md#credits) and `release\THIRD-PARTY.txt`. The changelog says which release
 each one is in.
 
@@ -16,7 +16,7 @@ each one is in.
   [An0th3r](https://github.com/An0th3r) (#141, Polish),
   [selebate](https://github.com/selebate) (#29, Aim Assist),
   [herabel](https://github.com/herabel) (#42, the Linux installer and its Wine prefix search),
-  [saucecode](https://github.com/saucecode) (#118, building Cookie Trainer on Linux),
+  [saucecode](https://github.com/saucecode) (#118, building Kerosene on Linux),
   [wangziyi12939](https://github.com/wangziyi12939) (#15, CJK wrapping), [NaVAWU](https://github.com/NaVAWU) (#30, addons),
   [woxa99](https://github.com/woxa99) (#20, Vodka, Play as Nearest NPC, Saved Character Looks, Add Cash from $0),
   [Gamen0ut](https://github.com/Gamen0ut) (#54-#59, #62, #67, #70-#72, #109, #121: fuel and keys, Criminal Profile, Focus,
@@ -29,7 +29,7 @@ each one is in.
   (#107, the same idea first),
   [realKarasu](https://github.com/realKarasu) (#98, BuckMe paid in through the game's own transaction) and
   [AC-Storm-YT](https://github.com/AC-Storm-YT) (#125, the same transaction's call details; reported in #53 by
-  [fulltunn101](https://github.com/fulltunn101), with Dantasstic's report and Nihtmaere's Cookie Trainer-VN notes),
+  [fulltunn101](https://github.com/fulltunn101), with Dantasstic's report and Nihtmaere's Kerosene-VN notes),
   [codeApe-7](https://github.com/codeApe-7) (#160, max health and stamina and the reward per training level),
   [fraustiz](https://github.com/fraustiz) (#128, Full Upgrade and the part lists' method),
   [SixEyedVixen](https://github.com/SixEyedVixen) (#68, health regeneration and armour),
@@ -99,4 +99,8 @@ each one is in.
   (MIT); [oakboat/gta6master](https://github.com/oakboat/gta6master) (MIT); and the emulators' own sources (LarpCity,
   larp-amd, MiniXS, Vodka, larp-dilih, foxhound, kilo-nvidia, darner, Ocean Drive).
 
-Each finding was checked against the game exe, and Cookie Trainer's code is its own unless a line above says otherwise.
+Each finding was checked against the game exe, and Kerosene's code is its own unless a line above says otherwise.
+
+Kerosene 0.13.5 (Cookie Trainer 1.5.5): the Workshop and kerosene.gg, Theme Studio, the style engine, HUD widgets and addon
+API 1.3 are by [ACDevkit](https://github.com/ACDevkit) and the Kerosene team. Every theme and addon on the Workshop is
+its maker's own.

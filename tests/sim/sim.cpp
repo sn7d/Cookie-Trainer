@@ -430,7 +430,7 @@ static int g_aimRingPx = 0;  // aimassist.cpp: the FOV circle's dots (either col
 void drawRect(float x, float y, float w, float h, uint32_t c) { ++g_drawCount; if (c == 0x00000001u) ++g_lingerPx; if (c == 0xE1E8EF68u || c == 0x91DDC695u) ++g_aimRingPx; if (g_drawOut) fprintf(g_drawOut, "R %f %f %f %f %08x\n", x, y, w, h, c); }
 void drawText(const char* s, float x, float y, float sz, uint32_t c, int a) { ++g_drawCount; if (g_drawOut) fprintf(g_drawOut, "T %f %f %f %08x %d %s\n", x, y, sz, c, a, s); }
 int createTexture(const char* p) { std::string s(p); for (char& ch : s) if (ch == 0x5C) ch = 0x2F; FILE* f = fopen(s.c_str(), "rb"); if (!f) return -1; fclose(f); g_texPaths.push_back(s); return int(g_texPaths.size() - 1); }
-void drawImage(int t, float x, float y, float w, float h, float o) { ++g_drawCount; if (g_drawOut) fprintf(g_drawOut, "I %s %f %f %f %f %f\n", g_texPaths[size_t(t)].c_str(), x, y, w, h, o); }
+void drawImage(int t, float x, float y, float w, float h, float o) { ++g_drawCount; if (g_drawOut && t >= 0 && size_t(t) < g_texPaths.size()) fprintf(g_drawOut, "I %s %f %f %f %f %f\n", g_texPaths[size_t(t)].c_str(), x, y, w, h, o); }
 static std::vector<double> g_noteT, g_logT;
 void showNotification(const char* s) { g_notes.push_back(s); g_noteT.push_back(g_simTime); printf("    [notify] %s\n", s); }
 BOOL spawnObject(uint64_t key, Vector3 p, Object* out) {
@@ -459,7 +459,10 @@ BOOL spawnPed(uint64_t key, Vector3 p, float h, Ped* out) {
     return TRUE;
 }
 uint32_t getGameVersion() { return 1794606036u; }
-uint32_t getHookVersion() { return 0x000300; }
+static uint32_t g_simHookVersion = 0x000300;
+uint32_t getHookVersion() { return g_simHookVersion; }
+void simSetHookVersion(uint32_t v) { g_simHookVersion = v; }  // events_test.cpp, apitest_test.cpp (0.13.5)
+static bool g_simPlayerDead = false;  // IS_PED_DEAD_OR_DYING of the player (events_test.cpp)
 static std::mutex g_logMutex;  // vpreview's thread logs too (0.13.0)
 void logLine(const char* s) { std::lock_guard<std::mutex> lk(g_logMutex); g_logs.push_back(s); g_logT.push_back(g_simTime); if (getenv("COOKIETRAINER_SIM_LOG") && strstr(s, getenv("COOKIETRAINER_SIM_LOG"))) printf("    [log] %s\n", s); }
 void* getGameBase() { return nullptr; }
@@ -474,7 +477,7 @@ static void writeFloat(uint64_t ptr, float v) { memcpy((void*)ptr, &v, 4); }
 static bool g_simInAir = false;  // IS_ENTITY_IN_AIR for the player (No Ragdoll checks)
 static bool g_simJumping = false;  // IS_PED_JUMPING for the player (Super Jump)
 // Auto Drive (COOKIETRAINER_SIM_DRIVE): the player in the driver's seat of g_playerVeh, the car's speed, the waypoint.
-static bool g_simSeat = false, g_simWaypoint = true;
+static bool g_simSeat = false, g_simWaypoint = true, g_simInCar = false;
 static bool g_simOnBike = false;   // IS_PED_ON_ANY_BIKE for the player (No Vehicle Ejection, 0.12.1)
 static int g_simRiderSeat = -1;    // the seat the player is in (-1 the driver's)
 static bool g_simSeatTest = false;  // Vehicle Jump: g_simSeat says who drives (the 1.x checks always drive)
@@ -771,6 +774,8 @@ uint64_t* nativeCall() {
         if (g_simLuciaSpawns && !alive(0x8899)) { Ent e; e.kind = 0; e.model = mkey("player_story000_00"); e.x = 1500; e.y = -700; e.visible = false; W[0x8899] = e; }
     }
     else if (n == "IS_PED_IN_ANY_VEHICLE" && E(0) == 0x8888 && g_simJasonInCar) g_ret[0] = 1;
+    else if (n == "IS_PED_IN_ANY_VEHICLE" && E(0) == PLAYER && g_simInCar && alive(g_playerVeh)) g_ret[0] = 1;  // h.vehicle
+    else if (n == "IS_PED_DEAD_OR_DYING" && E(0) == PLAYER) g_ret[0] = g_simPlayerDead;
     else if (n == "_FORCE_DESPAWN_PERSCHAR" && g_simRebuild && E(0) == 0x9000 + (joaat("player_jason") & 0xFF)) { if (g_playerPed != 0x8888 && alive(0x8888)) W[0x8888].deleted = true; }
     else if (n == "_FORCE_SPAWN_PERSCHAR" && g_simRebuild && E(0) == 0x9000 + (joaat("player_jason") & 0xFF) && !alive(0x8888)) {
         Ent e; e.kind = 0; e.model = mkey("cs_jason_test"); e.x = 900; e.y = 900; W[0x8888] = e;
@@ -1384,7 +1389,7 @@ static int rememberRun(int phase) {
         CHECK(!vfuel::infinite() && countCalls("SET_ENTITY_INVINCIBLE") == 0, "nothing restored in the first second: it waits for the player to be in control");
         const double t0 = g_simTime;
         frames(360);
-        CHECK(notedSince("Restored 4 options from last time (Settings > Remember Options)", 0), "4 options restored, notified with where to change it");
+        CHECK(notedSince("Restored 4 options from last time (Menu Settings > Remember Options)", 0), "4 options restored, notified with where to change it");
         { int logged = 0; for (auto& l : g_logs) logged += l.find("remember: player.God Mode = 1") != std::string::npos; CHECK(logged == 1, "each restored option is logged"); }
         CHECK(simCalledWith("SET_ENTITY_INVINCIBLE", PLAYER, 1, t0), "God Mode is on again (its change code ran)");
         CHECK(vfuel::infinite(), "Infinite Fuel is on again");
@@ -1399,7 +1404,7 @@ static int rememberRun(int phase) {
         frames(90);
         kv = simRemembered();
         CHECK(kv.count("remember.player.God Mode") == 0 && simRememberedCount() == 3, "back at its default, it leaves settings.ini (%d left)", simRememberedCount());
-        CHECK(open("Settings") && selectRow("Forget Remembered Options", 60), "Settings > Forget Remembered Options found");
+        CHECK(open("Settings") && selectRow("Forget Remembered Options", 60), "Menu Settings > Forget Remembered Options found");
         tap(VK_RETURN); frames(90);
         kv = simRemembered();
         CHECK(simRememberedCount() == 0 && remember::count() == 0 && kv["remember_options"] == "1", "forgotten: nothing remembered, still on");
@@ -2472,10 +2477,10 @@ static int vpicRun() {
     type("baletrailer"); tap(VK_ESCAPE); frames(2);
     { const size_t before = g_pxSizes.size(); selectRow("Bale Trailer", 60); for (int i = 0; i < 50; ++i) { frames(1); std::this_thread::sleep_for(std::chrono::milliseconds(2)); }
       CHECK(g_pxSizes.size() == before, "a vehicle the game has no picture of: none made"); }
-    {   // Settings > Appearance > Picture Previews off: no card at all
+    {   // Menu Settings > Picture Previews off: no card at all
         tap(VK_ESCAPE); frames(2);
         while (ui::testCurrentTitle() != "Main Menu" && ui::testCurrentTitle() != "") { tap(VK_BACK); frames(3); }
-        CHECK(open("Settings") && open("Appearance") && selectRow("Picture Previews", 40), "Settings > Appearance > Picture Previews");
+        CHECK(open("Settings") && open("Appearance") && selectRow("Picture Previews", 40), "Menu Settings > Picture Previews");
         tap(VK_RETURN); frames(3);
         tap(VK_BACK); frames(3); tap(VK_BACK); frames(3);
         tap(VK_OEM_2); frames(2);
@@ -2775,7 +2780,7 @@ static int driveRun() {
     CHECK(open("Menu Settings") && press("Turn Everything Off"), "Menu Settings > Turn Everything Off");
     t = g_simTime - 0.2; frames(10);
     CHECK(!vautodrive::active() && countCalls("CLEAR_PED_TASKS", t) >= 1, "Turn Everything Off stops Auto Drive (the task cleared)");
-    // The new hotkeys: Teleport to Waypoint on a letter (Settings > Hotkeys), Auto Drive on its own page.
+    // The new hotkeys: Teleport to Waypoint on a letter (Menu Settings > Hotkeys), Auto Drive on its own page.
     CHECK(open("Hotkeys") && press("Teleport to Waypoint"), "Hotkeys > Teleport to Waypoint");
     tap('J'); frames(5);
     CHECK(notedSince("Teleport to Waypoint: J", 0), "bound to J (a letter)");
@@ -2863,6 +2868,8 @@ static int newRun(int phase) {
         CHECK(selectRow("Favorites", 60), "Menu Settings > Hotkeys > Favorites");
         frames(45);
         CHECK(selectRow("Add / Remove Favorite", 60), "Menu Settings > Hotkeys > Add / Remove Favorite");
+        frames(45);
+        CHECK(selectRow("Addon Hotkeys", 60), "Menu Settings > Hotkeys > Addon Hotkeys (Kerosene 0.13.5)");
         frames(45);
         CHECK(selectRow("Pad Combo Window", 60), "Menu Settings > Hotkeys > Pad Combo Window");
         frames(45);
@@ -3233,7 +3240,7 @@ static int quickRun(int phase) {
     { FILE* vf = fopen("/tmp/veh_names.txt", "r"); char buf[256];
       while (vf && fgets(buf, sizeof buf, vf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); g_vehKeys.insert(mkey(s)); }
       if (vf) fclose(vf); }
-    if (phase == 2) {  // the hotkeys, as Settings > Hotkeys writes them
+    if (phase == 2) {  // the hotkeys, as Menu Settings > Hotkeys writes them
         FILE* f = fopen((g_root + "mods/CookieTrainer/settings.ini").c_str(), "a");
         if (f) { fprintf(f, "search_key=End\nfavorites_key=Home\n"); fclose(f); }
     }
@@ -3319,7 +3326,7 @@ static int quickRun(int phase) {
         CHECK(ui::testSelectedLabel() == "Hotkeys", "\"hotkeys\": the Hotkeys page (%s)", ui::testSelectedLabel().c_str());
         tap(VK_RETURN); frames(3);
         CHECK(ui::testCurrentTitle() == "Hotkeys", "Enter on a page opens it (%s)", ui::testCurrentTitle().c_str());
-        CHECK(hasLabel(labels(), "Search All") && hasLabel(labels(), "Favorites"), "Settings > Hotkeys has Search All and Favorites");
+        CHECK(hasLabel(labels(), "Search All") && hasLabel(labels(), "Favorites"), "Menu Settings > Hotkeys has Search All and Favorites");
         back();
         CHECK(ui::testCurrentTitle() == "Search All" && ui::testSelectedLabel() == "Hotkeys", "Back: the results again");
         tap(VK_OEM_2); frames(2); chord(VK_CONTROL, 'A'); type("instant repair");
@@ -4513,6 +4520,123 @@ int simCalls(const char* name) { return countCalls(name); }
 bool simEntityExists(uint64_t id) { return alive(id); }
 uint64_t simLastEntity(int kind) { uint64_t last = 0; for (auto& [id, e] : W) if (e.kind == kind && alive(id) && id > last) last = id; return last; }
 
+
+// ------------------------------------------------------------------ 0.13.5: the Workshop (COOKIETRAINER_SIM_WORKSHOP=1, then =2; =3 the website's list)
+// The checks are in workshop_test.cpp (it includes Kerosene's own headers); here, the simulator's side of it.
+#include "workshop_harness.h"
+FILE* simDrawFile() { return g_drawOut; }
+std::string simTexturePath(int id) { return id >= 0 && size_t(id) < g_texPaths.size() ? g_texPaths[size_t(id)] : std::string(); }  // hud_test.cpp
+int simAddTexturePath(const std::string& p) { g_texPaths.push_back(p); return int(g_texPaths.size() - 1); }  // hud_test.cpp's pictures  // hud_test.cpp's overlay calls write into the frame's drawing too
+static void fillHarness(WsHarness& h);
+static int workshopRun(int phase) {
+    WsHarness h;
+    fillHarness(h);
+    if (!workshopTest(phase, h)) { printf("workshop: no fixture (COOKIETRAINER_SIM_WORKSHOP_FIXTURE): skipped\n0 passed, 0 failed\n"); return 0; }
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+// 0.13.5: the API Test addon (COOKIETRAINER_SIM_APITEST=1): apitest_test.cpp
+bool apitestTest(WsHarness& h);
+static int apitestRun() {
+    WsHarness h;
+    fillHarness(h);
+    apitestTest(h);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+// 0.13.5: services and dependencies between addons (COOKIETRAINER_SIM_SERVICES=1): services_test.cpp
+bool servicesTest(WsHarness& h);
+static int servicesRun() {
+    WsHarness h;
+    fillHarness(h);
+    servicesTest(h);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+// 0.13.5: game events and named events (COOKIETRAINER_SIM_EVENTS=1): events_test.cpp
+bool eventsTest(WsHarness& h);
+static int eventsRun() {
+    WsHarness h;
+    fillHarness(h);
+    eventsTest(h);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+// 0.13.5: addon hotkeys and input (COOKIETRAINER_SIM_INPUT=1): input_test.cpp
+bool inputTest(WsHarness& h);
+static int inputRun() {
+    WsHarness h;
+    fillHarness(h);
+    inputTest(h);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+// 0.13.5: HUD widgets (COOKIETRAINER_SIM_HUD=1): hud_test.cpp
+bool hudTest(WsHarness& h);
+bool hudFileTest(WsHarness& h);  // COOKIETRAINER_SIM_HUD=2: pictures from pixels through files
+static int hudRun() {
+    WsHarness h;
+    fillHarness(h);
+    h.shot = [](const std::string& name) { shot(name); };  // the checks read the frame's drawing
+    if (atoi(getenv("COOKIETRAINER_SIM_HUD")) == 2) hudFileTest(h);
+    else hudTest(h);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+// 0.13.5: the menu under each theme (COOKIETRAINER_SIM_THEME=1): theme_test.cpp
+bool themeTest(WsHarness& h);
+static int themeRun() {
+    WsHarness h;
+    fillHarness(h);
+    h.shot = [](const std::string& name) { shot(name); };
+    themeTest(h);
+    printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail ? 1 : 0;
+}
+static void fillHarness(WsHarness& h) {
+    h.root = g_root;
+    h.frames = [](int n) { frames(n); };
+    h.tap = [](int vk) { tap(vk); };
+    h.open = [](const std::string& l) {
+        // Cookie Trainer's Quick Tour shows on the first open: Back leaves it, as a player would.
+        if (ui::isOpen() && ui::selectedLabel() == "Welcome to Cookie Trainer") { tap(VK_BACK); frames(3); }
+        return open(l);
+    };
+    h.select = [](const std::string& l, int n) { return selectRow(l, n); };
+    h.labels = [] { return ui::testRowLabels(); };
+    h.title = [] { return ui::testCurrentTitle(); };
+    h.notes = &g_notes;
+    h.logs = &g_logs;
+    h.check = [](bool ok, const std::string& what) { CHECK(ok, "%s", what.c_str()); };
+    h.shot = [](const std::string& name) { if (getenv("COOKIETRAINER_SIM_WORKSHOP_SHOTS")) shot(name); };
+    h.key = [](int vk, bool down) { g_pending.push_back({vk, down}); };
+    h.pad = [](int buttons, int lx, int ly, int lt, int rt) {
+        simGetPadState() = reinterpret_cast<FARPROC>(&simGetPadStateFn);
+        g_simPadButtons = WORD(buttons), g_simPadLX = SHORT(lx), g_simPadLY = SHORT(ly), g_simPadLT = BYTE(lt), g_simPadRT = BYTE(rt);
+    };
+    h.blocked = [] { return g_block; };
+    h.blockedKeys = [] { std::vector<int> v = pads::g_simBlocked; pads::g_simBlocked.clear(); return v; };
+    h.padKept = [] { return pads::g_simCamKeep; };
+    h.keyFilter = [](bool on) { pads::g_simKeyFilter = on; };
+    h.vehicle = [](bool in) -> uint64_t {
+        g_simSeat = g_simInCar = in, g_simRiderSeat = -1;  // in the driver's seat
+        if (!in) return g_playerVeh = 0;
+        g_vehKeys.insert(mkey("banshee"));
+        const Ent at = playerPos();
+        return g_playerVeh = newEnt(1, mkey("banshee"), at.x + 3.f, at.y, at.z, 0.f);
+    };
+    h.playerId = [] { return uint64_t(PLAYER); };
+    h.playerDead = [](bool d) { g_simPlayerDead = d; };
+    h.wanted = [](int level) { g_simWanted = true, g_wLevel = level, g_wCrime = 0; };
+    h.playerModel = [] { return uint64_t(PLAYER_KEY); };
+    h.attach = [] {
+        Ent pl; pl.model = PLAYER_KEY; pl.x = 100; pl.y = 200; pl.z = 30; pl.h = 0.f; W[PLAYER] = pl;
+        g_pedOk.insert(PLAYER_KEY);
+        DllMain((HMODULE)0x5000, DLL_PROCESS_ATTACH, nullptr);
+        frames(400);
+    };
+}
+
 int main() {
     for (auto& n : kNDB) g_ndb[n.id] = &n;
     if (const char* phase = getenv("COOKIETRAINER_SIM_TRAINING")) {
@@ -4576,6 +4700,13 @@ int main() {
     if (getenv("COOKIETRAINER_SIM_ITEMS")) return itemsRun();
     if (getenv("COOKIETRAINER_SIM_WMODS")) return wmodsRun();
     if (getenv("COOKIETRAINER_SIM_VPIC")) return vpicRun();
+    if (const char* ws = getenv("COOKIETRAINER_SIM_WORKSHOP")) return workshopRun(atoi(ws));
+    if (getenv("COOKIETRAINER_SIM_HUD")) return hudRun();
+    if (getenv("COOKIETRAINER_SIM_THEME")) return themeRun();
+    if (getenv("COOKIETRAINER_SIM_INPUT")) return inputRun();
+    if (getenv("COOKIETRAINER_SIM_EVENTS")) return eventsRun();
+    if (getenv("COOKIETRAINER_SIM_APITEST")) return apitestRun();
+    if (getenv("COOKIETRAINER_SIM_SERVICES")) return servicesRun();
     // fake game content
     const char* vfn = getenv("COOKIETRAINER_SIM_VEH_NAMES"); FILE* vf = fopen(vfn ? vfn : "/tmp/veh_names.txt", "r"); char buf[256];
     while (fgets(buf, sizeof buf, vf)) { std::string s(buf); while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) s.pop_back(); g_vehKeys.insert(mkey(s)); }
@@ -7402,7 +7533,7 @@ int main() {
         CHECK(ini.find("spooner_freeze_placed=0") != std::string::npos && ini.find("remember.spooner") == std::string::npos && ini.find("remember.Spooner") == std::string::npos,
               "a Spooner setting goes to settings.ini as its own key, and nothing of the Spooner's pages is remembered");
         tap(VK_RETURN); frames(30);  // back on
-        // Spooner Mode from the menu closes the menu, and the hotkey is on Settings > Hotkeys
+        // Spooner Mode from the menu closes the menu, and the hotkey is on Menu Settings > Hotkeys
         CHECK(selectRow("Spooner Mode", 40), "Spooner Mode row");
         tap(VK_RETURN); frames(60);
         CHECK(spooner::active() && !ui::isOpen(), "Spooner Mode turned on from the menu closes the menu");
@@ -7552,7 +7683,11 @@ int main() {
           if (f) { while (fgets(buf, sizeof buf, f)) if (strncmp(buf, line, strlen(line)) == 0) hit = true; fclose(f); } return hit; };
       CHECK(iniHas("keep.Player>God Mode=1") && iniHas("remember_toggles=1"), "settings.ini keeps God Mode on");
       CHECK(!iniHas("keep.Movement>Noclip=") && !iniHas("keep.Player>Freeze Player="), "noclip and freeze are never kept");
-      tap(VK_RETURN); frames(2);  // God Mode off, put back before the next save
+      tap(VK_RETURN); frames(2);  // God Mode off, as if the game started without it
+      {   // the save every 2 s can land in those frames: put back what the last start left in settings.ini
+          const std::string p = g_root + "mods/CookieTrainer/settings.ini"; std::string all;
+          if (FILE* f = fopen(p.c_str(), "r")) { while (fgets(buf, sizeof buf, f)) all += strncmp(buf, "keep.Player>God Mode=", 21) == 0 ? std::string("keep.Player>God Mode=1\n") : std::string(buf); fclose(f); }
+          if (FILE* f = fopen(p.c_str(), "w")) { fputs(all.c_str(), f); fclose(f); } }
       const double t = g_simTime; const int n = keep::apply();
       CHECK(n >= 1 && loggedSince("keep: Player > God Mode = 1", t) == 1, "on the next start God Mode is switched back on (%d option%s)", n, n == 1 ? "" : "s");
       tap(VK_RETURN); frames(150);  // off again, and saved off
@@ -8588,7 +8723,7 @@ int main() {
     printf("== body shape\n");
     bodyshapeTest(g_pass, g_fail, frames);
 
-    {   // Reset Cookie Trainer (0.12.0, issue #101 by tomycrosound): Settings > Reset Cookie Trainer. This run's ViceHook can't reload
+    {   // Reset Cookie Trainer (0.12.0, issue #101 by tomycrosound): Menu Settings > Reset Cookie Trainer. This run's ViceHook can't reload
         // plugins, so the settings reset finishes at the next game start: the files are moved aside now and stay unwritten.
         printf("== reset cookietrainer\n");
         resetkero::testArmReset();
