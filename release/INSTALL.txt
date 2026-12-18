@@ -4,9 +4,10 @@ COOKIE TRAINER {VERSION}  -  Installation Guide (VIctory, foxhound, Ocean Drive,
 Cookie Trainer is a story-mode mod menu for GTA VI, Xbox Series build 1.0.2.1. It is an ASI plugin loaded by the
 ViceHook script hook and operates offline only.
 
-This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), GIMZZY's larp build, larp-amd, Nerr or
-Vodka, use CookieTrainer-{VERSION}-larp.zip, which ships its own loader and guide. MiniXS (a fork of larp) works with
-this package too: run  install.bat minixs  (it installs into %LOCALAPPDATA%\larp\mods). Under MiniXS the menu is on F4.
+This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), GIMZZY's larp build, larp-amd,
+larp-more-better, Nerr, Vodka, vodka-rdna, bandaid or SHADDER, use CookieTrainer-{VERSION}-larp.zip, which ships its own
+loader and guide. MiniXS (a fork of larp) works with this package too: run  install.bat minixs  (it installs into
+%LOCALAPPDATA%\larp\mods). Under MiniXS the menu is on F4.
 On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.sh  (see 4a. LINUX below).
 
 
@@ -23,7 +24,7 @@ On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.
 
    install.bat                    Automated installer (plain batch script; review it in any text editor).
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 7).
-   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.10.1).
+   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.13.0).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.

@@ -276,6 +276,7 @@ void load() {
     // in Menu Settings keeps it on.
     s.snow = ini.geti("snow2", s.snow) != 0;
     s.showHints = ini.geti("show_hints", s.showHints) != 0;
+    s.warnings = ini.geti("warning_notifications", s.warnings) != 0;  // 0.13.1
     s.pictures = ini.geti("picture_previews", s.pictures) != 0;
     s.padWindow = std::clamp(ini.geti("pad_combo_window", s.padWindow), 0, 400);
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
@@ -344,6 +345,7 @@ void save() {
     ini.seti("show_logo", s.showLogo);
     ini.seti("snow2", s.snow);
     ini.seti("show_hints", s.showHints);
+    ini.seti("warning_notifications", s.warnings);
     ini.seti("picture_previews", s.pictures);
     ini.seti("pad_combo_window", s.padWindow);
     ini.seti("pricedown_headings", s.pricedown);
@@ -368,9 +370,11 @@ void save() {
                          "# Page Up, Page Down, Delete, Insert (once ViceHook's plugin reload has another key), Num 9, Num *, Num /,\n"
                          "# Num -, Num +, Num ., Scroll Lock, Pause, ; ' , . / [ ] =, none (no key; not for menu_key),\n"
                          "# or auto (F7/F8/F9/F11/F5; F6/F10/F9/F11/F5 under darner;\n"
-                         "# F4/F3/F1/F11/F12 under larp; F5/F8/Home/F11/F12 under Nerr; F4/F2/Home/F11/End under MiniXS;\n"
-                         "# F4/F3/F2/F11/F12 under Vodka). Not the emulator's own keys: darner F1-F3/F7/F8, larp F2/F5-F10,\n"
-                         "# Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F5-F10.\n"
+                         "# F4/F3/F1/F11/F12 under larp (End for First Person under larp-more-better); F5/F8/Home/F11/F12 under\n"
+                         "# Nerr; F4/F2/Home/F11/End under MiniXS;\n"
+                         "# F4/F3/F2/F11/F12 under Vodka; F4/F3/F2/Home/F12 under SHADDER). Not the emulator's own keys: darner\n"
+                         "# F1-F3/F7/F8, larp F2/F5-F10, Nerr F1-F4/F6/F7/F9/F10, MiniXS F1/F3/F5-F8/F10/F12, Vodka F5-F10,\n"
+                         "# SHADDER F5-F11.\n"
                          "# Pad combos (menu_pad, clean_pad, ...: two buttons held together): two of A B X Y LB RB LT RT LS RS\n"
                          "# View Menu Up Down Left Right, as RB+Left; none (menu_pad: auto, RB+Left). Not RB+Right (ViceMenu's).\n"
                          "# Reload Plugins: its key is ViceHook's own (ViceHook.ini beside ViceHook.dll: [keys] reload_key=Insert, or\n"
@@ -385,6 +389,7 @@ int buildMenu() {
     ui::get(id).remember = false;  // saved by settingsm::save itself
     int diag = ui::create("Diagnostics", "diagnostics");
     int about = ui::create("About", "about");
+    ui::get(about).noSearch = true;  // 0.13.1: Search All's results were landing people on About's rows
     int keysM = ui::create("Hotkeys", "hotkeys");
     const int profilesM = profiles::buildMenu();
     const int bindM = keybinds::buildMenu();  // Key Bindings (Kerosene 0.11.0: Gamen0ut, Kerosene pull request #109)
@@ -421,6 +426,9 @@ int buildMenu() {
         .toggle("Snow", &s.snow, "Falling snow in the banner on the Christmas theme (and custom themes with snow=1). Off: the menu is completely still while you aren't moving through it.", persist)
         .toggle("Footer Key Hints", &s.showHints, "Show the controls under the menu.", persist)
         .toggle("Pricedown Headings", &s.pricedown, "Page titles in the GTA Pricedown font. Off: the overlay's Segoe UI.", persist)
+        .toggle("Warning & Error Notifications", &s.warnings, "Notifications that say why something didn't work or what to "
+                "watch out for. Off: only confirmations show, and ViceHook.log keeps every message.", persist)
+        .markNew("0.13.1")
         .list("Language", &g_languageChoice, i18n::languages(), "Saved to settings.ini; reload the plugin for the new language to take effect.", [] {
             ui::settings.language = i18n::languageCode(g_languageChoice);
             save();
@@ -618,10 +626,19 @@ int buildMenu() {
             })
             .info("One Copy Check", "Only one copy of Cookie Trainer runs a game: any other copy in the mods folder waits (or, if it's Kerosene or "
                   "a copy older than Kerosene 0.9.1, is stopped and named in a notification), so nothing happens twice.", [] { return instance::status(); })
-            .info("Vehicle Models", "Accepted by the game / checked / listed.", [] {
+            .info("Spawning", "Whether the game script Cookie Trainer runs in can create vehicles, peds and objects: yes, lent (a "
+                  "script program it imports lends its own for each create, 0.13.1) or NO (spawning and model changes fail here).", [] {
+                static double at = -10;
+                static std::string text;
+                if (util::now() - at > 5) { at = util::now(); text = vspawn::status(); }
+                return text;
+            })
+            .info("Vehicle Models", "Accepted by the game / checked / listed. A model the game doesn't accept isn't in this "
+                  "game build: it can't be spawned or become (the same for everyone).", [] {
                 return util::fmt("%d / %d / %zu", models::accepted(models::VEHICLES), models::checked(models::VEHICLES), models::list(models::VEHICLES).size());
             })
-            .info("Ped Models", "Accepted by the game / checked / listed.", [] {
+            .info("Ped Models", "Accepted by the game / checked / listed. A model the game doesn't accept isn't in this game "
+                  "build: it can't be spawned or become (the same for everyone).", [] {
                 return util::fmt("%d / %d / %zu", models::accepted(models::PEDS), models::checked(models::PEDS), models::list(models::PEDS).size());
             })
             .info("Camera Rotation Units", "Learned in game from the gameplay camera.", [] { return i18n::tr(game::rotIsDegrees() ? "degrees" : "radians"); })
@@ -639,6 +656,8 @@ int buildMenu() {
         }
     };
 
+    // 0.13.1: what powers Cookie Trainer (libraries, data, research), not who helped: contributors and issue reporters are in
+    // docs/CREDITS.md and the changelog.
     ui::get(about)
         .info("Cookie Trainer", "A story-mode menu for GTA VI, built on the ViceHook SDK.", [] { return std::string("v" COOKIETRAINER_VERSION_STRING); })
         .info("Based On", "Based on Kerosene by ACDevkit (MIT): github.com/ACDevkit/Kerosene. Cookie Trainer keeps Kerosene's "
@@ -762,6 +781,18 @@ int buildMenu() {
               "by Ahmet Dedeler (MIT), with Microsoft's silicon-rans tables (MIT).")
         .info("Fix Game Weather", "Research only, no code taken: lowbit's ps5-gta6-weather, VI-Patch by ZiZc3, TaPiOn- and idarius, "
               "larp-weather-fix by sov87 and maxdoorman, and larp's weather fix.")
+        // Kerosene 0.13.1 (Cookie Trainer 1.5.1).
+        .info("Keep In Save", "Writing a look into the outfits the game keeps for the save, behind Restore, Repair Automatically and "
+              "the saves that wait: the outfit calls of D-E-N-U (github.com/D-E-N-U), Kerosene pull request #159. From the "
+              "reports of drako3333 (Kerosene issue #149) and j4n3dyn4m1t3 (Kerosene discussion #140).")
+        .info("Changing a Look", "Changing a Wear Their Look look in the Wardrobe, with the weapon wheel or in the game's wardrobe: asked "
+              "for by PizzaTimeLOL (Kerosene issue #219) and xFireFox27 (Kerosene issue #238).")
+        .info("Become Jason or Lucia", "The real character swap from the Model Changer: from the reports of Rypie109 (Kerosene issue "
+              "#177) and HACKDATESECK (Kerosene issue #187).")
+        .info("Pads in the Game's Menus", "Combos that let the game's pause menu, map and photo mode have their buttons: Paladin173 "
+              "(#258, with mokkamokacaffe and jcnnik), t0et0e (#251, with GuitarFreak027 and thumpnail). Keys Windows reads as held: "
+              "rxsvid (#252), moyun157 (#260, with xrnrvn), P1nkz (#3). Kerosene issues.")
+        .info("Fix Game Weather Lag", "The lag spikes with Fix Game Weather on: from the report of Eldrax2, Kerosene issue #255.")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;

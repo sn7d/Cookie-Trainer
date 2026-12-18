@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.5.0-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.5.1-alpha
 </p>
 
 <p align="center">
@@ -21,11 +21,11 @@
 </p>
 
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
-(CNF, GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, LarpCity, bandaid). It's offline only and never touches online play.
+(CNF, GIMZZY's build, larp-amd, larp-more-better, Nerr, Vodka, vodka-rdna, MiniXS, LarpCity, bandaid, SHADDER). It's offline only and never touches online play.
 
 **New in 1.5:** **Search All** for the whole menu as you type, **Favorites** for options, pages, cars, guns and places,
 an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No Spread / No Recoil**, and each car's own
-**picture** beside the menu. [What's new](#new-in-15).
+**picture** beside the menu. 1.5.1 keeps Jason and Lucia themselves across restarts. [What's new](#new-in-15).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -74,6 +74,11 @@ icons. The six classic colour themes are there too, and you can make your own in
 (see `themes\README.txt`).
 
 ## New in 1.5
+
+**1.5.1** brings in Kerosene 0.13.1. Jason and Lucia no longer load faceless or invisible after a restart, and a
+broken character **repairs itself**. **Wear Their Look** holds, and you can change a look's mask, hat or clothes and keep
+it. **Wear Their Clothes** puts any ped's outfit on you with no model change, **Become Jason or Lucia** is the real swap,
+spawning works at every point of the story, and controllers work in the game's pause menu again.
 
 **1.5.0** brings in Kerosene 0.13.0. **Search All** finds anything in the menu as you type, and **Favorites** keeps your
 own shortlist plus your favorite cars, peds, guns, items and places (your old favorites come along by themselves). The
@@ -125,7 +130,7 @@ no network except for `update.bat`.
 | Package | Emulators | Contents |
 |---|---|---|
 | `CookieTrainer-<version>-victory-darner.zip` | VIctory, foxhound, Ocean Drive, darner | `mods\ViceHook.dll`, `mods\CookieTrainer.asi`, `mods\CookieTrainer\` |
-| `CookieTrainer-<version>-larp.zip` | larp (CNF), GIMZZY's build, larp-amd, Nerr, Vodka, MiniXS, bandaid | the above, plus the `bin\xinput1_4.dll` proxy loader and SDL 3 for pads |
+| `CookieTrainer-<version>-larp.zip` | larp (CNF), GIMZZY's build, larp-amd, larp-more-better, Nerr, Vodka, vodka-rdna, MiniXS, bandaid, SHADDER | the above, plus the `bin\xinput1_4.dll` proxy loader and SDL 3 for pads |
 
 Download from [Releases](https://github.com/sn7d/Cookie-Trainer/releases), or build from source (see
 [Building from source](#building-from-source)).
@@ -162,7 +167,7 @@ Start the game. A notification says **"Cookie Trainer ... ready"** and names the
 |---|---|
 | VIctory, foxhound, Ocean Drive | **F7** |
 | darner | **F6** (darner uses F7 itself) |
-| larp, Vodka, MiniXS, bandaid | **F4** (larp keeps F5, F7 and F8 for itself) |
+| larp, Vodka, MiniXS, bandaid, larp-more-better, vodka-rdna, SHADDER | **F4** (larp keeps F5, F7 and F8 for itself) |
 | Nerr | **F5** (Nerr uses F1 to F4) |
 | Any, with a controller | **RB + d-pad left** (PlayStation: R1 + left). Xbox, PlayStation and Switch Pro pads all work. |
 
@@ -184,7 +189,7 @@ The bundled ViceHook draws the menu over larp's full screen; an exclusive full s
 | First Person | F5 (F12 under larp) | |
 | Clean Recording Mode | F8 (F10 under darner, F3 under larp) | |
 
-Nerr, Vodka and MiniXS have their own keys, listed in the larp zip's `INSTALL.txt`. Hotkeys can be changed in
+Nerr, Vodka, MiniXS, larp-more-better and SHADDER have their own keys, listed in the larp zip's `INSTALL.txt`. Hotkeys can be changed in
 **Menu Settings > Hotkeys** (stored in `CookieTrainer\settings.ini`), and each one can be two pad buttons instead. **Menu Settings >
 Key Bindings** puts any row of the menu on a key, a combination like Alt+E or two pad buttons. Text prompts (names,
 searches, coordinates): type, then press Enter to save or Esc to cancel.
@@ -208,7 +213,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1 and 0.13.0 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0 and 0.13.1 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -272,6 +277,12 @@ Rows can carry a badge:
   (weather research), and [king-linxi](https://github.com/king-linxi), [Lenny4250gh](https://github.com/Lenny4250gh),
   [wy2503240700-source](https://github.com/wy2503240700-source), HassanHitman88, [sshihabb007](https://github.com/sshihabb007),
   [HACKDATESECK](https://github.com/HACKDATESECK) and [manyuedefuyun](https://github.com/manyuedefuyun) (requests and reports).
+- From Kerosene 0.13.1: [D-E-N-U](https://github.com/D-E-N-U) (keeping a look in the save), and
+  [PizzaTimeLOL](https://github.com/PizzaTimeLOL), [xFireFox27](https://github.com/xFireFox27), [Rypie109](https://github.com/Rypie109),
+  [HACKDATESECK](https://github.com/HACKDATESECK), [Paladin173](https://github.com/Paladin173), mokkamokacaffe, jcnnik,
+  [t0et0e](https://github.com/t0et0e), GuitarFreak027, thumpnail, [rxsvid](https://github.com/rxsvid),
+  [moyun157](https://github.com/moyun157), xrnrvn, [P1nkz](https://github.com/P1nkz), [Eldrax2](https://github.com/Eldrax2),
+  [drako3333](https://github.com/drako3333) and [j4n3dyn4m1t3](https://github.com/j4n3dyn4m1t3) (requests and reports).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.

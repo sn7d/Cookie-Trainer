@@ -95,6 +95,7 @@ void buildIndex() {
         ui::Menu& m = ui::get(q.page);
         if (m.copies || m.noIndex) continue;  // Favorites, Search All: copies of other pages' rows; Cookie Trainer's own
                                               // left-out pages (the Quick Tour, a profile's or a garage car's page)
+        if (m.noSearch) continue;  // About: credits and versions, nothing to change (0.13.1)
         if (m.rebuild) {
             if (q.setup) continue;  // its rows depend on what a link set up: not searched (its link is)
             ui::rebuildMenu(q.page);  // as when you open it
