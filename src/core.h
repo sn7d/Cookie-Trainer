@@ -21,6 +21,7 @@
 #include <cstdio>
 #include <functional>
 #include <map>
+#include <memory>
 #include <string_view>
 #include <string>
 #include <utility>
@@ -80,6 +81,10 @@ bool writeFile(const std::wstring& path, const std::string& text);
 // The same, by a short-lived thread (0.11.1): the game's frame doesn't wait for the disk (or antivirus). Until it is
 // on disk, readLines and fileExists already see the new text, and a writeFile of the same file replaces it.
 void writeFileSoon(const std::wstring& path, const std::string& text);
+// Reset Cookie Trainer (0.12.0, #101): writes to these files are dropped for `seconds` (a text still waiting for the disk too,
+// and one being written is finished first), so a module saving its options meanwhile can't put back a file that was just
+// moved aside. Other files are written as usual.
+void holdFiles(const std::vector<std::wstring>& paths, double seconds);
 double now();                                  // seconds, high resolution
 bool openUrl(const char* url);                 // opens a web page in the default browser (one log line)
 const std::string& gameSessionId();            // this run of the game (start time and process id): the same across hot reloads
@@ -111,6 +116,16 @@ bool on();
 void add(const char* name, double ms);
 }  // namespace perflog
 
+// Linux: Wine, Proton and Gamescope (wine.cpp, 0.12.1). Nothing in it does anything on Windows.
+namespace wine {
+bool detected();                    // running under Wine or Proton (ntdll's wine_get_version)
+bool gamescope();                   // ... inside Gamescope (Steam Deck's game mode, a gamescope session)
+void startup();                     // once, after "ready": the Linux log line, Gamescope's UseTakeFocus, the Wayland tip
+void frame(double now, bool drew);  // every frame: under Gamescope, the overlay's last picture cleared (#38)
+void noteToast();                   // a notification was shown (util::notify, util::toast)
+std::string scripts(std::string s); // under Wine: update.bat and install.bat named update.sh and install.sh
+}  // namespace wine
+
 // Controllers Cookie Trainer reads itself, and keeping the menu's buttons from the game (pads.cpp).
 namespace pads {
 // PlayStation (DualShock 4, DualSense, Edge) and Switch Pro pads read from HID by Kerosene's own reader thread (USB or
@@ -120,9 +135,18 @@ bool readHid(util::Pad* io, int* family);
 int connectedFamily();  // 1 a PlayStation pad is connected, else 2 a Switch Pro, else 0
 void padSeen();         // some pad was read (the GameInput filter waits for one)
 void keepFromGame();    // this frame: the game's GameInput reading leaves out the d-pad, A and B (lapses after 0.4 s)
+// 0.12.0, this frame (Spooner Mode, the Detached Freecam, Ghost Observer, Noclip): the game gets no pad buttons, no
+// triggers and no left stick, and with rightStick no right stick either, so a frozen character doesn't walk on the spot;
+// Cookie Trainer still reads them all (util::padState). Lapses 0.4 s after the last frame it's asked for.
+void keepCameraPad(bool rightStick);
+bool cameraPadKept();   // keepCameraPad reaches the game's pad reading (its stub is in): else the game still turns its camera
+// 0.13.0, the pad combo guard (ui.cpp, every frame): the game's pad reading leaves out `hide` (XInput bits) until the
+// next call, and gets `pass` for passMs from now (a button that turned out not to be a combo, handed on). False where
+// the GameInput filter isn't in (then the game reads the buttons as before).
+bool guardPad(uint32_t hide, uint32_t pass, uint32_t passMs);
 // Cookie Trainer's one way to keep input from the game, every frame it's needed (it lapses 0.4 s after the last): ViceHook's
 // blockGameInput flags (VH_BLOCK_KEYBOARD every key, VH_BLOCK_PAD_NAV the pad's d-pad, A and B) plus kBlockMenuKeys:
-// only the keys the open menu uses (arrows, numpad 0 2 4 5 6 8, Enter, Backspace, the menu key), so WASD still walks
+// only the keys the open menu uses (arrows, numpad 0 2 4 5 6 8, Enter, Backspace, -, / and =, the menu key), so WASD still walks
 // and drives (0.10.2, from the VISE port). Every way the layer and the game read the keyboard is filtered (pads.cpp);
 // without a keyboard filter in this layer kBlockMenuKeys keeps the whole keyboard, as before.
 constexpr uint32_t kBlockMenuKeys = 0x100;
@@ -203,6 +227,24 @@ namespace ui {
 enum class Type : uint8_t { Action, Toggle, Int, Float, List, Link, Info };
 enum class Badge : uint8_t { None, Exp, NA };
 
+// A row of the menu by where it is (0.13.0: Favorites, Search All): the rows to press from the Main Menu to reach its
+// page (each a link's key, its English label), that page's name (pageName) and the row's own key (Item::key). A page
+// reached some other way (an action that opens it) has no chain: chainKnown is false and it's found by its name.
+struct RowRef {
+    std::vector<std::string> chain;
+    std::string page, key;
+    bool chainKnown = true;
+    bool operator==(const RowRef& o) const { return chainKnown == o.chainKnown && chain == o.chain && page == o.page && key == o.key; }
+};
+
+// 0.13.0: what a row stands for, when it's one thing of a list (a vehicle, a weapon, an item, a place...): its kind and an
+// id its module can find it by again. = on such a row puts the thing itself on Favorites, wherever the row is (a
+// category, Search All's results), and Favorites makes its row again with the module's own code.
+struct Thing {
+    std::string kind;  // "vehicle", "ped", "weapon", "weapon_variant", "item", "place", "animation"
+    std::string id;    // the module's own id for it (a model key, a hash, a location's id)
+};
+
 struct Item {
     Type type = Type::Action;
     std::string label, desc;
@@ -218,8 +260,7 @@ struct Item {
     Badge badge = Badge::None;
     std::function<std::string()> value;  // optional right-hand text (Action/Info/Link)
     std::string icon;    // section icon left of the label (CookieTrainer\icons\<icon>_<shade>.png), main menu rows
-    std::string favKey;  // Favorites key; empty: "<menu title>>label" (see favorites::keyOf)
-    bool noFav = false;  // can't be starred (the Favorites row itself, info rows of dynamic pages)
+    bool noFav = false;  // can't be a favorite (saved garage and profile rows, the tour's rows)
     std::function<void()> press;  // List/Int: Select on the row (a selector that's also a button), see onPress
     std::function<void()> onRight;       // optional second action, on one press of Right (woxa99, #20): Saved NPCs
     std::string rightHint;               // what it does, for the footer ("Save Here")
@@ -228,8 +269,13 @@ struct Item {
     std::string key;                     // the row's name in settings.ini (Remember Options): its English label (saveAs())
     bool remember = true;                // Remember Options keeps this row's value between sessions (noSave(): it doesn't)
     bool quiet = false;                  // Remember Options sets the value back without running fn (quietRestore())
+    bool rawOpts = false;                // a List's options are shown as written, not translated (keyNames(): key names)
     const char* newIn = nullptr;         // NEW tag (markNew()): shown while Cookie Trainer is this version, until you've seen it
     const char* rememberAs = nullptr;    // Remember Options keeps it under this page's name (rememberUnder(): a row moved off it)
+    // 0.13.0: a copy of a row that lives on another page (Favorites, Search All): where the original is. Favoriting it,
+    // binding it to a key or opening it (a link) goes by the original.
+    std::shared_ptr<const RowRef> ref;
+    std::shared_ptr<const Thing> thing;  // 0.13.0: the thing this row stands for (Menu::thing), if any
     bool adjustable() const { return type == Type::Toggle || type == Type::Int || type == Type::Float || type == Type::List; }
 };
 
@@ -240,12 +286,17 @@ struct Menu {
     std::vector<Item> items;
     std::function<void(Menu&)> rebuild;  // dynamic menus: run on enter and on ui::refresh()
     std::string filter;                  // search text for long lists
-    bool noIndex = false;                // Search Menu leaves this page out (long model lists, per-entity pages)
+    bool noIndex = false;                // Search All leaves this page out (long model lists, per-entity pages)
     bool remember = true;                // false: no row of this page is remembered (pages that save their own values)
     const char* newIn = nullptr;         // the page itself is new in this version: its links show NEW until it's opened
-    const char* newInside = nullptr;     // a dynamic page with new rows (built only when opened): its links show the dot
     std::string rememberAs;              // Remember Options keeps its rows under this page's name (a page split out of
                                          // another, 0.11.0's reorganized menu: the values saved before still come back)
+    // 0.13.0. search: the page's search text, drawn as a search field in the bar under its title (Search All).
+    // reorder: Shift+Up / Shift+Down on row `from` asks to move it one place (to `to`); true if it moved (Favorites).
+    // copies: its rows are copies of rows of other pages (Item::ref): never searched, favorited or remembered as its own.
+    const std::string* search = nullptr;
+    std::function<bool(int from, int to)> reorder;
+    bool copies = false;
 
     Menu& action(std::string label, std::string desc, std::function<void()> fn);
     Menu& toggle(std::string label, bool* v, std::string desc, std::function<void()> onChange = {});
@@ -261,17 +312,18 @@ struct Menu {
     Menu& na();                        // marks the last item unavailable (N/A badge, does nothing)
     Menu& val(std::function<std::string()> v);  // right-hand text for the last item
     Menu& icon(std::string name);               // section icon for the last item
-    Menu& fav(std::string key);                 // Favorites key for the last item (rows a page rebuilds)
-    Menu& nofav();                              // the last item can't be starred
+    Menu& nofav();                              // the last item can't be a favorite (= says so)
     Menu& onPress(std::function<void()> fn);    // List/Int: Left/Right choose, Select runs fn
     Menu& right(std::function<void()> fn, std::string hint = "Action");  // a second action for the last item, on Right
     Menu& noWrap();                              // the last item (a list) stops at its first and last option
     Menu& onEnter(std::function<void()> fn);     // the last item (a list): run fn on select, not on each change
     Menu& noSave();                              // the last item isn't remembered between sessions (Remember Options)
     Menu& quietRestore();                        // the last item comes back without its change code running (Remember Options)
+    Menu& keyNames();                            // the last List's options are key names: shown as on the key ("None" translated)
     Menu& saveAs(std::string key);               // the last item's name in settings.ini, when its label is built or translated
     Menu& markNew(const char* version);          // the last item is new in `version` ("0.11.0"): a NEW tag until it's seen
     Menu& rememberUnder(const char* page);       // the last item is remembered under that page's name (it moved off it)
+    Menu& thing(const char* kind, std::string id);  // 0.13.0: the last item stands for this thing (favorites::addKind)
 };
 
 int create(const char* title, const char* image = nullptr);
@@ -296,8 +348,43 @@ int selectedToggle();         // the selected row's switch: 1 on, 0 off, -1 not 
 // Opens the menu at a row: the pages in `path` (menu ids from the main menu down, 0 first), with the row whose label
 // is `label` selected on the last one. Nothing is run. Takes effect at the start of the next frame.
 void goTo(const std::vector<int>& path, const std::string& label);
+// A text box (a name, a search). 0.13.0: a caret you move (Left / Right, Ctrl for a word, Home / End), Delete,
+// Ctrl+Backspace / Ctrl+Delete for a word, Ctrl+A / C / X / V, and a held key repeats as in any text box. Characters
+// come from your keyboard layout (ViceHook's keyToText: Shift, AltGr), else the plain US keys. While it's open no key
+// reaches the game, Cookie Trainer's hotkeys and bindings, or another mod reading the game window's key messages, and keys
+// held when it closes (the Enter or Esc that closed it) stay kept until they're let go.
 void textInput(const std::string& prompt, const std::string& initial, std::function<void(const std::string&)> done);
 bool textInputActive();
+// 0.13.0: a text box typed into in place (Search All): the page stays in view and works while you type. onChange
+// after every change; Up / Down (and the d-pad) still move through the page; Enter (A) ends the typing and then runs
+// onEnter; Esc (B), or Backspace with nothing left to delete, ends it and runs onEnd. The page shows the text in its
+// search field (Menu::search).
+void textInputLive(const std::string& initial, std::function<void(const std::string&)> onChange, std::function<void()> onEnter,
+                   std::function<void()> onEnd);
+bool textInputLiveActive();
+void textInputStop();             // ends any text box without running its callbacks
+// Menu helpers (0.13.0, Favorites and Search All).
+int selected();                   // the selected row of the current page, -1 if none
+// 0.13.0: a picture card beside the menu for the selected row when it stands for a thing (Item::thing) of a kind
+// with a card: the module's code fills it each frame it's drawn (true: show it). tex -1: no picture (note says why);
+// loading true: the picture is on its way (the card keeps its last one a moment, no flicker). From kipavy's side card
+// (pull request #221).
+struct Card { int tex = -1; float aspect = 2.f; bool loading = false; std::string title, note; std::vector<std::string> tags; };  // title "": the row's name
+void cardFor(const char* kind, std::function<bool(const std::string& id, Card* out)> fill);
+void select(int index);           // selects that row of the current page (scrolled into view)
+bool currentRef(RowRef* out);     // where the selected row is (a copy: where its original is); false if nothing is selected
+bool currentPageRef(RowRef* out); // the page shown, as the link that opens it; false on the Main Menu or when not known
+// The page and row of a reference. Doesn't run anything: dynamic pages on the way are built, links are followed by
+// their target. *live: the row is there to use as it is, here (no link on the way sets something up first, as a
+// category does); a row behind such a link is found only when its page holds it now (false then). -1: not found.
+int findRef(const RowRef& r, int* index, bool* live, bool* setup = nullptr);  // setup: such a link is on the way
+// Goes to a row as you would through the menu, from the Main Menu: each link pressed in turn (what it sets up runs),
+// the row selected; the menu opens if it's closed. run: then does what Enter does on it. False: not found (the menu
+// stays where it got to).
+bool goToRef(const RowRef& r, bool run);
+bool runItem(Item& it);           // what Enter does on a row of the current page (a copy included)
+bool hotkeyUsesKey(int vk);       // a hotkey has this key (the menu's own keys give way to it)
+void shutdownInput();             // DllMain's detach: the game window's key messages stop coming to this DLL
 
 // Input as ViceHook reports it to plugins (keeps working while the game's input is blocked).
 void onKeyboard(DWORD key, WORD repeats, BYTE scan, BOOL ext, BOOL alt, BOOL wasDown, BOOL isUp);
@@ -325,9 +412,20 @@ float PX(float px);
 float PY(float py);
 float winAspect();  // width / height
 void rect(float x, float y, float w, float h, uint32_t rgba);
+bool takeDrew();  // whether rect or text drew anything since the last call (wine::frame)
 void text(const std::string& s, float x, float cy, float size, uint32_t rgba, int align);
 uint32_t accent();
 uint32_t accent2();
+// 0.12.0: panels drawn like the menu, in the theme in effect (the Spooner's object browser).
+struct PanelLook {
+    uint32_t titleBar, crumbBar, panel, stripe, descBg, footerBg, track, text, textSel, textDim, textMuted, sel, shadow;
+    float titleH, crumbH, rowH, padX, footerRowH, textTitle, textRow, textDesc, textSmall, textFooter;
+};
+const PanelLook& panelLook();
+float textWidth(const std::string& s, float size);                 // as wide as the overlay's font draws it
+std::string fitText(const std::string& s, float maxW, float size);  // cut with "..." to fit
+void panelHGrad(float x, float y, float w, float h, uint32_t l, uint32_t r);
+void panelVGrad(float x, float y, float w, float h, uint32_t top, uint32_t bot);
 
 struct Settings {
     float x = 0.030f, y = 0.070f, width = 0.250f;
@@ -340,12 +438,15 @@ struct Settings {
     bool cleanMode = false;     // clean recording: hide all Cookie Trainer drawing and notifications
     bool showHints = true;      // footer key hints
     bool remember = false;      // Remember Toggles: options come back after a restart (keep.cpp)
+    bool pictures = true;       // picture previews beside the menu (Kerosene 0.13.0: the vehicles' own pictures)
     bool pricedown = false;     // page titles in Pricedown (CookieTrainer\pricedown letter images); off by default
     std::string language = "en-US";  // locale file selected for the next plugin reload (Kerosene 0.10.0, xuanwoa)
     bool newTags = true;        // NEW tags on what's new in this version (Kerosene 0.11.0)
     int versionState = 0;       // the update check's answer (updates.cpp, not saved): 0 unknown, 1 up to date, 2 outdated
     int keys[16] = {};             // hotkeys by ui::Hotkey; 0: automatic (see hotkey()). Room to spare: Hotkey::Count is checked against it
     int pads[16] = {};             // their pad combos (two buttons, padCombo()); 0: none (the menu's: automatic)
+    int padWindow = 150;           // 0.13.0, ms: a combo's two buttons go down within this of each other; until then (or a
+                                   // combo) the game doesn't get them (pad_combo_window; 0: as before, no guard)
 };
 extern Settings settings;
 
@@ -363,8 +464,11 @@ extern Settings settings;
 // ReloadPlugins (0.11.0): ViceHook's plugin reload. Its key is ViceHook's own (Insert unless changed; kept in ViceHook.ini
 // beside ViceHook.dll, which a ViceHook from 0.11.0 on lets Cookie Trainer change: OptiScaler's overlay is on Insert too), its
 // pad combo Cookie Trainer's (settings.ini reload_plugins_pad).
+// Search and Favorites (0.13.0): open the menu on Search All (typing) and on Favorites; no automatic key.
 enum class Hotkey : uint8_t { Menu, CleanMode, Ghost, Noclip, FirstPerson, Waypoint, UndoTeleport, AutoDrive, VehicleJump,
-                              RestoreCharacter, ReloadPlugins, Count };
+                              RestoreCharacter, Spooner, ReloadPlugins, Search, Favorites, FavoriteRow, Count };
+// FavoriteRow (0.13.0): the menu's own key for adding the selected row to Favorites (= until you pick another; with
+// Shift, the page you're on), only while the menu is open; a pad combo can be set for it too.
 int hotkey(Hotkey h);                       // the key in effect
 int autoHotkey(Hotkey h);                   // the automatic key on this emulator
 const char* hotkeyLabel(Hotkey h);          // "Open / Close Menu"
@@ -378,6 +482,7 @@ int vhKey(int which);
 bool vhKeysChangeable();                    // this ViceHook.dll can change them (and reload on request)
 bool vhSetKey(int which, int vk);           // false: this ViceHook can't, or refused it
 bool vhReload();                            // ViceHook reloads every plugin after this frame (Cookie Trainer too); false: can't
+bool vhReloadable();                        // this ViceHook.dll can reload plugins on request (Reset Cookie Trainer)
 enum class Layer : uint8_t { Victory, Darner, Larp, Vodka };
 Layer layer();                              // the layer the game runs in, by its program's name
 bool underDarner();                         // the game runs in darner (not VIctory)
@@ -412,7 +517,8 @@ std::string pageName(int id);                 // a page's name for settings.ini:
 constexpr int kPadCaptured = 0x10000;
 constexpr int kPadLT = 0x0400, kPadRT = 0x0800;
 int padCombo(Hotkey h);                       // the combo in effect: the one you picked; the menu's is RB + d-pad left until then; 0 none
-std::string padComboName(int combo, bool forIni = false);  // "RB + Left" in the labels of the pad in use; "RB+Left" for settings.ini
+std::string padComboName(int combo, bool forIni = false);
+std::string padButtonName(int bit);           // 0.12.0: one button (XInput bit, kPadLT / kPadRT) in the labels of the pad in use  // "RB + Left" in the labels of the pad in use; "RB+Left" for settings.ini
 int padComboFromName(const std::string& s);  // padComboName's inverse (settings.ini names); 0 unless two known buttons
 bool reservedPad(int combo, std::string* who);  // a combo another mod uses (ViceMenu: RB + d-pad right)
 bool padComboHeld(int combo);                 // both buttons down now
@@ -435,24 +541,43 @@ extern const int kDefaultTheme;
 }  // namespace ui
 
 // ============================================================================================
-//  favorites: any menu row starred with Space (pad X), listed on the main menu's Favorites page.
-//  favorites.txt holds one "key|label|menu" line per star, in the order they were starred.
+//  Favorites and Search All (0.13.0): on the menu engine only
 // ============================================================================================
+// Favorites (favorites.cpp): up to kMax rows or pages of the menu, kept in settings.ini (favorite.N), on a page of
+// their own at the top of the Main Menu. A switch, number or list works right there; an action runs; a page opens.
 namespace favorites {
-struct Entry { std::string key, label, menu; };
-std::string keyOf(const ui::Menu& m, const ui::Item& it);
-bool has(const std::string& key);
-bool toggle(const ui::Menu& m, const ui::Item& it);  // returns true if it's now starred
-const std::vector<Entry>& list();
+constexpr int kMax = 50;               // rows and pages (0.13.0: 15 at first)
+constexpr int kThingMax = 200;         // things of each kind (vehicles, weapons...)
+int buildMenu();                       // the Favorites page (Main Menu links it)
 int count();
-void load();
-void remember(const ui::Menu& m, const ui::Item& it);  // keep a live copy of a starred row seen this session
-// Rows a page builds on the fly (spawn a vehicle, a ped, a location): a resolver rebuilds the row from its key.
-// "veh:<model>" -> the vehicle spawner row. Returns false when the key is unknown to it.
-void addResolver(const std::string& prefix, std::function<bool(const std::string& id, ui::Menu& into)> fn);
-int buildMenu();  // the Favorites page (built once)
-int menuId();     // its id, -1 before buildMenu()
+int thingTotal();                      // things of every kind
+// A kind of thing rows can stand for (ui::Thing): its page title, its description, and the module's own code that makes
+// the row for an id again (false: not found). Modules register theirs when they build their menus.
+void addKind(const char* kind, const char* title, const char* desc, std::function<bool(ui::Menu&, const std::string&)> row);
+bool has(const ui::RowRef& r);
+bool marked(int menu, const ui::Item& it);  // the menu marks a row that's a favorite
+void toggleSelected();                 // = on a row: adds it (a link: its page), or takes it off
+void toggleCurrentPage();              // Shift+= : the page you're on, added or taken off
+bool pageIsFavorite();                 // the page shown is on Favorites (its title shows the mark)
+void open();                           // the menu on Favorites (its hotkey)
+void tick(double now);                 // UI fiber: its hotkey
+void reload();                         // Cookie Trainer: settings.ini read again (a profile loaded)
 }  // namespace favorites
+// Search All (search.cpp): every row and page of the menu by name, and things by name (vehicles, peds, animations,
+// places) from the modules that offer them, typed into in place.
+namespace search {
+int buildMenu();
+// A module's things by name: rows (made as its own pages make them) for the text; `full` opens its own search page with
+// the text (the results' "More" row). Each is a choice of Look In.
+void addSource(const char* name, std::function<void(ui::Menu&, const std::string&)> rows,
+               std::function<void(const std::string&)> full = {}, bool inEverything = true);
+void open(bool typing);                // the menu on Search All; typing: the text box is live (/, its hotkey)
+void openIn(const char* source);       // 0.13.0: Search All with Look In on one kind (Weapons...), typing, a fresh query
+void beginTyping();                    // the text box live (the Main Menu's link, just before it opens the page)
+bool onPage();                         // Search All is the page shown
+void tick(double now);                 // UI fiber: its hotkey
+void invalidate();                     // the menu changed (a reload of the data files): index it again
+}  // namespace search
 
 // ============================================================================================
 //  features on the engine (no hook types in their API)
@@ -470,6 +595,21 @@ void labTrace(bool on);  // lab bg trace on|off: what each guard does in a fight
 namespace peds {
 std::string nameOf(uint64_t key);  // model name if it's in the lists, else "0x..."
 }  // namespace peds
+// Weapons > Aim Assist (aimassist.cpp, 0.12.1, from selebate's pull request #29): shots go to the person nearest the
+// crosshair inside a circle around it (silent aim), with target filters and a line-of-sight check.
+namespace aimassist {
+int buildMenu();   // linked from Weapons
+void tick(double now);
+void draw();
+void off();        // Turn Everything Off, Unload, Reset Cookie Trainer: Mode back to Off
+void testSet(int mode, int part, int filter, int fov, int maxDist, int damage, bool los);  // the simulator
+uint64_t testLocked();   // the locked ped's reference (first half), 0 for none
+int testInFlight();
+}  // namespace aimassist
+// Whether these hook-side features have the camera or the player now (their whole API is in cookietrainer.h).
+namespace freecam { bool active(); }
+namespace noclip { bool active(); }
+namespace spooner { bool active(); }
 // Speedometer: the speed of the vehicle you're in, on screen (speedometer.cpp).
 namespace speedometer {
 void load();       // settings.ini: speedo_on, speedo_units, speedo_pos

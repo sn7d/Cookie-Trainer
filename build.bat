@@ -7,8 +7,15 @@ rem You need Visual Studio 2022 or newer (Community is free) or the Build Tools,
 rem "Desktop development with C++" workload. The ViceHook SDK ships in sdk\vicehook, so nothing
 rem else has to be downloaded. To build against a different ViceHook SDK, set VICEHOOK_SDK to the
 rem folder that contains inc\natives.h (and optionally ViceHook.lib).
+rem
+rem   build.bat lab   a developer build with the lab in it (src\lab.cpp: lab.run commands, screenshots, key presses).
+rem                   Never ship it: release.bat always builds without the lab and refuses a CookieTrainer.asi that has it.
+rem                   build_lab.cmd does the same with a double-click. Only this argument turns it on, never a variable.
 setlocal EnableExtensions
 cd /d "%~dp0"
+
+set "LAB_FLAG="
+if /i "%~1"=="lab" set "LAB_FLAG=/DCOOKIETRAINER_LAB"
 
 rem A double-clicked .bat is launched with cmd /c, which closes the window the moment we exit.
 echo %CMDCMDLINE% | findstr /I /C:"/c " >nul && set "PAUSE_AT_END=1"
@@ -77,14 +84,35 @@ set "VHLIBDIR=%~dp0build"
 :have_lib
 
 rem ---- 3. CookieTrainer.asi -------------------------------------------------------------------------
-echo Building CookieTrainer.asi...
+rem The version info Windows shows for CookieTrainer.asi (src\CookieTrainer.rc, from src\version.h; 0.12.0). rc.exe comes with the
+rem Windows SDK that the C++ workload installs. Without it the build goes on with a warning, and release.bat refuses
+rem the result, so no release ships without its version info.
+set "RES="
+if not exist build mkdir build
+where rc >nul 2>&1
+if errorlevel 1 (
+  echo Warning: rc.exe ^(Windows SDK^) not found: CookieTrainer.asi is built without its version info.
+) else (
+  rc /nologo /Isrc /fo build\CookieTrainer.res src\CookieTrainer.rc
+  if errorlevel 1 goto fail
+  set "RES=build\CookieTrainer.res"
+)
+if defined LAB_FLAG (echo Building CookieTrainer.asi WITH THE DEVELOPER LAB ^(not for release^)...) else echo Building CookieTrainer.asi...
 rem /Brepro: the same source always builds the same CookieTrainer.asi, byte for byte (no time stamps), so a build checked
 rem (or sent to an antivirus vendor) before a release is the very file the release ships.
-cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /Brepro /D_CRT_SECURE_NO_WARNINGS /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp /link /Brepro /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib shell32.lib winhttp.lib /OUT:build\CookieTrainer.asi
-if errorlevel 1 goto fail
+cl /nologo /std:c++17 /O2 /EHsc /MT /LD /utf-8 /W3 /Brepro /D_CRT_SECURE_NO_WARNINGS %LAB_FLAG% /I"%VICEHOOK_SDK%\inc" /Isrc /Fobuild\ src\*.cpp %RES% /link /Brepro /LIBPATH:"%VHLIBDIR%" ViceHook.lib user32.lib gdi32.lib shell32.lib winhttp.lib /OUT:build\CookieTrainer.asi > build\cl.log 2>&1
+set "CL_ERR=%errorlevel%"
+rem The compiler's output is kept in build\cl.log (what failed, for a report), and shown here as before.
+type build\cl.log
+if not "%CL_ERR%"=="0" goto fail
 
 echo.
-echo Built build\CookieTrainer.asi
+if defined LAB_FLAG (
+  echo Built build\CookieTrainer.asi with the developer lab ^(mods\CookieTrainer\lab.run^). Don't share this build:
+  echo release.bat builds the release without it.
+) else (
+  echo Built build\CookieTrainer.asi
+)
 echo.
 echo To play it: copy build\CookieTrainer.asi, and the contents of data\ as a folder named CookieTrainer,
 echo into your mods folder next to ViceHook.dll. release.bat makes the ready-to-install zip.

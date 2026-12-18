@@ -234,7 +234,8 @@ void finish() {
               c > 0 ? "an update is out" : c == 0 ? "up to date" : "this build is newer");
     if (g_state == State::Outdated && !g_told) {
         g_told = true;
-        util::notify(i18n::tr("Cookie Trainer %s is out (you have v%s): github.com/sn7d/Cookie-Trainer/releases, or update.bat in the CookieTrainer folder").c_str(),
+        // Under Wine the CookieTrainer folder has update.sh for Linux beside update.bat (Kerosene 0.12.1).
+        util::notify(wine::scripts(i18n::tr("Cookie Trainer %s is out (you have v%s): github.com/sn7d/Cookie-Trainer/releases, or update.bat in the CookieTrainer folder")).c_str(),
                      latestText().c_str(), COOKIETRAINER_VERSION_STRING);
     }
 }

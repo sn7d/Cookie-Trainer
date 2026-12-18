@@ -23,7 +23,7 @@ permissions:
 
 env:
   VICEHOOK_REPO: ACDevkit/vicehook
-  VICEHOOK_REF: c9d87a9304041b1ea5def388d9428e64d7a68834  # larp-support at v0.3.4, 2026-12-12 (no black screen, Lossless Scaling, repaints)
+  VICEHOOK_REF: ca9eadf6b96757f7b48a6723e5c8a5f01758ed16  # larp-support at 0.10.1, 2026-12-16: the ViceHook Kerosene 0.13.0 ships (createTextureFromPixels for Vehicle Pictures)
 
 jobs:
   build:

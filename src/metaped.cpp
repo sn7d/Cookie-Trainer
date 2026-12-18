@@ -50,6 +50,7 @@
 #include "cookietrainer.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <map>
 #include <set>
@@ -279,6 +280,36 @@ bool readableIn(Regions& r, uint64_t p, size_t n) {
     return true;
 }
 bool same(uint64_t rva, const uint8_t* sig, size_t n) { return readable(g_base + rva, n) && memcmp(reinterpret_cast<const void*>(g_base + rva), sig, n) == 0; }
+// 0.12.1: says which routine's first bytes differ and what is there, so a log from a layer that patches the image
+// (Vodka 4.3, issue report) shows where the signature moved instead of only "failed".
+bool sameLogged(const char* name, uint64_t rva, const uint8_t* sig, size_t n) {
+    if (same(rva, sig, n)) return true;
+    char want[64] = {}, got[64] = {};
+    for (size_t i = 0; i < n && i < 16; ++i) snprintf(want + i * 3, 4, "%02X ", sig[i]);
+    if (readable(g_base + rva, n))
+        for (size_t i = 0; i < n && i < 16; ++i) snprintf(got + i * 3, 4, "%02X ", reinterpret_cast<const uint8_t*>(g_base + rva)[i]);
+    else snprintf(got, sizeof got, "unreadable");
+    util::log("metaped: %s at game+0x%llX: expected %s, found %s", name, (unsigned long long)rva, want, got);
+    return false;
+}
+
+// 0.12.1: a layer may detour a routine's entry (Vodka 4.3 does for 0x027AB720: E9 rel32 and five NOPs over its first
+// 10 bytes, ViceHook.log of the Vodka report). The game's own callers go through that detour too, and calling it from
+// here does the same; the rest of the routine is still the build's, so it's checked from `prefix` on.
+bool sameOrDetoured(const char* name, uint64_t rva, const uint8_t* sig, size_t n, size_t prefix) {
+    if (same(rva, sig, n)) return true;
+    if (prefix >= 5 && prefix < n && readable(g_base + rva, n)) {
+        const uint8_t* p = reinterpret_cast<const uint8_t*>(g_base + rva);
+        bool nops = true;
+        for (size_t i = 5; i < prefix; ++i) nops = nops && p[i] == 0x90;
+        if (p[0] == 0xE9 && nops && memcmp(p + prefix, sig + prefix, n - prefix) == 0) {
+            util::log("metaped: %s at game+0x%llX is detoured by the layer (jmp + nops over its first %u bytes); the rest matches, accepted",
+                      name, (unsigned long long)rva, (unsigned)prefix);
+            return true;
+        }
+    }
+    return sameLogged(name, rva, sig, n);
+}
 
 bool check() {
     if (g_faulted) { g_why = "switched off after a fault this session (ViceHook.log)"; return false; }
@@ -292,8 +323,10 @@ bool check() {
     memcpy(&stamp, reinterpret_cast<const void*>(g_base + pe + 8), 4);
     memcpy(&size, reinterpret_cast<const void*>(g_base + pe + 0x18 + 0x38), 4);
     if (stamp != COOKIETRAINER_GAME_BUILD || size != kImageSize) { g_why = "needs game build 1.0.2.1"; return false; }
-    if (!same(kResolveRva, kResolveSig, sizeof kResolveSig) || !same(kMetaRva, kMetaSig, sizeof kMetaSig) ||
-        !same(kRemoveRva, kRemoveSig, sizeof kRemoveSig)) {
+    const bool okResolve = sameLogged("resolve", kResolveRva, kResolveSig, sizeof kResolveSig);
+    const bool okMeta = sameLogged("meta", kMetaRva, kMetaSig, sizeof kMetaSig);
+    const bool okRemove = sameOrDetoured("remove", kRemoveRva, kRemoveSig, sizeof kRemoveSig, 10);
+    if (!okResolve || !okMeta || !okRemove) {
         g_why = "the game's MetaPed routines aren't where 1.0.2.1 has them";
         util::log("metaped: signature check failed, switched off");
         return false;
@@ -425,6 +458,39 @@ int guardedWorn(uint64_t meta, Worn* out, uint32_t max) {
                 w.key.gender = k[8] >> 4;
                 w.keyAt = int(o);
                 break;
+            }
+        }
+        return int(count);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return forget();
+    }
+}
+// The lab's raw dump (0.12.1): every component's entry, record and definition bytes. -1 on a fault.
+int guardedRaw(uint64_t meta, RawPiece* out, uint32_t max) {
+    Regions& seen = g_known;
+    __try {
+        if (!readableIn(seen, meta + kCountOff, 8)) return forget();
+        const uint32_t count = *reinterpret_cast<const uint32_t*>(meta + kCountOff);
+        if (count > kMaxComponents || count > max) return forget();
+        for (uint32_t i = 0; i < count; ++i) {
+            const uint64_t blockAt = meta + kBlocksOff + uint64_t(i / 3) * 8;
+            if (!readableIn(seen, blockAt, 8)) return forget();
+            const uint64_t entry = *reinterpret_cast<const uint64_t*>(blockAt) + uint64_t(i % 3) * kEntrySize;
+            if (!readableIn(seen, entry, kEntrySize)) return forget();
+            RawPiece& r = out[i];
+            r = RawPiece{};
+            memcpy(r.entry, reinterpret_cast<const void*>(entry), sizeof r.entry);
+            r.def = *reinterpret_cast<const uint64_t*>(entry);
+            r.rec = *reinterpret_cast<const uint64_t*>(entry + kRecordOff);
+            if (readableIn(seen, r.def, sizeof r.definition)) {
+                memcpy(r.definition, reinterpret_cast<const void*>(r.def), sizeof r.definition);
+                r.item = *reinterpret_cast<const uint32_t*>(r.def + kItemOff);
+                r.cat = *reinterpret_cast<const uint32_t*>(r.def + kCatOff);
+                r.haveDef = true;
+            }
+            if (readableIn(seen, r.rec, sizeof r.record)) {
+                memcpy(r.record, reinterpret_cast<const void*>(r.rec), sizeof r.record);
+                r.haveRecord = true;
             }
         }
         return int(count);
@@ -668,6 +734,17 @@ bool worn(const Ped& p, std::vector<Worn>* out, std::string* why) {
     return true;
 }
 
+bool rawPieces(const Ped& p, std::vector<RawPiece>* out, std::string* why) {
+    out->clear();
+    uint64_t ped = 0, meta = 0;
+    if (!objects(p, &ped, &meta, why)) return false;
+    std::vector<RawPiece> buf(kMaxComponents);  // on the heap: the fibers' stacks are small
+    const int n = guardedRaw(meta, buf.data(), kMaxComponents);
+    if (n < 0) { if (why) *why = "its component list is unreadable"; return false; }
+    out->assign(buf.begin(), buf.begin() + n);
+    return true;
+}
+
 int itemFits(uint32_t item, int gender) {
     if (!canWear(nullptr) || gender < 0 || gender > 1) return -1;
     alignas(16) uint8_t key[16] = {};
@@ -747,6 +824,7 @@ int simLoadRequests = 2;
 std::map<uint32_t, int> simRequests;
 std::set<uint32_t> simNoKey;  // items the game has no key for on this body
 std::set<uint32_t> simKeyless;  // items whose record holds no key (a story model's own pieces)
+std::set<uint32_t> simNoLoad;   // items the game takes requests for but never loads (0.12.0: NPC kit keys in game)
 bool worn(const Ped& p, std::vector<Worn>* out, std::string* why) {
     out->clear();
     std::vector<Component> v;
@@ -761,9 +839,11 @@ bool worn(const Ped& p, std::vector<Worn>* out, std::string* why) {
     }
     return true;
 }
+bool rawPieces(const Ped&, std::vector<RawPiece>* out, std::string* why) { out->clear(); if (why) *why = "needs game build 1.0.2.1"; return false; }
 int simGender = 1;
 int bodyGender(const Ped&) { return simOn ? simGender : -1; }
-int itemFits(uint32_t item, int gender) { return !simOn || gender < 0 ? -1 : simNoKey.count(item) ? 0 : 1; }
+std::set<uint32_t> simUnregistered;  // items no registered kit defines (0.12.0): no key, never loaded, until the test registers them
+int itemFits(uint32_t item, int gender) { return !simOn || gender < 0 ? -1 : simNoKey.count(item) || simUnregistered.count(item) ? 0 : 1; }
 bool removeItem(const Ped&, uint32_t item, std::string* why) {
     if (!supported(why)) return false;
     for (size_t i = simDefs.size(); i-- > 0;)
@@ -771,16 +851,23 @@ bool removeItem(const Ped&, uint32_t item, std::string* why) {
     return true;
 }
 bool canWear(std::string* why) { return supported(why); }
+std::set<uint32_t> simDefaultPackOnly;  // pieces outside the catalog: the key builder has none for them in the default pack
 bool pieceKey(const Ped&, uint32_t item, PieceKey* out, std::string* why, uint32_t pack) {
     *out = PieceKey{};
     if (!supported(why)) return false;
-    if (!item || simNoKey.count(item) || (pack && pack != 0x44E21C90u && simNoKey.count(pack))) { if (why) *why = "the game has no such piece for this body"; return false; }
+    if (!item || simNoKey.count(item) || (pack && pack != 0x44E21C90u && simNoKey.count(pack)) ||
+        ((!pack || pack == 0x44E21C90u) && simDefaultPackOnly.count(item))) { if (why) *why = "the game has no such piece for this body"; return false; }
     out->lo = item;
     out->hi = 0xFF0F0001u;
     out->gender = 1;
     return true;
 }
-int pieceLoaded(const PieceKey& k) { auto it = simRequests.find(uint32_t(k.lo)); return it != simRequests.end() && it->second >= simLoadRequests ? 1 : 0; }
+int pieceLoaded(const PieceKey& k) {
+    if (simNoLoad.count(uint32_t(k.lo))) return 0;
+    if (simUnregistered.count(uint32_t(k.lo))) return 0;  // as in game: the request is taken, the entry fails (state 7)
+    auto it = simRequests.find(uint32_t(k.lo));
+    return it != simRequests.end() && it->second >= simLoadRequests ? 1 : 0;
+}
 bool requestPiece(const PieceKey& k, std::string* why) {
     if (!supported(why)) return false;
     ++simRequests[uint32_t(k.lo)];

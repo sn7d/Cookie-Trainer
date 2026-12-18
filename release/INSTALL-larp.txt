@@ -3,6 +3,7 @@ COOKIE TRAINER {VERSION}  -  Installation Guide (larp / CNF)
 
 Cookie Trainer is a story-mode mod menu for GTA VI, Xbox Series build 1.0.2.1. It is an ASI plugin loaded by the
 ViceHook script hook and operates offline only.
+On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.sh  (see 14a. LINUX below).
 
 This package targets larp (listed as CNF) and its forks: GIMZZY's larp build, larp-amd, Nerr, Vodka, MiniXS and
 bandaid. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSION}-victory-darner.zip instead.
@@ -23,7 +24,7 @@ bandaid. For VIctory, foxhound, Ocean Drive or darner, use CookieTrainer-{VERSIO
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 8).
    bin\xinput1_4.dll              Proxy loader: forwards all XInput calls to Windows and loads ViceHook.
    sdl3\SDL3.dll                  SDL 3.4.22 (zlib licence, libsdl.org), for larp builds without one (see 6).
-   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.3.4).
+   mods\ViceHook.dll              ViceHook script hook (larp-support build, reports 0.10.1).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.
@@ -94,6 +95,7 @@ Start the game as usual (series-x.cmd, or play.cmd in GIMZZY's build). On load, 
    Ghost Observer          F1               Home        F2          Home
    Noclip                  F11              F11         F11         F11
    First Person            F12              F12         F12         End
+   Spooner Mode            Home             End         F1          F9
    Controller              RB + d-pad left (PlayStation: R1 + left)
 
 Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrainer\settings.ini. larp's own keys
@@ -101,6 +103,12 @@ Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrain
 build) cannot be bound, nor can Nerr's, Vodka's or MiniXS's own keys (see 14). In GIMZZY's build, keyboard input
 requires keyboard = on in its options. Since 1.2.0 the menu is on F4: F5 was larp's force on-foot, which stopped W and
 S driving. A saved key that is one of larp's is reset to automatic, with a notification.
+
+Spooner Mode (1.4.0, Kyuhl's Spooner from Kerosene 0.12.0) places objects, vehicles and peds from a free camera: WASD
+fly, mouse look, left click selects (hold to drag), the wheel pushes it nearer or farther; G ground, F freeze, R level,
+C copy, V spawn again, T attach, Delete. Tab opens the object browser. Controller: left stick fly, right stick look,
+LT / RT down / up, A select (hold: drag), B deselect, LB / RB turn, Y object browser. All of it is listed on the
+Spooner page of the main menu, under Controls.
 
 Controllers: Xbox, PlayStation (DualShock 4, DualSense, Edge) and Switch Pro pads work the menu over USB or Bluetooth
 with nothing else to install, plus every other pad larp reads. In the game, LarpCity, larp-amd, Vodka, bandaid and the
@@ -129,7 +137,7 @@ or two controller buttons run any row of the menu with the menu closed (Add Bind
 then the key). ViceHook reloads every plugin on Insert; if something else uses Insert (OptiScaler's overlay), move
 it or switch it off in Menu Settings > Hotkeys > Reload Plugins.
 
-Language: Menu Settings > Language (简体中文, Français, Deutsch, Español (Latinoamérica), Português (Brasil), Русский,
+Language: Menu Settings > Language (简体中文, Français, Deutsch, Polski, Español (Latinoamérica), Português (Brasil), Русский,
 Türkçe), then restart the game. English is the default.
 
 
@@ -140,8 +148,13 @@ Türkçe), then restart the game. English is the default.
    Adjust / page         Left / Right            d-pad left / right
    Select                Enter                   A (cross)
    Back                  Backspace               B (circle)
-   Add to Favorites      Space                   X (square)
+   Add to Favorites      Space or =              X (square)
+   Search All            /  (on any page; type, Up / Down, Enter uses a result)
    Second action         Right (where shown)     d-pad right
+
+Shift+= adds the page you're on to Favorites, and Shift+Up / Down moves one on the Favorites page. In a text box,
+hold Backspace to keep deleting; Left / Right / Home / End move the caret, Ctrl+Backspace takes a word, and
+Ctrl+A / C / X / V work as usual.
 
 The footer names your pad's own buttons (cross / circle on PlayStation, B / A on Nintendo).
 
@@ -158,6 +171,7 @@ shows the version of each and asks before changing anything. Older copies get th
 https://github.com/sn7d/Cookie-Trainer/releases: it downloads only the zip they need, checks it against the release's
 SHA-256 list and runs that release's own install.bat for each copy. It never installs anywhere new unless you paste a
 folder, and never puts an older version over a newer one. update.bat /check only shows what it would do.
+On Linux: bash update.sh does the same (update.sh --check only shows what it would do).
 
 Or run install.bat from the new package, or copy the new "bin" and "mods" directories over the existing ones. User data
 (settings, favorites, bookmarks, outfits, garage, profiles, saved NPCs) is not part of the package and is preserved.
@@ -242,7 +256,7 @@ Nerr Launcher as usual (Play RT On or Play RT Off) and press F5.
 
 Nerr uses F1 to F4 (settings, FPS advisor, performance panel, pipeline panel), F7 (Menyoo) and F9
 (mouse) itself, so Cookie Trainer's keys there are its own: menu F5, clean recording F8, Ghost Observer
-Home, Noclip F11, First Person F12. Leave Nerr's own "Load local DLL and ASI mods" setting off: Cookie Trainer starts
+Home, Noclip F11, First Person F12, Spooner Mode End. Leave Nerr's own "Load local DLL and ASI mods" setting off: Cookie Trainer starts
 through its own loader, and that setting could load it a second time.
 
 To uninstall from Nerr: delete runtime\bin\xinput1_4.dll, and ViceHook.dll, CookieTrainer.asi and the
@@ -269,8 +283,8 @@ Start the game with Play in the Vodka launcher and press F4.
 
 Vodka uses F5 (force on foot), F6 (cursor lock), F7 (its first-person view), F8 (vehicle camera
 auto-center), F9 (performance HUD) and F10 (its settings menu) itself, so under Vodka Cookie Trainer's keys
-are F4 menu, F3 clean recording, F2 Ghost Observer, F11 Noclip and F12 First Person. Settings >
-Hotkeys > Emulator should say Vodka.
+are F4 menu, F3 clean recording, F2 Ghost Observer, F11 Noclip, F12 First Person and F1 Spooner Mode.
+Settings > Hotkeys > Emulator should say Vodka.
 
 To uninstall from Vodka: delete xinput1_4.dll and the mods folder beside vodka.exe.
 
@@ -291,7 +305,7 @@ By hand: copy everything in this zip's "mods" folder (not the bin folder) into
 Start the game with MiniXS and press F4. MiniXS uses F1 and F10 (its menu), F3 (its panel), F5 (force
 on-foot), F6 (mouse), F7 (first person), F8 (camera auto-center) and F12 (screenshot) itself, so
 Cookie Trainer's keys there are: menu F4, clean recording F2, Ghost Observer Home, Noclip F11, First Person
-End. Settings > Hotkeys > Emulator should say MiniXS (larp).
+End, Spooner Mode F9. Settings > Hotkeys > Emulator should say MiniXS (larp).
 
 To uninstall from MiniXS: delete ViceHook.dll, CookieTrainer.asi and the CookieTrainer folder from
 %LOCALAPPDATA%\larp\mods.
@@ -318,6 +332,48 @@ first-person view, when it's on) itself, and Cookie Trainer keeps off larp's F5 
 install.bat again after one, or after a build that empties target\release.
 
 To uninstall from bandaid: delete target\release\xinput1_4.dll and target\release\mods.
+
+
+14a. LINUX (WINE, PROTON, STEAM DECK)
+-------------------------------------
+
+Cookie Trainer runs under Wine and Proton just as it does on Windows: the same files, so this zip is for Linux too. larp's
+Linux builds (CNF's larp-linux, LarpCity's), Nerr, Vodka and bandaid run larp.exe under Wine or Proton, and
+Cookie Trainer goes into the same folders as on Windows: larp's mods folder, and the loader in its bin folder.
+
+Install: close the game, open a terminal in the folder you extracted this zip to, and run
+
+   bash install.sh
+
+It does what install.bat does, with the same [1] and [2]: it finds larp's, Nerr's, Vodka's and bandaid's folders
+(in your home folder, Games, Downloads, other drives and your Wine prefixes, the ones you installed into before, and
+the game that is running now) and MiniXS's mods folder in its Wine prefix, shows what it found and asks before
+installing. Or name the folder:
+   bash install.sh ~/Games/larp           (the folder with bin/larp.exe)
+   bash install.sh minixs                 (MiniXS: AppData/Local/larp/mods in its prefix)
+To update later: bash update.sh (in the zip, and in the CookieTrainer folder of every install). Both need only bash and
+the tools every desktop Linux and SteamOS has (curl, unzip, sha256sum, python3). No root, nothing outside your
+game's folders.
+
+Cookie Trainer doesn't start (no mods/ViceHookLoader.log)? Under Proton, Wine can load its own xinput1_4.dll instead of
+the loader in bin. Tell it to take the loader: Steam, Properties, Launch Options:
+     WINEDLLOVERRIDES="xinput1_4=n,b" %command%
+(or put WINEDLLOVERRIDES="xinput1_4=n,b" in front of the command that starts larp).
+
+If the menu doesn't show, or doesn't get your keys:
+- A Wayland desktop (GNOME, KDE Plasma, niri, Hyprland...): the menu can come out black, invisible or flickering.
+  Play borderless (Alt+Enter), or start the game with Proton's Wayland driver: Steam, Properties, Launch Options:
+     PROTON_ENABLE_WAYLAND=1 %command%
+  Cookie Trainer says this once in game. Under X11 nothing is needed.
+- Gamescope (the Steam Deck's game mode, a gamescope session): Wine's UseTakeFocus has to be off, or Wine keeps the
+  keyboard from the game and the menu never sees a key. Cookie Trainer turns it off by itself the first time it starts
+  there (a notification says so): restart the game once. By hand, with the game closed:
+     WINEPREFIX="<your prefix>" wine reg add "HKCU\Software\Wine\X11 Driver" /v UseTakeFocus /d N /f
+  Under Gamescope Cookie Trainer also clears the menu's last picture when it closes (Gamescope kept showing it).
+- ViceHook.log in the mods folder has a "[CookieTrainer] Linux:" line: Wine's version, X11 or Wayland, Gamescope.
+  Include it when you report a problem.
+- The menu is a window over the game, so a few Linux setups can't show it at all yet; drawing it inside the game's
+  own picture comes with VISE (docs/KNOWN-LIMITS.md).
 
 
 15. NOTES
