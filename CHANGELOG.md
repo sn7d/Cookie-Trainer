@@ -55,9 +55,9 @@ Fixed (from Kerosene 0.14.0)
 - **Aim Assist works with the menu open**, and **theme pictures stay still while you scroll**.
 
 Changed (from Kerosene 0.14.0)
-- **ViceHook 0.20.0 in both zips** (was 0.15.0): ViceHook's official release files, unchanged. Its log no longer holds up
-  the game, and a plugin that hangs or faults is named in ViceHook.log. The GitHub build fetches it with
-  `update_vicehook.ps1`.
+- **ViceHook 0.20.0 in both zips** (was 0.15.0), unchanged. Its log no longer holds up the game, and a plugin that hangs
+  or faults is named in ViceHook.log. The GitHub build fetches the official release with `update_vicehook.ps1`; while
+  0x000NULL hasn't published a download for 0.20.0 (only its tag), it builds that tag's official source instead.
 - **The build fetches SafetyHook 0.7.0** (hash-checked) for Drivetrain & Sound's sound hooks; put the zip in `build\` to
   build offline.
 - **Addons are told Kerosene 0.14.0-alpha** as the version whose addon API Cookie Trainer carries.

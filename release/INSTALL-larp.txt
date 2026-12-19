@@ -24,7 +24,7 @@ vodka-rdna, MiniXS, bandaid and SHADDER. For VIctory, foxhound, Ocean Drive or d
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 8).
    bin\xinput1_4.dll              Proxy loader: forwards all XInput calls to Windows and loads ViceHook.
    sdl3\SDL3.dll                  SDL 3.4.22 (zlib licence, libsdl.org), for larp builds without one (see 6).
-   mods\ViceHook.dll              ViceHook script hook (official 0.20.0 release, unchanged).
+   mods\ViceHook.dll              ViceHook script hook (0.20.0, unchanged: its official release or its official source).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.

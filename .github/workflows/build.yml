@@ -31,11 +31,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Get ViceHook (its official release)
+      - name: Get ViceHook (its official release, or its official source while the release isn't out)
         shell: pwsh
         run: |
           ./update_vicehook.ps1 tag $env:VICEHOOK_TAG nopause
-          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if ($LASTEXITCODE -ne 0) {
+            # 0x000NULL tagged ViceHook v0.20.0 without a GitHub release to download (2026-12-19): build that tag, unchanged.
+            Write-Host "No $env:VICEHOOK_TAG release to download: building ViceHook $env:VICEHOOK_TAG from its official source."
+            git clone --quiet --depth 1 --branch $env:VICEHOOK_TAG https://github.com/0x000NULL/vicehook ../vicehook-darner
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+            ./update_vicehook.ps1 source nopause
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
           foreach ($f in 'build/ViceHook.dll', 'build/xinput1_4.dll') { if (-not (Test-Path $f)) { throw "$f is missing" } }
 
       - name: Build Cookie Trainer, Cookie Addons and the zips

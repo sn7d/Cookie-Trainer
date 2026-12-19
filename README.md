@@ -314,7 +314,8 @@ Rows can carry a badge:
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
-  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.20.0's official release files, unchanged.
+  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.20.0, unchanged: its official release files, or built from its official
+  source while that release isn't published.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.
 - [Tabler Icons](https://tabler.io/icons) (MIT) and [Font Awesome Free](https://fontawesome.com) (CC BY 4.0): the
