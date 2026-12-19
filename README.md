@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.5.5-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.6.0-alpha
 </p>
 
 <p align="center">
@@ -23,10 +23,10 @@
 Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
 (CNF, GIMZZY's build, larp-amd, larp-more-better, Nerr, Vodka, vodka-rdna, MiniXS, LarpCity, bandaid, SHADDER). It's offline only and never touches online play.
 
-**New in 1.5:** **Search All** for the whole menu as you type, **Favorites** for options, pages, cars, guns and places,
-an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No Spread / No Recoil**, and each car's own
-**picture** beside the menu. 1.5.5 adds the **Workshop**, **Theme Studio** and addons that draw on your screen.
-[What's new](#new-in-15).
+**New in 1.6:** **Drivetrain & Sound** gives every car a real gearbox (automatic or manual with a clutch), launch
+control, traction control, exhaust pops and a tachometer. **No Restricted Areas** lets you use weapons and steal cars
+where the game won't, **Sprint Indoors** lets you run inside, and bodyguards finally carry the guns you pick.
+[What's new](#new-in-16).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -42,10 +42,10 @@ an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No S
 | **Player** | God mode, Fast Health Regeneration, Armour Vest, invisibility, freeze, heal, no ragdoll, no falling off bikes, Criminal Profile, Relationship and **Training Levels** (strength, cardio, focus, max health and stamina). |
 | **Cash / BuckMe** | See and change the cash in your wallet and the money in your BuckMe account, even from $0, and lock either amount (EXP). BuckMe money is real money the game lets you spend. |
 | **Wanted Level** | Never wanted, police ignore you, clear your stars, end the search with Heat, set exactly how many you have (up to 6) or lock them. |
-| **Movement** | Noclip, run speed up to 5x, Super Jump up to 50 m (with an Explosive Landing if you like), unlimited stamina and unlimited Focus. |
+| **Movement** | Noclip, run speed up to 5x, **Sprint Indoors**, Super Jump up to 50 m (with an Explosive Landing if you like), unlimited stamina and unlimited Focus. |
 | **Weapons** | Every weapon by name, infinite ammo (or none at all), explosive rounds, one-hit kills, **Customize Weapons** (every part, finish and camo), No Spread / No Recoil, saved weapons and loadouts, and **Aim Assist** (silent aim inside a circle round your crosshair). |
 | **Vehicle Spawner** | All 327 vehicles in the game's own categories, plus every version of each (police, coast guard, military, taxi and special kits): press Right on a vehicle. Each one lands in a clear spot, with no tracker, and can skip the key. The car's own picture from the game shows beside the menu. |
-| **Vehicle Options** | **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
+| **Vehicle Options** | **Drivetrain & Sound** (a real gearbox, launch control, traction control, exhaust pops and a tachometer), **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
 | **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP), **Body Layers** (EXP) and saved outfits. |
@@ -54,10 +54,10 @@ an **Item Spawner**, every weapon in the game with **Customize Weapons**, **No S
 | **Spawn by Hash** | Anything the game has by its hash or name: vehicles, peds, objects, clothing, parts, weapons and items. |
 | **Item Spawner** | Any of 1,627 items into your pockets: STAKS cards, treasures, magazines, story items. Missing Only shows what you missed. |
 | **NPC Inspector** | Pick a person near you and control them: freeze, bring, clone, arm, make them flee or fight. |
-| **Bodyguards** | Armed guards that follow you, ride with you and fight for you. |
+| **Bodyguards** | Armed guards that follow you, ride with you and fight for you, with the loadout you pick. |
 | **Camera & Freecam** | Field of view, first person, a free-flying camera for screenshots, and Ghost Observer for filming. |
 | **Spooner** | Place objects, vehicles and peds from a free camera, then move, turn, freeze or attach them. Works on a controller. |
-| **World** | Clear an area, freeze traffic, start a riot, change how many cars and people there are, gravity. |
+| **World** | Clear an area, freeze traffic, start a riot, change how many cars and people there are, gravity, and **No Restricted Areas** (EXP). |
 | **Sandbox** | 24 toys for the world around you: Tornado, Black Hole, Vehicle Gun, Super Punch, Ground Slam, Zombie Mode and more. |
 | **Time & Weather** | Any time of day, freeze the clock, slow motion, every weather type, and **Fix Game Weather** (EXP) for the game's own stuck weather. |
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
@@ -76,19 +76,29 @@ icons. The six classic colour themes are there too, and you can make your own in
 (see `themes\README.txt`). **Theme Studio** (Menu Settings) makes one right in the menu: colours, fonts, pictures,
 GIFs, sounds and particles, with Undo, and an export you can share on the Workshop.
 
-## New in 1.5
+## New in 1.6
 
-**1.5.5** brings in Kerosene 0.13.5. The **Workshop** puts Kerosene's themes and addons in the menu, **Theme Studio**
+**1.6.0** brings in Kerosene 0.14.0. **Drivetrain & Sound** (Vehicle Options) turns driving into real driving: a quicker
+automatic or a manual with a clutch, launch control, traction and stability control, exhaust pops and flames, and a
+tachometer with 0-100 times. **No Restricted Areas** (World) lifts the game's limits around the story house, **Sprint
+Indoors** (Movement) lets you run in shops and rooms, and **Bodyguards** carry the loadout you pick, chase hostiles
+and wait at the door. **Wear Their Look** now holds after the prison chapter, **Locations** put you on the street
+instead of the roof, and **Super Punch** throws on contact. ViceHook 0.20.0 comes in both zips. Full list, with credits:
+[CHANGELOG.md](CHANGELOG.md).
+
+## Earlier: 1.5
+
+**1.5.5** brought in Kerosene 0.13.5. The **Workshop** puts Kerosene's themes and addons in the menu, **Theme Studio**
 lets you make your own theme, and themes can now style every part of the menu with pictures, GIFs, fonts, sounds and
 particles. Addons can draw **HUD widgets** you move and resize, and get **hotkeys** you change. ViceHook 0.15.0 comes in
 both zips.
 
-**1.5.1** brings in Kerosene 0.13.1. Jason and Lucia no longer load faceless or invisible after a restart, and a
+**1.5.1** brought in Kerosene 0.13.1. Jason and Lucia no longer load faceless or invisible after a restart, and a
 broken character **repairs itself**. **Wear Their Look** holds, and you can change a look's mask, hat or clothes and keep
 it. **Wear Their Clothes** puts any ped's outfit on you with no model change, **Become Jason or Lucia** is the real swap,
 spawning works at every point of the story, and controllers work in the game's pause menu again.
 
-**1.5.0** brings in Kerosene 0.13.0. **Search All** finds anything in the menu as you type, and **Favorites** keeps your
+**1.5.0** brought in Kerosene 0.13.0. **Search All** finds anything in the menu as you type, and **Favorites** keeps your
 own shortlist plus your favorite cars, peds, guns, items and places (your old favorites come along by themselves). The
 **Item Spawner** gives back any collectible you missed, **Give Weapons** has every gun the game defines, and **Customize
 Weapons** fits any part, finish or camo the game's way. Text boxes type like text boxes, RB + Left no longer puts you in
@@ -221,7 +231,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1 and 0.13.5 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5 and 0.14.0 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -293,11 +303,18 @@ Rows can carry a badge:
   [drako3333](https://github.com/drako3333) and [j4n3dyn4m1t3](https://github.com/j4n3dyn4m1t3) (requests and reports).
 - From Kerosene 0.13.5: the Workshop, Theme Studio, the style engine, HUD widgets and addon API 1.3, by
   [ACDevkit](https://github.com/ACDevkit) and the Kerosene team; every Workshop theme and addon is its maker's own.
+- From Kerosene 0.14.0: [Daniel210191](https://github.com/Daniel210191) (Drivetrain & Sound, Sprint Indoors),
+  [artinMirzay](https://github.com/artinMirzay) (No Restricted Areas), [atatotata](https://github.com/atatotata)
+  (Bodyguards), [codeApe-7](https://github.com/codeApe-7) (Super Punch), [D-E-N-U](https://github.com/D-E-N-U) and
+  [chendaleiQ](https://github.com/chendaleiQ) (Auto Drive's GPS route), and [MaximiliumM](https://github.com/MaximiliumM)
+  (Locations, Put Clothes Back); with [SafetyHook](https://github.com/cursey/safetyhook) by cursey,
+  [VIper Manual Transmission](https://github.com/viper-mods/mod-manual-transmission) by viper-community (bobinson's
+  tuning) and [bbc-mods](https://github.com/fxceless/bbc-mods) by fxceless.
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
-  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.15.0's official release files, unchanged.
+  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.20.0's official release files, unchanged.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.
 - [Tabler Icons](https://tabler.io/icons) (MIT) and [Font Awesome Free](https://fontawesome.com) (CC BY 4.0): the

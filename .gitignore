@@ -84,3 +84,7 @@ tests/sim/run_favimport/
 tests/sim/run_api13/
 tests/sim/run_theme/
 tests/sim/run_ws/
+tests/sim/run_indoor/
+tests/sim/run_tp/
+tests/sim/run_drivetrain/
+tests/sim/punch_rules_test

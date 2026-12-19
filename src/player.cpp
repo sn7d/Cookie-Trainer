@@ -8,6 +8,8 @@
 // (github.com/lemonteaau, pull request #16). No Vehicle Ejection (0.12.1): TRYINGTHINGSYO (pull request #161), first
 // proposed by menger288 (pull request #107).
 #include "cookietrainer.h"
+#include <cstring>
+#include <cmath>
 
 namespace player {
 namespace {
@@ -335,6 +337,8 @@ Boost g_boost;
 
 void boostIdle(Boost& b) { b.integ = 0.f; b.ramp = 0.f; }
 }  // namespace
+
+#include "indoor_sprint.inl"
 
 void runBoost(const Ped& p, float mult, float dt) {
     Boost& b = g_boost;
@@ -733,6 +737,7 @@ void recoverStuckFall(const Ped& p, double now) {
 }  // namespace
 
 State& state() { return S; }
+bool isRidingBike(const Ped& p) { return ridingBike(p); }
 
 // Super Jump (Player; 0.11.0, from Gamen0ut's pull request #67). No super-jump native in this build (only IS_PED_JUMPING, TASK_JUMP), so the jump is the game's own
 // and Cookie Trainer shapes it (all of it found in game on 1.0.2.1 under larp, 2026-12-10, from per-frame logs):
@@ -949,6 +954,7 @@ void superJump(const Ped& p, float height, float dt) {
 
 
 void applyOffs(const State& b) {
+    if (b.indoorSprint && !S.indoorSprint) indoorSprint::release();
     if (b.noVehicleEjection && !S.noVehicleEjection) protectRider(Ped{});  // whoever was held: the game's default again
     Ped p = game::me();
     if (!p.valid()) return;
@@ -1212,6 +1218,13 @@ int buildMovement() {
         .real("Run Speed", &S.runSpeed, 1.0f, 5.0f, 0.25f, "%.2fx", "Walk, run and sprint faster on foot, up to 5x (2x is a fast sprint, 5x keeps up "
               "with traffic). 1.00x is normal. A jump keeps your speed but never adds to it.",
               [] { if (std::fabs(S.runSpeed - 1.f) <= 0.001f) PED::SET_PED_MOVE_RATE_OVERRIDE(game::me(), 1.0f); })
+        // Sprint Indoors: Kerosene 0.14.0, Daniel210191 (Kerosene pull request #296).
+        .toggle("Sprint Indoors", &S.indoorSprint,
+                "Use normal outdoor movement indoors. Keep your sprint binding and stick sensitivity. Scripted actions can still restrict movement.",
+                changed(&State::indoorSprint))
+        .markNew("1.6.0");
+    if (!indoorSprint::supported) ui::get(id).na();
+    ui::get(id)
         .toggle("Unlimited Stamina", &S.stamina, "Sprint as long as you like without running out of breath.")
         // Unlimited Focus: woxa99 (Kerosene pull request #20); Refill Focus: Gamen0ut (Kerosene pull request #56).
         .toggle("Unlimited Focus", &S.focus, "The Focus meter (the bar behind slow motion while you aim) never runs out, so slow "
@@ -1334,6 +1347,7 @@ void storyRows(ui::Menu& m) {
 void tick(double now) {
     Ped p = game::me();
     if (S.noVehicleEjection && ejectionSupported()) protectRider(p.valid() && ridingBike(p) ? p : Ped{});
+    if (S.indoorSprint || indoorSprint::held.valid() || indoorSprint::speed::owner.valid()) indoorSprint::tick(p, now);
     if (!p.valid()) return;
     wantedLockTick(p, now);
     moneyLockTick(now);

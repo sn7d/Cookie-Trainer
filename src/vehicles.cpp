@@ -7,6 +7,7 @@
 // Translations (0.10.0): vehicle, version and category names in the selected language, by xuanwoa (github.com/xuanwoa,
 // pull request #15).
 #include "cookietrainer.h"
+#include "drivetrain.h"
 
 #include <map>
 
@@ -275,7 +276,10 @@ std::string modelDesc(const models::Model& m) {
 constexpr uint64_t kGetModelDimensions = 0x2FAB58182347222Aull;
 constexpr float kGap = 1.2f;  // clear space kept between two vehicles' boxes
 
-struct Footprint { float halfLen = 2.6f, halfWid = 1.15f, bottom = 1.0f; };  // bottom: origin height above the model's lowest point
+struct Footprint {
+    float halfLen = 2.6f, halfWid = 1.15f, bottom = 1.0f;
+    Vector3 lo{-1.15f, -2.6f, -1.f}, hi{1.15f, 2.6f, 1.5f};
+};
 struct Box { float x, y, z, heading, halfLen, halfWid; };
 struct Spot { Vector3 pos; float heading = 0.f; float ground = 0.f; bool level = false; };
 
@@ -298,6 +302,8 @@ Footprint footprint(uint64_t key) {
         f.halfWid = std::max(std::fabs(mn[0]), std::fabs(mx[0]));
         f.halfLen = std::max(std::fabs(mn[1]), std::fabs(mx[1]));
         f.bottom = -mn[2];
+        f.lo = game::vec(mn[0], mn[1], mn[2]);
+        f.hi = game::vec(mx[0], mx[1], mx[2]);
     }
     if (reported < 3) {  // enough to see in ViceHook.log whether the game answers
         ++reported;
@@ -912,6 +918,12 @@ std::string placementProbe(const std::string& model) {
 
 float baseHeight(const Entity& v) { return footprint(game::modelOf(v)).bottom; }
 
+void bodyBounds(const Vehicle& v, Vector3& lo, Vector3& hi) {
+    const Footprint f = footprint(game::modelOf(v));
+    lo = f.lo;
+    hi = f.hi;
+}
+
 // ---- Garage: your saved cars (Vehicle Spawner > Garage), in CookieTrainer\garage.txt ----
 // name|0xKEY|setup|engine power|top speed boost|flags (1 indestructible, 2 auto repair). The setup is the same as Add
 // Current Vehicle to List keeps (its preset, so a police car spawns as the police car). Paint is the preset's: custom
@@ -1240,6 +1252,10 @@ std::string healthText(float h) {  // 1000 is new; the engine goes below 0 when 
     const int pct = int(h / 10.f + 0.5f);
     return util::fmt("%d%%", pct < 0 ? 0 : pct > 100 ? 100 : pct);
 }
+
+// Drivetrain & Sound (Kerosene 0.14.0, Daniel210191's pull request #211) drives a car's gearbox only in road vehicles
+// (not boats, aircraft or trains).
+bool drivetrainSupported(uint64_t model) { return roadVehicle(model); }
 
 int buildPerformance() {
     int id = ui::create("Performance", "vehicle_options");
@@ -1587,6 +1603,7 @@ int buildShops() {
 
 int buildOptions() {
     int id = ui::create("Vehicle Options", "vehicle_options");
+    const int drivetrain = drive::buildMenu();  // Kerosene 0.14.0: Daniel210191, Kerosene pull request #211
     const int speedo = speedometer::buildMenu();
     const int perf = buildPerformance(), look = buildAppearance(), dmg = buildDamage(), drive = buildAutoDrive(), shops = buildShops();
     const int mods = vcustom::buildMenu();
@@ -1599,6 +1616,9 @@ int buildOptions() {
     ui::get(jumpM).rememberAs = "vehicle_options";  // Vehicle Mods (Kerosene 0.10.2): Marek-Codex, Kerosene pull request #23
     ui::get(id)
         .link("Performance", perf, "Engine and speed: engine power, top speed, Brake Power, Grip, a speed boost, an instant stop.")
+        .link("Drivetrain & Sound", drivetrain, "Transmission, launch control, exhaust, controller bindings and tachometer.")
+        .val([] { return i18n::tr(!drive::settings.enabled ? "Off" : drive::settings.mode ? "Automatic" : "Manual"); })
+        .markNew("1.6.0")
         .link("Appearance", look, "How the car looks: factory paint and trim, dirt, headlights, indicators, doors and windows.")
         .link("Mod Shop", shop, "Every slot the vehicle you're in has and every part the game lists for it, named: engine, "
               "brakes, gearbox, body kit, rims, tires, liveries, lights, tints, interior... Full Upgrade, Random Look, Back "
@@ -1619,7 +1639,8 @@ int buildOptions() {
         .val([] { return std::string(g_drive == DRIVE_OFF ? "" : "On"); })
         .link("Shops", shops, "Teleport to a repair shop or a specialist shop (customs, motorcycles, marinas, hangars), "
               "or straight to the right one for what you're driving.")
-        .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check.")
+        .link("Speedometer", speedo, "Your vehicle's speed on screen: units, position, peak speed and an accuracy check. Drivetrain & "
+              "Sound's tachometer takes its place while it shows.")
         .val([] { return std::string(speedometer::enabled() ? "On" : "Off"); })
         .action("Remove Tracker", "Takes the tracker off the car you're in (any car: one you spawned, stole or own) with the "
                 "game's own remove call, then checks it. Its look stays as it is. Value: what the game says is in the "

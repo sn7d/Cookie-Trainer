@@ -6,6 +6,9 @@ cd "$(dirname "$0")"
 VICEHOOK=${VICEHOOK:-../../../vicehook}
 python3 gen_native_db.py "$VICEHOOK/data/natives-1794606036.json"
 g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim -ldl
+# Super Punch's hit rules (Kerosene 0.14.0, codeApe-7's #227): 1,440 approach angles on four vehicle lengths, damage
+# sources, stale flags, body contact, grapples, slaps and riding.
+g++ -std=c++17 -O1 -I"$VICEHOOK/sdk/inc" -I../../src punch_rules_test.cpp -o punch_rules_test && ./punch_rules_test
 rm -rf run && mkdir -p run/mods/CookieTrainer && cp -r ../../data/* run/mods/CookieTrainer/
 COOKIETRAINER_SIM_ROOT="$PWD/run/" ./sim
 
@@ -43,6 +46,26 @@ fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WF
 g++ -std=c++17 -O1 -w -DCOOKIETRAINER_SNOW_GROUND -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim_ground -ldl
 fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim_ground
 rm -f sim_ground
+# Kerosene 0.14.0 (Cookie Trainer 1.6.0): Sprint Indoors (Daniel210191's #296) and No Restricted Areas' page
+# (artinMirzay's #290); Locations on the street beside a building, hotels at their door (MaximiliumM's #84); and
+# Drivetrain & Sound (Daniel210191's #211): its menu, kept settings and a restart after restoring defaults, then its own tests.
+fresh run_indoor;   COOKIETRAINER_SIM_ROOT="$PWD/run_indoor/" COOKIETRAINER_SIM_INDOOR=1 ./sim
+fresh run_tp;       COOKIETRAINER_SIM_ROOT="$PWD/run_tp/" COOKIETRAINER_SIM_TP=1 ./sim
+command -v python3 >/dev/null 2>&1 && (cd ../.. && python3 -m unittest tests/tools/test_gen_surveyed.py)
+fresh run_drivetrain
+COOKIETRAINER_SIM_ROOT="$PWD/run_drivetrain/" COOKIETRAINER_SIM_DRIVETRAIN=1 ./sim
+COOKIETRAINER_SIM_ROOT="$PWD/run_drivetrain/" COOKIETRAINER_SIM_DRIVETRAIN=2 ./sim
+COOKIETRAINER_SIM_ROOT="$PWD/run_drivetrain/" COOKIETRAINER_SIM_DRIVETRAIN=3 ./sim
+for test in drivetrain_stability_test drivetrain_wheelbrake_test drivetrain_esc_throttle_test \
+    drivetrain_native_lift_test drivetrain_lift_lifetime_test drivetrain_lift_preview_test drivetrain_lift_flames_test \
+    drivetrain_manual_compare_test drivetrain_asr_test drivetrain_transitions_test drivetrain_rpm_test drivetrain_instruments_test \
+    drivetrain_boost_test drivetrain_fuel_test drivetrain_tuning_test drivetrain_stop_test drivetrain_power_test drivetrain_test \
+    launch_release_test drivetrain_hud_test drivetrain_routes_test; do
+    g++ -std=c++17 -O2 -Wall -Wextra -Werror "../$test.cpp" -o "run_drivetrain/$test"
+    "run_drivetrain/$test"
+done
+g++ -std=c++17 -O2 -Wall -Wextra -Werror -pthread ../wheel_probe_test.cpp -o run_drivetrain/wheel_probe_test
+run_drivetrain/wheel_probe_test
 # The update check: what GitHub answers, and what the menu does with it.
 for m in newer:v99.0.0-alpha same:v1.5.0-alpha older:v1.4.1-alpha none: junk:latest off:v99.0.0-alpha; do
   fresh run_update; COOKIETRAINER_SIM_ROOT="$PWD/run_update/" COOKIETRAINER_SIM_UPDATE="${m%%:*}" COOKIETRAINER_SIM_LATEST="${m#*:}" ./sim

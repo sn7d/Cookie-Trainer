@@ -2,6 +2,7 @@
 //
 // Translations (Kerosene 0.10.0): Menu Settings > Language, by xuanwoa (github.com/xuanwoa, Kerosene pull request #15).
 #include "cookietrainer.h"
+#include "drivetrain.h"
 
 extern bool g_unloaded;  // main.cpp
 
@@ -534,6 +535,7 @@ int buildMenu() {
             sandbox::reset();
             visuals::reset();
             npc::reset();
+            drive::off();
             vautodrive::reset();
             aimassist::off();
             util::notify("All Cookie Trainer effects off");
@@ -563,6 +565,7 @@ int buildMenu() {
             sandbox::reset();
             visuals::reset();
             npc::reset();
+            drive::off();
             vautodrive::reset();
             aimassist::off();
             bodyshape::off();
@@ -848,7 +851,18 @@ int buildMenu() {
               "by ACDevkit and the Kerosene team.")
         .info("Addon API 1.3", "HUD widgets, addon hotkeys and input, events, services and dependencies: Kerosene 0.13.5. The "
               "Wallet and Bounties examples and the API Test addon are Kerosene's too.")
-        .info("ViceHook 0.15.0", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
+        // Kerosene 0.14.0 (Cookie Trainer 1.6.0).
+        .info("Drivetrain & Sound", "The gearbox, launch control, traction and stability control, exhaust and tachometer: "
+              "Daniel210191 (Kerosene pull request #211), with VIper Manual Transmission by viper-community (bobinson's request, "
+              "tuning and playtesting) and SafetyHook by cursey.")
+        .info("No Restricted Areas", "artinMirzay (Kerosene pull request #290), with the findings of fxceless's bbc-mods.")
+        .info("Sprint Indoors", "Daniel210191 (Kerosene pull request #296).")
+        .info("Bodyguards Update", "Targets, pursuit, stations, climbing and the loadouts: atatotata (Kerosene pull request #90).")
+        .info("Super Punch on Contact", "codeApe-7 (Kerosene pull request #227).")
+        .info("Auto Drive Along the GPS Route", "D-E-N-U (Kerosene pull request #229) and chendaleiQ (Kerosene pull request #181).")
+        .info("Locations and Put Clothes Back", "The street beside a building, hotels at their door, Wearing Now's Off rows and Put "
+              "Clothes Back: MaximiliumM (Kerosene pull requests #84 and #83).")
+        .info("ViceHook 0.20.0", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;

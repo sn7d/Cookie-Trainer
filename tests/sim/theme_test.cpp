@@ -560,6 +560,33 @@ void styleTest(WsHarness& h) {
         h.check(left, "banner_image_fit = left: at the banner's left edge");
         h.check(count(d, 'M') >= 2 && count(d, 'M') == count(d, 'E'), "every mask is closed");
     }
+
+    // 5. A picture behind the whole menu stays still while you scroll (0.14.0): the description box keeps the height of the page's
+    // longest description, so the menu (and its picture) doesn't grow and shrink with each row's line count.
+    writeFile(dir + "whole_menu.ini", "name = Whole Menu Picture\nmenu_image = test_banner.png\n");
+    ui::reloadThemes();
+    ui::settings.accent = ui::themeByFile("whole_menu.ini");
+    h.frames(4);
+    for (int i = 0; i < 12 && h.title() != "Main Menu"; ++i) { h.tap(VK_BACK); h.frames(2); }
+    {
+        std::set<std::string> places;  // where the menu's picture is drawn, row by row
+        int rows = 0;
+        for (int i = 0; i < 14; ++i, ++rows) {
+            h.frames(3);
+            const std::string name = "theme_wholemenu_row" + std::to_string(i);
+            h.shot(name);
+            for (const auto& l : drawing(name)) {
+                char path[512];
+                float x, y, w, hh, o;
+                if (l.empty() || l[0] != 'I' || sscanf(l.c_str(), "I %511s %f %f %f %f %f", path, &x, &y, &w, &hh, &o) != 6) continue;
+                if (std::string(path).find("test_banner.png") == std::string::npos) continue;
+                places.insert(util::fmt("%.4f %.4f %.4f %.4f", x, y, w, hh));
+                break;  // the first one: the picture behind the whole menu
+            }
+            h.tap(VK_DOWN);
+        }
+        h.check(places.size() == 1, util::fmt("menu_image stays in one place while scrolling %d rows (%zu places)", rows, places.size()));
+    }
 }
 
 }  // namespace
@@ -832,7 +859,16 @@ void effectsTest(WsHarness& h) {
     h.shot("fx_bubbles");
     {
         const auto d = drawing("fx_bubbles");
-        h.check(colourCount(d, 'P', "2266ff") >= 12, util::fmt("particles = bubbles over the menu: round (polygons), 12 of them (%d)", colourCount(d, 'P', "2266ff")));
+        // A bubble right at the top or bottom edge has faded to nothing on that frame (edge()): it's drawn again a few
+        // frames on. Two moments apart, so the count doesn't hang on where the clock stands (0.14.0's earlier theme
+        // checks moved it onto such a frame: 11).
+        int bubbles = colourCount(d, 'P', "2266ff");
+        if (bubbles < 12) {
+            h.frames(4);
+            h.shot("fx_bubbles2");
+            bubbles = std::max(bubbles, colourCount(drawing("fx_bubbles2"), 'P', "2266ff"));
+        }
+        h.check(bubbles >= 12, util::fmt("particles = bubbles over the menu: round (polygons), 12 of them (%d)", bubbles));
         h.check(ui::themeValue("animation_fps") == "10", "animation_fps = 10 is read");
     }
     // On a 10-a-second clock the bubbles stand still between steps: two frames 1/60 s apart draw the same.
@@ -1002,9 +1038,20 @@ void fontTest(WsHarness& h) {
             pics += l.rfind("I ", 0) == 0 && l.find("themes/sw.png") != std::string::npos;
             onPics += l.rfind("I ", 0) == 0 && l.find("themes/on.png") != std::string::npos;
         }
-        h.check(pics >= 2, util::fmt("toggle_image and badge_image: pictures on the switches that are off and the tags (%d)", pics));
+        // Cookie Trainer 1.6.0: Menu Settings' first screen has no NEW tag any more (1.5.5's rows there belong to the older
+        // series), so here only the switch that's off shows toggle_image; the tags' badge_image is checked on Movement below.
+        h.check(pics >= 1, util::fmt("toggle_image: pictures on the switches that are off (%d)", pics));
         // Cookie Trainer's Menu Settings shows two switches that are on in its first screen (Kerosene's Appearance page, three).
         h.check(onPics >= 2, util::fmt("toggle_on_image: the whole switch for every one that's on (%d)", onPics));
+    }
+    toMain();
+    if (h.open("Movement")) {  // Sprint Indoors is NEW in 1.6.0, with switches that are off around it
+        h.frames(6);
+        h.shot("switch_movement");
+        int pics = 0;
+        for (const auto& l : drawing("switch_movement"))
+            pics += l.rfind("I ", 0) == 0 && l.find("themes/sw.png") != std::string::npos;
+        h.check(pics >= 2, util::fmt("toggle_image and badge_image: pictures on the switches that are off and the NEW tag (%d)", pics));
     }
     toMain();
     ui::settings.accent = 0;
