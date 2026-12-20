@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 env:
-  VICEHOOK_TAG: v0.20.0  # the ViceHook Kerosene 0.14.0 ships (Cookie Trainer 1.6.0)
+  VICEHOOK_TAG: v0.27.1  # Kerosene 0.14.1 ships 0.27.0 with upstream's startup crash fix, which 0.27.1 has (Cookie Trainer 1.6.1)
 
 jobs:
   build:
@@ -36,7 +36,7 @@ jobs:
         run: |
           ./update_vicehook.ps1 tag $env:VICEHOOK_TAG nopause
           if ($LASTEXITCODE -ne 0) {
-            # 0x000NULL tagged ViceHook v0.20.0 without a GitHub release to download (2026-12-19): build that tag, unchanged.
+            # A ViceHook tag without a GitHub release to download (v0.20.0 on 2026-12-19): build that tag, unchanged.
             Write-Host "No $env:VICEHOOK_TAG release to download: building ViceHook $env:VICEHOOK_TAG from its official source."
             git clone --quiet --depth 1 --branch $env:VICEHOOK_TAG https://github.com/0x000NULL/vicehook ../vicehook-darner
             if ($LASTEXITCODE -ne 0) { exit 1 }

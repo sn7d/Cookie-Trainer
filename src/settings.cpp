@@ -537,6 +537,7 @@ int buildMenu() {
             npc::reset();
             drive::off();
             vautodrive::reset();
+            vehicles::reset();  // 0.14.1: nothing left indestructible or boosted (#275, #320)
             aimassist::off();
             util::notify("All Cookie Trainer effects off");
             addons::event(KEROSENE_EVENT_EFFECTS_OFF);
@@ -567,6 +568,7 @@ int buildMenu() {
             npc::reset();
             drive::off();
             vautodrive::reset();
+            vehicles::reset();  // 0.14.1: Indestructible, Auto Repair (#266, #275), Engine Power and Top Speed Boost (#320)
             aimassist::off();
             bodyshape::off();
             addons::shutdown();
@@ -862,7 +864,20 @@ int buildMenu() {
         .info("Auto Drive Along the GPS Route", "D-E-N-U (Kerosene pull request #229) and chendaleiQ (Kerosene pull request #181).")
         .info("Locations and Put Clothes Back", "The street beside a building, hotels at their door, Wearing Now's Off rows and Put "
               "Clothes Back: MaximiliumM (Kerosene pull requests #84 and #83).")
-        .info("ViceHook 0.20.0", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
+        // Kerosene 0.14.1 (Cookie Trainer 1.6.1).
+        .info("Wardrobe Anywhere", "The game's own wardrobe where you stand: Solilord (Kerosene pull request #206), after D-E-N-U's report.")
+        .info("Freeze Time In Menu", "Holacarlely (Kerosene pull request #336), who also added 96 missing texts in English and Chinese (#337).")
+        .info("Italian", "The Italian translation: MarcoDo (Kerosene pull request #204).")
+        .info("Vehicle Fixes", "Engine Power on the game's scale, Indestructible keeping parts on, ScooterBros deliveries and traffic after "
+              "Density None: Daniel210191 (Kerosene pull requests #320, #318, #292, #321). Auto Repair on the game's health scale: "
+              "Maksim1235678901 (#256), from the reports of RichieWeed420, ruoyuhan93-wq and weishen1121; Indestructible switched "
+              "off for good: manyuedefuyun's report (#275).")
+        .info("Spooner and Bookmarks Fixes", "Left-click drag with Vodka's cursor, physics after a drag, and bookmark deletes and names: "
+              "Maksim1235678901 (Kerosene pull requests #293, #294, #205).")
+        .info("More 1.6.1 Fixes", "Notifications on ultrawide screens: Paladin173 (#334). The selected_arrow theme colour: artinMirzay (#228). "
+              "Reports and research: GuitarFreak027 (#272), Paradox101 (#338), XIYBHK (#332), Kaidan-29 (#317), Syarx (#289) and "
+              "DarthPotato (#340). Kerosene issues and pull requests.")
+        .info("ViceHook 0.27.1", "ViceHook, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;

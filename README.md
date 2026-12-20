@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.6.0-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.6.1-alpha
 </p>
 
 <p align="center">
@@ -48,7 +48,7 @@ where the game won't, **Sprint Indoors** lets you run inside, and bodyguards fin
 | **Vehicle Options** | **Drivetrain & Sound** (a real gearbox, launch control, traction control, exhaust pops and a tachometer), **Mod Shop** (every slot and every part by name, Full Upgrade, Back to Stock), **Wheels & Tires** (rims, 81 tire sets, size, camber, ride height), **Saved Vehicles** (your car saved exactly as it is, up to 200), **Performance** (engine power, top speed, Brake Power, boost), **Appearance** (factory paint and trim, dirt, headlights, indicators, doors, windows), **Damage & Repair** (repair, indestructible, health, what can't break), **Vehicle Mods** (custom paint in any colour, nitrous), fuel and unlocking, plus Grip, Vehicle Jump and a Police Siren. **Shops** teleports you and your car to a repair shop, a specialist shop, or the right one for what you're driving. |
 | **Locations** | 1,414 named places in Leonida, with search, nearest to you, regions and categories. You always land on the ground. |
 | **Teleport & Bookmarks** | Your map waypoint, typed coordinates, your own saved spots, and undo for the last teleport. |
-| **Wardrobe** | The full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP), **Body Layers** (EXP) and saved outfits. |
+| **Wardrobe** | **Wardrobe Anywhere** (the game's own wardrobe where you stand, EXP), the full catalog of 6,311 pieces for Jason, Lucia or any model you became, plus 10,001 pieces only NPCs wear (police and SWAT gear, masks, animal costumes), Character Looks, Body Shape (EXP), **Body Layers** (EXP) and saved outfits. |
 | **Animations** | 1,424 scenario animations for you or the people around you: dance, smoke, sit, lean, work out. |
 | **Peds** | Spawn any person or one of 310 animals beside you, or turn into one with the model changer, or Wear Their Look to keep playing the story in anyone's look (animals can attack, jump and fly). Play as the nearest person, or save NPCs to bring back. 2,540 peds in 27 categories, and a restore point that brings back an invisible Jason or Lucia. |
 | **Spawn by Hash** | Anything the game has by its hash or name: vehicles, peds, objects, clothing, parts, weapons and items. |
@@ -59,7 +59,7 @@ where the game won't, **Sprint Indoors** lets you run inside, and bodyguards fin
 | **Spooner** | Place objects, vehicles and peds from a free camera, then move, turn, freeze or attach them. Works on a controller. |
 | **World** | Clear an area, freeze traffic, start a riot, change how many cars and people there are, gravity, and **No Restricted Areas** (EXP). |
 | **Sandbox** | 24 toys for the world around you: Tornado, Black Hole, Vehicle Gun, Super Punch, Ground Slam, Zombie Mode and more. |
-| **Time & Weather** | Any time of day, freeze the clock, slow motion, every weather type, and **Fix Game Weather** (EXP) for the game's own stuck weather. |
+| **Time & Weather** | Any time of day, freeze the clock, slow motion, **Freeze Time In Menu**, every weather type, and **Fix Game Weather** (EXP) for the game's own stuck weather. |
 | **Visuals** | Boxes and names over people and vehicles through walls, a crosshair, a radar, an info panel and the game's own minimap blips. Hide From Capture keeps it off your recordings. |
 | **Story & Mission** | Fail the mission you're on (to retry or skip it from the game's own fail screen), bring the other story character to you, or swap to them. |
 | **Addons** | Pages from other plugins that use the Kerosene addon API ([docs/ADDONS.md](docs/ADDONS.md)). |
@@ -78,7 +78,11 @@ GIFs, sounds and particles, with Undo, and an export you can share on the Worksh
 
 ## New in 1.6
 
-**1.6.0** brings in Kerosene 0.14.0. **Drivetrain & Sound** (Vehicle Options) turns driving into real driving: a quicker
+**1.6.1** brings in Kerosene 0.14.1. **Wardrobe Anywhere** opens the game's own wardrobe wherever you stand, **Freeze
+Time In Menu** slows the game while the menu is open, and the menu speaks **Italian**. Auto Repair no longer makes the
+car twitch, Indestructible really turns off, and the Spooner works on Vodka. ViceHook 0.27.1 comes in both zips.
+
+**1.6.0** brought in Kerosene 0.14.0. **Drivetrain & Sound** (Vehicle Options) turns driving into real driving: a quicker
 automatic or a manual with a clutch, launch control, traction and stability control, exhaust pops and flames, and a
 tachometer with 0-100 times. **No Restricted Areas** (World) lifts the game's limits around the story house, **Sprint
 Indoors** (Movement) lets you run in shops and rooms, and **Bodyguards** carry the loadout you pick, chase hostiles
@@ -231,7 +235,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5 and 0.14.0 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5, 0.14.0 and 0.14.1 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -310,11 +314,17 @@ Rows can carry a badge:
   (Locations, Put Clothes Back); with [SafetyHook](https://github.com/cursey/safetyhook) by cursey,
   [VIper Manual Transmission](https://github.com/viper-mods/mod-manual-transmission) by viper-community (bobinson's
   tuning) and [bbc-mods](https://github.com/fxceless/bbc-mods) by fxceless.
+- From Kerosene 0.14.1: [Solilord](https://github.com/Solilord) (Wardrobe Anywhere),
+  [Maksim1235678901](https://github.com/Maksim1235678901) (Auto Repair, Spooner, bookmarks),
+  [Daniel210191](https://github.com/Daniel210191) (Indestructible, Engine Power, traffic),
+  [Holacarlely](https://github.com/Holacarlely) (Freeze Time In Menu, missing texts), [MarcoDo](https://github.com/MarcoDo)
+  (Italian), [Paladin173](https://github.com/Paladin173) (notifications on ultrawide screens),
+  [artinMirzay](https://github.com/artinMirzay) (a theme colour) and [DarthPotato](https://github.com/DarthPotato) (research).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
-  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.20.0, unchanged: its official release files, or built from its official
+  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.27.1, unchanged: its official release files, or built from its official
   source while that release isn't published.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.

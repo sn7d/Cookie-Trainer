@@ -9,6 +9,13 @@ g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include s
 # Super Punch's hit rules (Kerosene 0.14.0, codeApe-7's #227): 1,440 approach angles on four vehicle lengths, damage
 # sources, stale flags, body contact, grapples, slaps and riding.
 g++ -std=c++17 -O1 -I"$VICEHOOK/sdk/inc" -I../../src punch_rules_test.cpp -o punch_rules_test && ./punch_rules_test
+# Notifications sized for ultrawide screens (Kerosene 0.14.1, Paladin173's #334).
+(
+toast_test=$(mktemp)
+trap 'rm -f -- "$toast_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../toast_layout_test.cpp -o "$toast_test"
+"$toast_test"
+)
 rm -rf run && mkdir -p run/mods/CookieTrainer && cp -r ../../data/* run/mods/CookieTrainer/
 COOKIETRAINER_SIM_ROOT="$PWD/run/" ./sim
 
