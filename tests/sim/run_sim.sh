@@ -16,6 +16,37 @@ trap 'rm -f -- "$toast_test"' 0
 g++ -std=c++17 -O2 -Wall -Wextra -Werror ../toast_layout_test.cpp -o "$toast_test"
 "$toast_test"
 )
+# Vehicle Pictures: the game's own store, not a pack's patch layer (#308).
+(
+store_test=$(mktemp)
+trap 'rm -f -- "$store_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../vpreview_store_test.cpp -o "$store_test"
+"$store_test"
+)
+# ScooterBros (0.14.2, #257): the app's focus (10,000 selection changes).
+(
+scooter_test=$(mktemp)
+trap 'rm -f -- "$scooter_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../scooter_focus_test.cpp -o "$scooter_test" && "$scooter_test"
+)
+# Mod Shop (0.14.2, #363, #146): Back to Stock's plan and part names without the game's text markup.
+(
+shop_test=$(mktemp)
+trap 'rm -f -- "$shop_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../vehshop_stock_test.cpp -o "$shop_test" && "$shop_test"
+)
+# Menu input (0.14.2, #335): taps between two of ViceHook's key reads reach the menu, once.
+(
+tap_test=$(mktemp)
+trap 'rm -f -- "$tap_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../tap_rescue_test.cpp -o "$tap_test" && "$tap_test"
+)
+# Picture cards for animals, weapons, items and props (0.14.2, #151): the tables, and with COOKIETRAINER_SIM_TTPF every picture.
+(
+pic_test=$(mktemp)
+trap 'rm -f -- "$pic_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../picture_keys_test.cpp ../../src/ttpf.cpp -o "$pic_test" && "$pic_test"
+)
 rm -rf run && mkdir -p run/mods/CookieTrainer && cp -r ../../data/* run/mods/CookieTrainer/
 COOKIETRAINER_SIM_ROOT="$PWD/run/" ./sim
 
@@ -99,6 +130,8 @@ fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VP
 # API 1.3): fake addons that draw, read and keep input, hear the game (through a stand-in for ViceHook's event bus) and
 # each other, need each other and call each other's services; and examples/api-test-addon, run as it is.
 # examples/library-addon (Wallet and Bounties), built as they are, for the services run to load.
+# ScooterBros (Kerosene 0.14.2, Daniel210191's #257): the phone card and its settings, on a fresh folder (the same store).
+fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VPIC=1 COOKIETRAINER_SIM_SCOOTER=1 ./sim
 for x in wallet bounties; do g++ -std=c++17 -O1 -shared -fPIC -I../../include ../../examples/library-addon/${x}_addon.cpp -o lib$x.so; done
 export COOKIETRAINER_SIM_EXAMPLES="$PWD"
 for m in HUD=1 HUD=2 INPUT=1 EVENTS=1 SERVICES=1 APITEST=1; do

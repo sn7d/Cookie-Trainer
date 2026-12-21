@@ -294,6 +294,7 @@ void load() {
     s.menuSoundVolume = std::max(0, std::min(100, ini.geti("menu_sound_volume", s.menuSoundVolume)));
     s.warnings = ini.geti("warning_notifications", s.warnings) != 0;  // 0.13.1
     s.pictures = ini.geti("picture_previews", s.pictures) != 0;
+    s.scooterPreview = ini.geti("scooterbros_preview", s.scooterPreview) != 0;  // 0.14.2 (#257)
     s.padWindow = std::clamp(ini.geti("pad_combo_window", s.padWindow), 0, 400);
     s.pricedown = ini.geti("pricedown_headings", s.pricedown) != 0;
     s.textNudge = std::max(-0.3f, std::min(0.3f, ini.getf("text_nudge", s.textNudge)));
@@ -369,6 +370,7 @@ void save() {
     ini.seti("menu_sound_volume", s.menuSoundVolume);
     ini.seti("warning_notifications", s.warnings);
     ini.seti("picture_previews", s.pictures);
+    ini.seti("scooterbros_preview", s.scooterPreview);
     ini.seti("pad_combo_window", s.padWindow);
     ini.seti("pricedown_headings", s.pricedown);
     ini.set("language", s.language.empty() ? "en-US" : s.language);
@@ -430,6 +432,10 @@ int buildMenu() {
         .toggle("Picture Previews", &s.pictures, "The selected vehicle's picture from the game in a card beside the menu "
                 "(Kerosene 0.13.0). Off: no card, and nothing is read from the game's files.", persist)
         .markNew("1.5.0")
+        // Kerosene 0.14.2: the ScooterBros phone app's card, apart from the menu's (Daniel210191's pull request #257).
+        .toggle("ScooterBros Preview", &s.scooterPreview, "Shows the vehicle on the left while browsing or requesting it in "
+                "ScooterBros. Paint and upgrades may differ.", persist)
+        .markNew("1.6.2")
         .real("Menu Size", &s.sizeScale, 0.8f, 1.3f, 0.05f, "x%.2f", "The height of the rows, header and footer, on top of "
               "the theme's own (x1.00). Bigger rows are easier to read from the couch; smaller ones fit more on screen.", persist)
         .real("Text Size", &s.textScale, 0.8f, 1.3f, 0.05f, "x%.2f", "The size of all the menu's text, on top of the "
@@ -877,7 +883,18 @@ int buildMenu() {
         .info("More 1.6.1 Fixes", "Notifications on ultrawide screens: Paladin173 (#334). The selected_arrow theme colour: artinMirzay (#228). "
               "Reports and research: GuitarFreak027 (#272), Paradox101 (#338), XIYBHK (#332), Kaidan-29 (#317), Syarx (#289) and "
               "DarthPotato (#340). Kerosene issues and pull requests.")
-        .info("ViceHook 0.27.1", "ViceHook, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
+        // Kerosene 0.14.2 (Cookie Trainer 1.6.2).
+        .info("Korean and More Translations", "Korean: bscyn (Kerosene pull request #360). French: fraustiz (#370). Turkish: bugycugy "
+              "(#352) and akarakalp (#199, #164). Chinese: codeApe-7 (#259). Kerosene's remaining texts in its ten languages were "
+              "translated by Claude (AI), as Kerosene marks in each file.")
+        .info("Pictures and ScooterBros Preview", "Pictures of animals, weapons, items and props: afkarxyz (#151). Vehicle pictures "
+              "from the game's own store: arnaudaprahamian (#371). ScooterBros Preview: Daniel210191 (#257).")
+        .info("Consumables and Wardrobe", "Fill and Infinite Consumables: Gamen0ut (#236), asked for by gabbeaudin017. Add All to "
+              "Wardrobe: ReSerendipity (#223). Lucia's chapter 2 hair: D-E-N-U (#350), asked for by TheCuteMargaret.")
+        .info("More 1.6.2 Fixes", "Lock Wanted Level holding the chase: PhialsBasement (#348). Super Punch on a real hit: codeApe-7 "
+              "(#355). The Mod Shop's rim styles: Eisbrecher17 (#146). Reports and logs: Vektor010, zw19881023-ops, xrnrvn, "
+              "SanderH89, EgoHeroic, crimzind, LexingtonCV2-hub, Runixzan, tanzilrafin6-crypto and yace0. Kerosene issues and pull requests.")
+        .info("ViceHook 0.28.1", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;

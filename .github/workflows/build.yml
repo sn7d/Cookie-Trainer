@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 env:
-  VICEHOOK_TAG: v0.27.1  # Kerosene 0.14.1 ships 0.27.0 with upstream's startup crash fix, which 0.27.1 has (Cookie Trainer 1.6.1)
+  VICEHOOK_TAG: v0.28.1  # the ViceHook Kerosene 0.14.2 ships (Cookie Trainer 1.6.2)
 
 jobs:
   build:

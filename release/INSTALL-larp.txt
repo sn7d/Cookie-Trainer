@@ -24,7 +24,7 @@ vodka-rdna, MiniXS, bandaid and SHADDER. For VIctory, foxhound, Ocean Drive or d
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 8).
    bin\xinput1_4.dll              Proxy loader: forwards all XInput calls to Windows and loads ViceHook.
    sdl3\SDL3.dll                  SDL 3.4.22 (zlib licence, libsdl.org), for larp builds without one (see 6).
-   mods\ViceHook.dll              ViceHook script hook (0.27.1, unchanged: its official release or its official source).
+   mods\ViceHook.dll              ViceHook script hook (0.28.1, unchanged: its official release or its official source).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.
@@ -284,6 +284,16 @@ the folder with vodka.exe, so you end up with:
 
 Vodka doesn't ship a file called xinput1_4.dll or a mods folder, and its updater leaves both alone.
 Start the game with Play in the Vodka launcher and press F4.
+
+Don't use the Americas Launcher: it plays a copy of Vodka of its own (in
+AppData\Local\AmericasLauncher\...\deps) under which Cookie Trainer doesn't load, with no menu and no ViceHook.log
+(#359). Use Vodka's own launcher (vodka-launcher.exe) and install into that Vodka's folder; install.bat says so
+if it's pointed at the Americas Launcher's copy.
+
+The Vodka launcher's Mods page can't switch Cookie Trainer on or off (its switch is greyed out, #265): Cookie Trainer is
+started by ViceHook's xinput1_4.dll beside vodka.exe, not by Vodka's own mod loader. To play without it, rename
+that xinput1_4.dll (to xinput1_4.dll.off, say) and rename it back to play with it; that turns ViceHook and every
+plugin in mods off. To just hide the menu, press F4.
 
 Vodka uses F5 (force on foot), F6 (cursor lock), F7 (its first-person view), F8 (vehicle camera
 auto-center), F9 (performance HUD) and F10 (its settings menu) itself, so under Vodka Cookie Trainer's keys
