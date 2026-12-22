@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.6.2-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.6.5-alpha
 </p>
 
 <p align="center">
@@ -78,7 +78,12 @@ GIFs, sounds and particles, with Undo, and an export you can share on the Worksh
 
 ## New in 1.6
 
-**1.6.2** brings in Kerosene 0.14.2. The menu speaks **Korean**, and the other languages cover the whole menu.
+**1.6.5** brings in Kerosene 0.14.5. **Vehicle Armour** (Mod Shop) puts the game's bulletproof glass, tyres and body
+armour on any vehicle, **Rename an Outfit** gives your saved outfits names, and `pad_input=0` leaves the controller to
+the game and the menu to the keyboard. Controller presses count once again, the d-pad keeps to its direction, and Auto
+Repair works with Indestructible on. ViceHook 0.29.2 comes in both zips.
+
+**1.6.2** brought in Kerosene 0.14.2. The menu speaks **Korean**, and the other languages cover the whole menu.
 Animals, weapons, items and props get **pictures** beside the menu, ScooterBros shows the car you highlight, and
 clothes you put on **stay after a load**. **Fill Consumables** and **Add All to Wardrobe** are new, quick presses
 always reach the menu, and the Mod Shop keeps the wheels on. ViceHook 0.28.1 comes in both zips.
@@ -240,7 +245,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5, 0.14.0, 0.14.1 and 0.14.2 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5, 0.14.0, 0.14.1, 0.14.2 and 0.14.5 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -333,11 +338,15 @@ Rows can carry a badge:
   (Lucia's hair), [PhialsBasement](https://github.com/PhialsBasement) (Lock Wanted Level),
   [arnaudaprahamian](https://github.com/arnaudaprahamian) (vehicle pictures) and [Eisbrecher17](https://github.com/Eisbrecher17)
   (rim styles).
+- From Kerosene 0.14.5: [D-E-N-U](https://github.com/D-E-N-U) (Vehicle Armour), [mokkamokacaffe](https://github.com/mokkamokacaffe)
+  (Rename an Outfit) and [arnaudaprahamian](https://github.com/arnaudaprahamian) (the keyboard-only menu), with reports
+  and requests from [Reversitory](https://github.com/Reversitory), [MOMON128](https://github.com/MOMON128),
+  [GirthquakeGamingxo](https://github.com/GirthquakeGamingxo) and [jonaaa20](https://github.com/jonaaa20).
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
-  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.28.1, unchanged: its official release files, or built from its official
+  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.29.2, unchanged: its official release files, or built from its official
   source while that release isn't published.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.

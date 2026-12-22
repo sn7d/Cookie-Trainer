@@ -23,7 +23,7 @@ permissions:
   contents: write
 
 env:
-  VICEHOOK_TAG: v0.28.1  # the ViceHook Kerosene 0.14.2 ships (Cookie Trainer 1.6.2)
+  VICEHOOK_TAG: v0.29.2  # the ViceHook Kerosene 0.14.5 ships (Cookie Trainer 1.6.5)
 
 jobs:
   build:

@@ -24,7 +24,7 @@ On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.
 
    install.bat                    Automated installer (plain batch script; review it in any text editor).
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 7).
-   mods\ViceHook.dll              ViceHook script hook (0.28.1, unchanged: its official release or its official source).
+   mods\ViceHook.dll              ViceHook script hook (0.29.2, unchanged: its official release or its official source).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.

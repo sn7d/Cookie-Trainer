@@ -11,7 +11,7 @@ Kerosene (MIT) - https://github.com/ACDevkit/Kerosene
 
 ViceHook (MIT) - https://github.com/0x000NULL/vicehook
   ViceHook.dll and, in the larp zip, bin\xinput1_4.dll (ViceHook's loader for larp, Nerr, Vodka and the other
-  larp builds) are ViceHook 0.28.1, unchanged: its official release files, or built from its official source while
+  larp builds) are ViceHook 0.29.2, unchanged: its official release files, or built from its official source while
   that release isn't published; Properties on either says which version.
   Licence: ViceHook-LICENSE.txt. Its own third-party notes: ViceHook-NOTICE.md.
 

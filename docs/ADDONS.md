@@ -1001,7 +1001,7 @@ again each time (it takes about 25 nanoseconds). The table must stay valid for a
 - `addon_info(ctx, id, &status)` gives an addon's `state` (`KEROSENE_ADDON_RUNNING`, `_WAITING`, `_OFF` or `_FAILED`),
   `name` and `version`, or returns `KEROSENE_NOT_FOUND` when it isn't installed. `"kerosene"` is Cookie Trainer itself.
 - `service_info(ctx, name, &info)` tells whose a service is (`provider`, and its `version`) and what `kind` it is.
-- Kerosene's own services, called like any other: `kerosene.version` (`{"kerosene":"0.14.2-alpha","api":"1.3",
+- Kerosene's own services, called like any other: `kerosene.version` (`{"kerosene":"0.14.5-alpha","api":"1.3",
   "game_build":...}`), `kerosene.addons` (every addon: `id`, `name`, `version`, `state`, `why` it waits, and its
   `requires` lines) and `kerosene.services` (every service: `name`, `provider` and `kind`).
 

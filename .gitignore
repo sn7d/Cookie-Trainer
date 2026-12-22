@@ -88,3 +88,4 @@ tests/sim/run_indoor/
 tests/sim/run_tp/
 tests/sim/run_drivetrain/
 tests/sim/punch_rules_test
+tests/sim/run_outfits/

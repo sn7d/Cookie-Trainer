@@ -894,7 +894,14 @@ int buildMenu() {
         .info("More 1.6.2 Fixes", "Lock Wanted Level holding the chase: PhialsBasement (#348). Super Punch on a real hit: codeApe-7 "
               "(#355). The Mod Shop's rim styles: Eisbrecher17 (#146). Reports and logs: Vektor010, zw19881023-ops, xrnrvn, "
               "SanderH89, EgoHeroic, crimzind, LexingtonCV2-hub, Runixzan, tanzilrafin6-crypto and yace0. Kerosene issues and pull requests.")
-        .info("ViceHook 0.28.1", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
+        // Kerosene 0.14.5 (Cookie Trainer 1.6.5).
+        .info("Vehicle Armour", "The game's bulletproof glass, tyres and body armour on any vehicle, and the Mod Shop's "
+              "\"Engine Tune N\" parts named: D-E-N-U (Kerosene pull request #262), asked for by jonaaa20 (#240).")
+        .info("Rename an Outfit", "Names for saved outfits: mokkamokacaffe (#372), asked for by GirthquakeGamingxo (#319).")
+        .info("Keyboard-only Menu", "pad_input=0, the controller for the game and the keyboard for the menu: arnaudaprahamian (#341).")
+        .info("More 1.6.5 Fixes", "Controller presses counted once and the d-pad kept to its direction: Reversitory's report "
+              "(#386). Auto Repair with Indestructible: MOMON128's report (#384). Kerosene issues and pull requests.")
+        .info("ViceHook 0.29.2", "ViceHook's official release files, unchanged: 0x000NULL's ViceHook (github.com/0x000NULL/vicehook).")
         .info("SDL 3", "In the larp zip, for larp builds without one: the official SDL3.dll (zlib licence), libsdl.org.")
         .info("Offline Only", "Story mode only. Cookie Trainer never touches online play.");
     return id;

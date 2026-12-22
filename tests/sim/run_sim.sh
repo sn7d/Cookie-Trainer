@@ -41,6 +41,24 @@ tap_test=$(mktemp)
 trap 'rm -f -- "$tap_test"' 0
 g++ -std=c++17 -O2 -Wall -Wextra -Werror ../tap_rescue_test.cpp -o "$tap_test" && "$tap_test"
 )
+# The d-pad keeps to the direction pressed first (0.14.5, #386): a roll onto Right while Down is held doesn't page.
+(
+axis_test=$(mktemp)
+trap 'rm -f -- "$axis_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../dpad_axis_test.cpp -o "$axis_test" && "$axis_test"
+)
+# Auto Repair's hit watch (0.14.5, #384): a crash on an indestructible car is repaired once, nothing else is.
+(
+hit_test=$(mktemp)
+trap 'rm -f -- "$hit_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../hit_watch_test.cpp -o "$hit_test" && "$hit_test"
+)
+# Body Armor by part of the body (0.14.5): torso, arm and leg pieces are worn together.
+(
+parts_test=$(mktemp)
+trap 'rm -f -- "$parts_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../wear_parts_test.cpp -o "$parts_test" && "$parts_test"
+)
 # Picture cards for animals, weapons, items and props (0.14.2, #151): the tables, and with COOKIETRAINER_SIM_TTPF every picture.
 (
 pic_test=$(mktemp)
@@ -132,6 +150,8 @@ fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VP
 # examples/library-addon (Wallet and Bounties), built as they are, for the services run to load.
 # ScooterBros (Kerosene 0.14.2, Daniel210191's #257): the phone card and its settings, on a fresh folder (the same store).
 fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VPIC=1 COOKIETRAINER_SIM_SCOOTER=1 ./sim
+# Saved outfit names (Kerosene 0.14.5, #319, #372), in a fresh folder.
+fresh run_outfits;  COOKIETRAINER_SIM_ROOT="$PWD/run_outfits/" COOKIETRAINER_SIM_OUTFITS=1 ./sim
 for x in wallet bounties; do g++ -std=c++17 -O1 -shared -fPIC -I../../include ../../examples/library-addon/${x}_addon.cpp -o lib$x.so; done
 export COOKIETRAINER_SIM_EXAMPLES="$PWD"
 for m in HUD=1 HUD=2 INPUT=1 EVENTS=1 SERVICES=1 APITEST=1; do

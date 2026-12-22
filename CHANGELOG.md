@@ -1,12 +1,155 @@
 # Cookie Trainer changelog
 
 Cookie Trainer is built from [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit (MIT): 0.9.2-alpha, with
-0.10.0-alpha merged in 1.1.0-alpha, 0.10.1-alpha and 0.10.2-alpha in 1.2.0-alpha, 0.11.0-alpha in 1.3.0-alpha, 0.11.1-alpha in 1.3.1-alpha, 0.12.0-alpha in 1.4.0-alpha, 0.12.1-alpha in 1.4.1-alpha, 0.13.0-alpha in 1.5.0-alpha, 0.13.1-alpha in 1.5.1-alpha, 0.13.5-alpha in 1.5.5-alpha, 0.14.0-alpha in 1.6.0-alpha, 0.14.1-alpha in 1.6.1-alpha, and 0.14.2-alpha in 1.6.2-alpha. Every entry before 1.0.0-alpha,
+0.10.0-alpha merged in 1.1.0-alpha, 0.10.1-alpha and 0.10.2-alpha in 1.2.0-alpha, 0.11.0-alpha in 1.3.0-alpha, 0.11.1-alpha in 1.3.1-alpha, 0.12.0-alpha in 1.4.0-alpha, 0.12.1-alpha in 1.4.1-alpha, 0.13.0-alpha in 1.5.0-alpha, 0.13.1-alpha in 1.5.1-alpha, 0.13.5-alpha in 1.5.5-alpha, 0.14.0-alpha in 1.6.0-alpha, 0.14.1-alpha in 1.6.1-alpha, 0.14.2-alpha in 1.6.2-alpha, and 0.14.5-alpha in 1.6.5-alpha. Every entry before 1.0.0-alpha,
 and every entry marked "Kerosene", is a Kerosene release and is kept as Kerosene's own history. (Kerosene was called
 Vice VI up to 0.4.2-alpha; entries before 0.5.0 use the old names.)
 
 Versions follow MAJOR.MINOR.PATCH with a tag while in development (`-alpha`, `-beta`). The version lives in
 `src/version.h`; bump it and add an entry here for every build you hand out.
+
+## 1.6.5-alpha (2026-12-22)
+
+**Kerosene 0.14.5, merged: the game's own armour on any vehicle, names for your saved outfits, a keyboard-only menu, and
+fixes for controllers, Auto Repair and the Wardrobe.** Everything Kerosene 0.14.5-alpha added and fixed is now in Cookie
+Trainer, in its own flat menu, with each new row tagged NEW. Kerosene's full notes are kept below as its own entry. Thank
+you to [ACDevkit](https://github.com/ACDevkit) and to the three people whose pull requests are in this release:
+[D-E-N-U](https://github.com/D-E-N-U) (Vehicle Armour, [#262](https://github.com/ACDevkit/Kerosene/pull/262)), [mokkamokacaffe](https://github.com/mokkamokacaffe)
+(Rename an Outfit, [#372](https://github.com/ACDevkit/Kerosene/pull/372)) and [arnaudaprahamian](https://github.com/arnaudaprahamian) (the keyboard-only menu, [#341](https://github.com/ACDevkit/Kerosene/pull/341)).
+Thanks also to Reversitory ([#386](https://github.com/ACDevkit/Kerosene/issues/386)), MOMON128 ([#384](https://github.com/ACDevkit/Kerosene/issues/384)), GirthquakeGamingxo ([#319](https://github.com/ACDevkit/Kerosene/issues/319)) and jonaaa20 ([#240](https://github.com/ACDevkit/Kerosene/issues/240)) for the reports and
+requests behind them, and to [0x000NULL](https://github.com/0x000NULL) for ViceHook.
+
+Added (from Kerosene 0.14.5)
+- **Vehicle Armour (Vehicle Options > Mod Shop > Vehicle Armour, EXP)**, by D-E-N-U ([#262](https://github.com/ACDevkit/Kerosene/pull/262)), asked for by jonaaa20
+  ([#240](https://github.com/ACDevkit/Kerosene/issues/240)): the bulletproof glass, tyre armour, body armour and protected fuel tank the game's armoured cars come with, on
+  any vehicle, all at once or one at a time. Remove Armour takes them off. The 45 Mod Shop parts called "Engine Tune N"
+  now say what they are.
+- **Rename an Outfit (Wardrobe > Outfits)**, by mokkamokacaffe ([#372](https://github.com/ACDevkit/Kerosene/pull/372)), asked for by GirthquakeGamingxo ([#319](https://github.com/ACDevkit/Kerosene/issues/319)): "Wear
+  Outfit 1" becomes "1. Night Ride", for every model. A blank name brings the number back, and Favorites and Key Bindings
+  on the outfit keep working.
+- **`pad_input=0` in settings.ini**, by arnaudaprahamian ([#341](https://github.com/ACDevkit/Kerosene/pull/341)): the controller is left to the game and the menu to the
+  keyboard. Auto Drive still stops when you steer. Restart the game after changing it.
+
+Fixed (from Kerosene 0.14.5)
+- **A controller press no longer counts twice** ([#386](https://github.com/ACDevkit/Kerosene/issues/386), reported by Reversitory): the quick-press catch from 1.6.2 took a
+  button's bounce for a second press. Quick taps still get through; `tap_rescue=0` turns the catch off.
+- **The d-pad no longer runs to the bottom of a list** ([#386](https://github.com/ACDevkit/Kerosene/issues/386)): a thumb rolling sideways while you hold Up or Down is
+  ignored until you let go.
+- **Auto Repair works with Indestructible on, and keeps the car clean** ([#384](https://github.com/ACDevkit/Kerosene/issues/384), reported by MOMON128).
+- **A saved outfit brings back a mesh top** ([#364](https://github.com/ACDevkit/Kerosene/issues/364)), **arm, leg and torso armour stay on together**, **a Wear Their Look
+  look keeps its hair when you wash your face**, and **Facial Hair goes on**.
+
+Changed (from Kerosene 0.14.5)
+- **ViceHook 0.29.2 in both zips** (was 0.28.1), its official release, now code-signed: a mod's own `version.dll` beside
+  the game loads again ([#391](https://github.com/ACDevkit/Kerosene/issues/391)).
+- **Addons are told Kerosene 0.14.5-alpha** as the version whose addon API Cookie Trainer carries.
+- **Menu Settings > About** credits Vehicle Armour, Rename an Outfit, the keyboard-only menu and the 1.6.5 fixes.
+
+Developer notes
+- Merged from the `kerosene-upstream` branch (Kerosene 0.14.5-alpha, commit b7c8893), on top of 1.6.2-alpha. Kerosene's
+  new unit tests (d-pad axis, hit watch, body armour parts, quick presses) and the saved-outfit names session are in
+  tests/sim/run_sim.sh.
+- The simulator builds against ViceHook 0.29.2's SDK (VICEHOOK=path to a checkout), the same headers Kerosene bundles.
+- The saved-outfit names session opens the Wardrobe from Cookie Trainer's main menu, past the Quick Tour. The same
+  three simulator checks fail as in 1.6.1 and 1.6.2 (they fail in Kerosene 0.14.1's own simulator too); the other 2,835
+  pass, Kerosene 0.14.5's new tests included.
+- Not checked on Windows or in game yet: please build with build.bat and run `tests\installer\run-tests.cmd` and
+  `tests\pads\run-pads-test.cmd` before release.
+
+## 0.14.5-alpha (2026-12-21), Kerosene
+
+**The game's own armour on any vehicle, names for your saved outfits, a keyboard-only menu, and fixes for controllers,
+Auto Repair and the Wardrobe.**
+
+<!-- highlights: Mod Shop > Vehicle Armour: the game's bulletproof glass, tyres and body armour on any vehicle (D-E-N-U, #262; #240) | Rename saved outfits (mokkamokacaffe, #372; #319) | pad_input=0: the controller is the game's, the menu the keyboard's (arnaudaprahamian, #341) | A controller press no longer counts twice, and the d-pad no longer runs to the bottom of a list (#386) | Auto Repair works with Indestructible on, and keeps the car clean (#384) | A saved outfit brings back a mesh top (#364) | Arm, leg and torso armour stay on together | Hair on a Wear Their Look look stays when you wash your face | Facial Hair goes on | ViceHook 0.29.2: a mod's version.dll loads again (#391) -->
+
+Three pull requests from three people are in this release, from [D-E-N-U](https://github.com/D-E-N-U), [mokkamokacaffe](https://github.com/mokkamokacaffe) and [arnaudaprahamian](https://github.com/arnaudaprahamian). Thanks
+also to everyone whose reports and logs found the bugs fixed here ([docs/CREDITS.md](docs/CREDITS.md)).
+
+Issues fixed: [#386](https://github.com/ACDevkit/Kerosene/issues/386), [#384](https://github.com/ACDevkit/Kerosene/issues/384), [#364](https://github.com/ACDevkit/Kerosene/issues/364) (its saved-outfit part; the rest was fixed in 0.14.2), [#240](https://github.com/ACDevkit/Kerosene/issues/240) and [#319](https://github.com/ACDevkit/Kerosene/issues/319).
+
+### Added
+
+- **Mod Shop > Vehicle Armour** (D-E-N-U, #262; #240; EXP): the bulletproof parts the game's armoured cars come with, on
+  any vehicle. Full Armour, or Bulletproof Glass, Tyre Armour, Body Armour and Protected Fuel Tank one at a time; Remove
+  Armour takes it off. The parts stay on the car when you get out. **Works in game** (Vodka).
+- **Rename saved outfits** (mokkamokacaffe, #372; #319): Wardrobe > Outfits > Rename an Outfit... turns "Wear Outfit 1"
+  into "1. Night Ride", for Jason, Lucia and every other model. Saving over an outfit keeps its name, a blank name brings
+  the number back, and Favorites and Key Bindings on it keep working. **Works in game** (Vodka).
+- **`pad_input=0`: the controller for the game, the keyboard for the menu** (arnaudaprahamian, #341): with this line in
+  `settings.ini`, no pad button opens or moves the menu or fires a hotkey, and nothing on the pad is kept from the game.
+  Auto Drive still stops when you steer or press a trigger. Restart the game after changing it. **Works in game** (Vodka).
+
+### Fixed
+
+- **A controller press no longer counts twice** (#386): the quick-press catch added in 0.14.2 (#335) took a button's
+  bounce for a second press, so A went two menus deep or a row was skipped. Quick taps still get through; `tap_rescue=0` in
+  `settings.ini` turns the catch off. **Works in game** (Vodka, DS4Windows).
+- **Scrolling with the d-pad no longer runs to the bottom of a list** (#386): a thumb rolling sideways while you hold Up
+  or Down is ignored until you let go. Left and Right on their own still jump a page. **Works in game** (Vodka,
+  DS4Windows).
+- **Auto Repair works with Indestructible on, and keeps the car clean** (#384): the car still dented, but its health never
+  dropped, so nothing was repaired. A hard hit is now repaired once the car is still. **Works in game** (Vodka).
+- **A saved outfit brings back a mesh top** (#364): the Mesh Long Sleeve Top was missing when the outfit went back on.
+  **Works in game** (Vodka).
+- **Arm, leg and torso armour stay on together**: since 0.14.1 each Body Armor piece took the others off. A piece now
+  replaces only one on the same part of the body. **Works in game** (Vodka).
+- **Hair and outfits on a Wear Their Look look stay when you wash your face**: the look's own hair and beard came back,
+  because the game's copy of the character never got your changes. **Works in game** (Vodka).
+- **Facial Hair goes on**: beards, mustaches and stubble the character didn't own said "the game has no such piece for
+  this body" (Wardrobe > Hair & Body > Facial Hair). A new one takes all of the last one off.
+  **Works in game** (Vodka).
+- **Mod Shop parts named "Engine Tune N"** (D-E-N-U, #262): 45 of them were suspension, brake, engine or armour parts, and
+  now say so.
+
+### Changed
+
+- **ViceHook 0.29.2 in the zips** (was 0.28.1), ViceHook's official release, now code-signed: a mod's own `version.dll`
+  beside the game loads again. ViceHook had kept it from loading since 0.21.0, which broke MFG Unlocker's 3x and 4x
+  frame generation ([#391](https://github.com/ACDevkit/Kerosene/issues/391)). Not yet tested in game with one.
+
+### Known limits
+
+- **Auto Repair with Indestructible** (#384): only hard hits are seen. Bullet holes and light scrapes wait for the next
+  one, or Instant Repair.
+- **Vehicle Armour** (#262): Protected Fuel Tank isn't saved with the car, so set it again after a load. Remove Armour
+  leaves the bulletproof glass on: Back to Stock takes it off.
+- **`pad_input=0`** (#341): Freecam, Noclip, the Spooner and flying animals are keyboard and mouse only, and the stick
+  still moves your character meanwhile. A pad your emulator doesn't read itself needs DS4Windows or Steam Input.
+
+### Developer notes
+
+- **Pad taps** (`tap_rescue.h`, `ui.cpp`): `taps::Debounce` (2 samples down; 2 samples and 12 ms up). Each pad press has a
+  number, and one ViceHook already showed the menu is never added again, so no clocks are compared.
+- **D-pad** (`dpad_axis.h`, `navPad`): the axis pressed first holds until it's let go; every pad route, not the keyboard.
+- **Auto Repair** (`hit_watch.h`, `vehicles.cpp`): a hit is a loss of 30 m/s per second from 3 m/s or more, repaired once,
+  0.75 s later. The SDK has no dent or dirt getter; dirt is set to 0 every 2 s.
+- **Saved outfits** (`exactly`): a catalog piece filed under a body category (basetops) goes on by its key instead of
+  waiting for the game's build. What still differs is logged by name: `saved, not on:` / `on, not saved:`.
+- **Body Armor** (`wear_parts.h`, `wearOnPed`): 0.14.1's one-at-a-time rule goes by body part there (`armortorso`,
+  `armorarm`, `armorleg`, alt and proxy slots included).
+- **Changes on a look** (`saveChangesTick`): written to the outfits the game keeps when those are Kerosene's
+  (`wearlook::recordHolds`), so the lead's own head and body still come back with the look off. Keep Changes in Save off
+  stops it.
+- **Facial Hair** (`beardFor`, `beardOn`): a catalog beard is the barber's item, with no key of its own. A hidden ped of
+  the character's model is dressed in it, and the pieces the game gives it (beard, mustache, chin, chops, stubble) go on
+  by their keys, all or none. `build.bat lab`'s `beards` command checks every one.
+- **From #262**: renamed Vehicle Armour and Tyre Armour ("Armour" and "Bulletproof Tires" were taken), a fallback for
+  Remove Armour without ViceHook's part calls, all ten languages, and the part names moved into `gen_vehicle_data.py`.
+- **From #372**: named rows keep their numbered keys, Rename rows are keyed by owner and slot, a name left on an empty
+  slot is dropped, and all ten languages.
+- **From #341**: `util::padFollow` still reads the pad for Auto Drive's takeover, animals, Brake Power and the drivetrain's
+  pedals and steering; pad emulation is off with it. `keyboard_driving` still reads the layer's pad.
+- **Tests**: `dpad_axis_test` (14 checks), `hit_watch_test` (42) and `wear_parts_test` (16) are new, `tap_rescue_test` has
+  99; all pass with MSVC `/W4 /WX`, as do the 86 pad checks with the pad test's own build. The Linux simulator hasn't been
+  run on this version.
+- **`docs/menu.json`**: Rename an Outfit added by hand, as the exporter would write it (it needs the Linux simulator).
+
+### Pull requests in this release
+
+- [#262](https://github.com/ACDevkit/Kerosene/pull/262), [D-E-N-U](https://github.com/D-E-N-U): Mod Shop > Vehicle Armour, and the "Engine Tune N" parts named (#240). Thank you!
+- [#372](https://github.com/ACDevkit/Kerosene/pull/372), [mokkamokacaffe](https://github.com/mokkamokacaffe): Rename saved outfits (#319). Thank you!
+- [#341](https://github.com/ACDevkit/Kerosene/pull/341), [arnaudaprahamian](https://github.com/arnaudaprahamian): `pad_input=0`, the keyboard-only menu. Thank you!
 
 ## 1.6.2-alpha (2026-12-21)
 
