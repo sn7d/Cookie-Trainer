@@ -168,6 +168,7 @@ echo.
 if %NFAIL% GTR 0 set "RC=1"
 if %NFAIL% GTR 0 echo  Not everything was updated. Close the game and run update.bat again, or download the newest zip
 if %NFAIL% GTR 0 echo  from https://github.com/sn7d/Cookie-Trainer/releases and run its install.bat. Help: https://github.com/sn7d/Cookie-Trainer/issues
+if exist "%WORK%\more.txt" echo  Not finished yet: do what it says above at ONE MORE STEP first.
 if %NFAIL%==0 echo  Done: Cookie Trainer %REL_VER%. Start the game: a message says "Cookie Trainer v%REL_VER% ready".
 goto end
 
@@ -277,7 +278,7 @@ rem ---- Double-clicked: what to update. MODE: auto, paste or quit -------------
 echo  Updates Cookie Trainer to the newest release wherever it's installed on this PC.
 echo  Close the game first. Nothing is changed until you say yes.
 echo.
-echo    [1] Update every copy it finds   (recommended)
+echo    [1] Update every copy it finds   (recommended here)
 echo        Looks for Cookie Trainer where install.bat puts it and where it installed before, and shows
 echo        you what it found and which version each copy has before changing anything.
 echo.
@@ -290,7 +291,8 @@ echo.
 choice /c 12Q /n /m " Press 1, 2 or Q: "
 if errorlevel 3 set "MODE=quit" & exit /b 0
 if errorlevel 2 set "MODE=paste" & exit /b 0
-set "MODE=auto"
+if errorlevel 1 set "MODE=auto" & echo.& exit /b 0
+set "MODE=quit"
 echo.
 exit /b 0
 
@@ -311,7 +313,7 @@ exit /b 0
 
 rem ---- The game must be closed: its files can't be replaced while it runs ---------------------------
 :closed
-set "PROCS=victory.exe foxhound.exe OceanDrive.exe darner.exe larp.exe larp-znver5.exe vodka.exe MiniXS.exe bandaid.exe Shadder.exe shadder-v10-engine.exe"
+set "PROCS=victory.exe foxhound.exe OceanDrive.exe darner.exe larp.exe larp-znver5.exe vodka.exe vodka-continued.exe tequila.exe victory-amd.exe MiniXS.exe bandaid.exe Shadder.exe shadder-v10-engine.exe shadder-v11-engine.exe shadder-v12-engine.exe shadder-legacy-engine.exe shadder-nort-engine.exe DarlingLucia.exe Nerr.exe hustler.exe "Nerr Launcher.exe" "DarlingLucia Launcher.exe" bandaid-launcher.exe"
 if defined COOKIETRAINER_UPDATE_PROCS set "PROCS=%COOKIETRAINER_UPDATE_PROCS%"
 set "RUNNING="
 for %%E in (%PROCS%) do tasklist /nh /fi "imagename eq %%~E" 2>nul | find /i ".exe" >nul && set "RUNNING=%%~E"
@@ -378,8 +380,8 @@ rem      and each line it prints reaches :add_copy in KS_1..KS_5.
 set "LISTF=%WORK%\list-%RANDOM%.txt"
 set "KS_I=%~1"
 setlocal EnableDelayedExpansion
-if defined WANT cmd /d /c ""!KS_I!" /which "!WANT!" /nopause" > "%LISTF%" 2>nul
-if not defined WANT cmd /d /c ""!KS_I!" /list /nopause" > "%LISTF%" 2>nul
+if defined WANT cmd /d /c ""!KS_I!" /which "!WANT!" /nopause" > "!LISTF!" 2>nul
+if not defined WANT cmd /d /c ""!KS_I!" /list /nopause" > "!LISTF!" 2>nul
 endlocal
 for /f "usebackq tokens=1-6 delims=|" %%A in ("%LISTF%") do if "%%A"=="COOKIETRAINER-INSTALL" set "KS_1=%%B" & set "KS_2=%%C" & set "KS_3=%%D" & set "KS_4=%%E" & set "KS_5=%%F" & call :add_copy
 title Cookie Trainer updater
@@ -563,6 +565,8 @@ echo.
 echo  ---- %KN% ------------------------------------------------------------
 set "KS_I=%ZD%\install.bat"
 set "KS_ARG=%A%"
+rem install.bat makes this file when it leaves a step to the player.
+set "COOKIETRAINER_MORE_FILE=%WORK%\more.txt"
 rem The installer may replace this very file (when it's the CookieTrainer folder's update.bat), while Windows still reads
 rem it line by line. So this block, read whole before it runs, keeps the new one aside and puts this one back;
 rem :end puts the new one in place. The installer runs as in :find: no CALL (it doubles every ^ in a path), its
@@ -576,6 +580,9 @@ rem command line in variables.
   fc /b "%SELF%" "%WORK%\update-running.bat" >nul 2>&1 || copy /y "%WORK%\update-running.bat" "%SELF%" >nul 2>&1
 )
 title Cookie Trainer updater
+rem Some launchers got another folder for Cookie Trainer (Nerr 7, 0.15.0): the installer's own note, the last line of
+rem installs.txt, says where it went and what it is called now.
+if "%IRC%"=="0" if exist "%LOCALAPPDATA%\CookieTrainer\installs.txt" fc /b "%ZD%\mods\CookieTrainer.asi" "%M%\CookieTrainer.asi" >nul 2>&1 || call :moved_to %I%
 rem Installed only if the copy there is now the release's, byte for byte.
 fc /b "%ZD%\mods\CookieTrainer.asi" "%M%\CookieTrainer.asi" >nul 2>&1 || set "IRC=1"
 if "%IRC%"=="0" set "C_STATE%I%=done"
@@ -584,11 +591,25 @@ if not "%IRC%"=="0" set "C_STATE%I%=failed"
 if not "%IRC%"=="0" set /a NFAIL+=1
 goto install_next
 
+rem ---- Where copy %1 went, when its launcher got another folder (Nerr 7): from the last line of installs.txt ------------
+:moved_to
+set "MT_K="
+set "MT_M="
+for /f "usebackq tokens=1-4 delims=|" %%A in ("%LOCALAPPDATA%\CookieTrainer\installs.txt") do set "MT_K=%%A" & set "MT_M=%%D"
+if not defined MT_M exit /b 0
+fc /b "%ZD%\mods\CookieTrainer.asi" "%MT_M%\CookieTrainer.asi" >nul 2>&1 || exit /b 0
+set "M=%MT_M%"
+set "C_MODS%1=%MT_M%"
+set "C_KIND%1=%MT_K%"
+exit /b 0
+
 rem ---- The menu key a layer gets by default -----------------------------------------------------------------
 :menu_key
 set "KEY=F4"
 if "%~1"=="VIctory / foxhound / Ocean Drive" set "KEY=F7"
 if "%~1"=="darner" set "KEY=F6"
 if "%~1"=="Nerr" set "KEY=F5"
+if "%~1"=="Nerr 7" set "KEY=F11"
+if "%~1"=="DarlingLucia" set "KEY=F9"
 if "%~1"=="mods folder" set "KEY=F7, F6 under darner"
 exit /b 0

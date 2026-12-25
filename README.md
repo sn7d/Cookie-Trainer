@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.6.5-alpha
+  GTA VI 1.0.2.1 (Xbox Series build) &nbsp;·&nbsp; story mode only &nbsp;·&nbsp; keyboard and any controller &nbsp;·&nbsp; v1.7.0-alpha
 </p>
 
 <p align="center">
@@ -20,13 +20,12 @@
   <img src="docs/previews/menu.png" alt="The Cookie Trainer menu in the Receipt theme: the main menu and the Vehicle Spawner page" width="760">
 </p>
 
-Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner** and **larp**
+Cookie Trainer runs on the **ViceHook** SDK under **VIctory**, **foxhound**, **Ocean Drive**, **darner**, **DarlingLucia** and **larp**
 (CNF, GIMZZY's build, larp-amd, larp-more-better, Nerr, Vodka, vodka-rdna, MiniXS, LarpCity, bandaid, SHADDER). It's offline only and never touches online play.
 
-**New in 1.6:** **Drivetrain & Sound** gives every car a real gearbox (automatic or manual with a clutch), launch
-control, traction control, exhaust pops and a tachometer. **No Restricted Areas** lets you use weapons and steal cars
-where the game won't, **Sprint Indoors** lets you run inside, and bodyguards finally carry the guns you pick.
-[What's new](#new-in-16).
+**New in 1.7:** **KERO Radio** puts your own songs on the car radio, the **Handling Tuner** lets you set up any car
+for drifting or grip, your own **license plate** goes on every car you spawn, and **Take Screenshot** grabs the game
+without the menu. [What's new](#new-in-17).
 
 > **Built on [Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).**
 > Nearly all of the game code comes from Kerosene: spawning, teleports, the wardrobe, the build tables, the one-copy
@@ -76,9 +75,19 @@ icons. The six classic colour themes are there too, and you can make your own in
 (see `themes\README.txt`). **Theme Studio** (Menu Settings) makes one right in the menu: colours, fonts, pictures,
 GIFs, sounds and particles, with Undo, and an export you can share on the Workshop.
 
-## New in 1.6
+## New in 1.7
 
-**1.6.5** brings in Kerosene 0.14.5. **Vehicle Armour** (Mod Shop) puts the game's bulletproof glass, tyres and body
+**1.7.0** brings in Kerosene 0.15.0, the biggest update yet. **KERO Radio** plays your own songs as a station on the car
+radio, the **Handling Tuner** (Vehicle Options > Performance) sets each car's weight, grip, brakes, steering and gears,
+with a ready-made Drift setup, and **Surface Grip** gives you asphalt grip on grass. **My License Plate** puts your own
+plate on every car you spawn, the Police Siren keeps it and makes traffic stop, and **Take Screenshot** saves the
+picture without the menu. **Never Hungry**, **Clean Up**, **Always Shoeless**, **Body Presets**, **Skip Cutscenes** and
+**Open Nearest Vault** are new too, the police heat clears again, and addons get API 1.4. ViceHook 0.33.2 comes in both
+zips.
+
+## Earlier: 1.6
+
+**1.6.5** brought in Kerosene 0.14.5. **Vehicle Armour** (Mod Shop) puts the game's bulletproof glass, tyres and body
 armour on any vehicle, **Rename an Outfit** gives your saved outfits names, and `pad_input=0` leaves the controller to
 the game and the menu to the keyboard. Controller presses count once again, the d-pad keeps to its direction, and Auto
 Repair works with Indestructible on. ViceHook 0.29.2 comes in both zips.
@@ -161,7 +170,7 @@ no network except for `update.bat`.
 
 | Package | Emulators | Contents |
 |---|---|---|
-| `CookieTrainer-<version>-victory-darner.zip` | VIctory, foxhound, Ocean Drive, darner | `mods\ViceHook.dll`, `mods\CookieTrainer.asi`, `mods\CookieTrainer\` |
+| `CookieTrainer-<version>-victory-darner.zip` | VIctory, foxhound, Ocean Drive, darner, DarlingLucia | `mods\ViceHook.dll`, `mods\CookieTrainer.asi`, `mods\CookieTrainer\` |
 | `CookieTrainer-<version>-larp.zip` | larp (CNF), GIMZZY's build, larp-amd, larp-more-better, Nerr, Vodka, vodka-rdna, MiniXS, bandaid, SHADDER | the above, plus the `bin\xinput1_4.dll` proxy loader and SDL 3 for pads |
 
 Download from [Releases](https://github.com/sn7d/Cookie-Trainer/releases), or build from source (see
@@ -199,8 +208,9 @@ Start the game. A notification says **"Cookie Trainer ... ready"** and names the
 |---|---|
 | VIctory, foxhound, Ocean Drive | **F7** |
 | darner | **F6** (darner uses F7 itself) |
+| DarlingLucia | **F9** |
 | larp, Vodka, MiniXS, bandaid, larp-more-better, vodka-rdna, SHADDER | **F4** (larp keeps F5, F7 and F8 for itself) |
-| Nerr | **F5** (Nerr uses F1 to F4) |
+| Nerr up to 6 | **F5** (Nerr uses F1 to F4). Nerr 7's own switch knows only Kerosene, so Cookie Trainer can't be switched on there yet |
 | Any, with a controller | **RB + d-pad left** (PlayStation: R1 + left). Xbox, PlayStation and Switch Pro pads all work. |
 
 The bundled ViceHook draws the menu over larp's full screen; an exclusive full screen would still hide it.
@@ -245,7 +255,7 @@ Rows can carry a badge:
 ## Credits
 
 - **[Kerosene](https://github.com/ACDevkit/Kerosene) by ACDevkit and the Kerosene contributors (MIT).** Cookie Trainer
-  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5, 0.14.0, 0.14.1, 0.14.2 and 0.14.5 merged), and the main source code is theirs. Kerosene's
+  is a fork of Kerosene (0.9.2-alpha, with 0.10.0, 0.10.1, 0.10.2, 0.11.0, 0.11.1, 0.12.0, 0.12.1, 0.13.0, 0.13.1, 0.13.5, 0.14.0, 0.14.1, 0.14.2, 0.14.5 and 0.15.0 merged), and the main source code is theirs. Kerosene's
   changelog is kept in [CHANGELOG.md](CHANGELOG.md).
 - From Kerosene 0.10.0: [NaVAWU](https://github.com/NaVAWU) (the addon API),
   [xuanwoa](https://github.com/xuanwoa) with [wangziyi12939](https://github.com/wangziyi12939) (Simplified Chinese and
@@ -342,11 +352,19 @@ Rows can carry a badge:
   (Rename an Outfit) and [arnaudaprahamian](https://github.com/arnaudaprahamian) (the keyboard-only menu), with reports
   and requests from [Reversitory](https://github.com/Reversitory), [MOMON128](https://github.com/MOMON128),
   [GirthquakeGamingxo](https://github.com/GirthquakeGamingxo) and [jonaaa20](https://github.com/jonaaa20).
+- From Kerosene 0.15.0: [0x000NULL](https://github.com/0x000NULL) (native game builds), [Yannam-Builds](https://github.com/Yannam-Builds)
+  (addon folders, Export Diagnostic Log), [Bungeetaco](https://github.com/Bungeetaco) (police heat),
+  [SixEyedVixen](https://github.com/SixEyedVixen) (Clean Up, Always Clean, Skip Cutscenes), [mokkamokacaffe](https://github.com/mokkamokacaffe)
+  (Heal Bodyguards, Always Shoeless), [Syarx](https://github.com/Syarx) (one-button hotkeys, Weight Tier, Open Nearest Vault,
+  Clothes Only), [Maksim1235678901](https://github.com/Maksim1235678901) (Delete This Theme), [selebate](https://github.com/selebate)
+  (Never Hungry), [akarakalp](https://github.com/akarakalp) (Body Presets, noclip speed keys, the idea for KERO Radio),
+  [Daniel210191](https://github.com/Daniel210191) (Surface Grip), [Coalmeow](https://github.com/Coalmeow) (Chinese) and
+  [Zenitharr-git](https://github.com/Zenitharr-git) (Remove Police Siren), with the issues and reports credited in CHANGELOG.md.
 - Body Shape: the [Modmee Character Editor](https://github.com/Modmee/modmee-character-editor) by
   [Modmee](https://github.com/Modmee) (used with permission), on research by KLVS and Z-ROX; body control names from
   SixNG by holdmysocks and OpenVI by TheoBIET.
 - [ViceHook](https://github.com/0x000NULL/vicehook) (MIT): the script hook Cookie Trainer runs on. Its SDK headers are in
-  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.29.2, unchanged: its official release files, or built from its official
+  `sdk\vicehook`. The bundled `ViceHook.dll` and loader are ViceHook 0.33.2, unchanged: its official release files, or built from its official
   source while that release isn't published.
 - [ScriptHook VI](https://github.com/modpapi/scripthook-vi)'s GTA VI NativeDB (CC BY 4.0): native names and signatures.
 - ViceViewerVI / OpenVI-CE public name list (MIT): model names.

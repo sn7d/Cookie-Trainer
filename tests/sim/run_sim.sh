@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")"
 VICEHOOK=${VICEHOOK:-../../../vicehook}
 python3 gen_native_db.py "$VICEHOOK/data/natives-1794606036.json"
-g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim -ldl
+g++ -std=c++17 -O1 -w -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp  workshop_test.cpp hud_test.cpp noclip_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim -ldl
 # Super Punch's hit rules (Kerosene 0.14.0, codeApe-7's #227): 1,440 approach angles on four vehicle lengths, damage
 # sources, stale flags, body contact, grapples, slaps and riding.
 g++ -std=c++17 -O1 -I"$VICEHOOK/sdk/inc" -I../../src punch_rules_test.cpp -o punch_rules_test && ./punch_rules_test
@@ -41,6 +41,12 @@ tap_test=$(mktemp)
 trap 'rm -f -- "$tap_test"' 0
 g++ -std=c++17 -O2 -Wall -Wextra -Werror ../tap_rescue_test.cpp -o "$tap_test" && "$tap_test"
 )
+# A number row's Left, Right and Enter with any range an addon gives it (0.15.0).
+(
+step_test=$(mktemp)
+trap 'rm -f -- "$step_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../row_step_test.cpp -o "$step_test" && "$step_test"
+)
 # The d-pad keeps to the direction pressed first (0.14.5, #386): a roll onto Right while Down is held doesn't page.
 (
 axis_test=$(mktemp)
@@ -58,6 +64,72 @@ g++ -std=c++17 -O2 -Wall -Wextra -Werror ../hit_watch_test.cpp -o "$hit_test" &&
 parts_test=$(mktemp)
 trap 'rm -f -- "$parts_test"' 0
 g++ -std=c++17 -O2 -Wall -Wextra -Werror ../wear_parts_test.cpp -o "$parts_test" && "$parts_test"
+)
+# Delete This Theme on real folders (0.15.0, #315), and what it finishes at the next start.
+(
+theme_test=$(mktemp)
+trap 'rm -f -- "$theme_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../theme_delete_test.cpp -o "$theme_test" && "$theme_test"
+)
+# Saved loadouts of any length, and the ones 0.14.5 cut read back (0.15.0, #413).
+(
+loadouts_test=$(mktemp)
+trap 'rm -f -- "$loadouts_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../saved_loadouts_test.cpp -o "$loadouts_test" && "$loadouts_test"
+)
+# Which base part a gun wears, a unique variant hiding its parts (0.15.0, #413).
+(
+base_test=$(mktemp)
+trap 'rm -f -- "$base_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../gun_base_test.cpp -o "$base_test" && "$base_test"
+)
+# The Main Menu under every page, so Back always leads out (0.15.0, #411).
+(
+stack_test=$(mktemp)
+trap 'rm -f -- "$stack_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../menu_stack_test.cpp -o "$stack_test" && "$stack_test"
+)
+# A plane's boosts: off with the brake, back with the throttle (0.15.0, #404, #353).
+(
+plane_test=$(mktemp)
+trap 'rm -f -- "$plane_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../plane_boost_test.cpp -o "$plane_test" && "$plane_test"
+)
+# Everyone Ignores You: whose reactions are blocked, who is calmed (0.15.0, #409).
+(
+ignore_test=$(mktemp)
+trap 'rm -f -- "$ignore_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../ignore_you_test.cpp -o "$ignore_test" && "$ignore_test"
+)
+# Which pieces the game's purchase is tried for, and what a whole build dropped (0.15.0, #406, #407).
+(
+rules_test=$(mktemp)
+trap 'rm -f -- "$rules_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../wardrobe_rules_test.cpp -o "$rules_test" && "$rules_test"
+)
+# A window message going round between Cookie Trainer's procedure and an overlay's (0.15.0, #385).
+(
+chain_test=$(mktemp)
+trap 'rm -f -- "$chain_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../window_chain_test.cpp -o "$chain_test" && "$chain_test"
+)
+# Whose a left click in Spooner Mode is (0.15.0).
+(
+claim_test=$(mktemp)
+trap 'rm -f -- "$claim_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../click_claim_test.cpp -o "$claim_test" && "$claim_test"
+)
+# Turning a camera with the mouse where the layer doesn't (0.15.0).
+(
+turn_test=$(mktemp)
+trap 'rm -f -- "$turn_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../mouse_turn_test.cpp -o "$turn_test" && "$turn_test"
+)
+# How Cookie Trainer's cameras move, the same at every frame rate (0.15.0).
+(
+motion_test=$(mktemp)
+trap 'rm -f -- "$motion_test"' 0
+g++ -std=c++17 -O2 -Wall -Wextra -Werror ../camera_motion_test.cpp -o "$motion_test" && "$motion_test"
 )
 # Picture cards for animals, weapons, items and props (0.14.2, #151): the tables, and with COOKIETRAINER_SIM_TTPF every picture.
 (
@@ -99,7 +171,7 @@ fresh run_favimport; COOKIETRAINER_SIM_ROOT="$PWD/run_favimport/" COOKIETRAINER_
                     COOKIETRAINER_SIM_ROOT="$PWD/run_favimport/" COOKIETRAINER_SIM_FAVIMPORT=2 ./sim
 fresh run_wmods;    COOKIETRAINER_SIM_ROOT="$PWD/run_wmods/" COOKIETRAINER_SIM_WMODS=1 ./sim
 fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim
-g++ -std=c++17 -O1 -w -DCOOKIETRAINER_SNOW_GROUND -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim_ground -ldl
+g++ -std=c++17 -O1 -w -DCOOKIETRAINER_SNOW_GROUND -Ishim -I"$VICEHOOK/sdk/inc" -I../../src -I../../include sim.cpp menu_dump.cpp training_test.cpp hashspawn_test.cpp addons_test.cpp bodyshape_test.cpp cookie_addons_test.cpp workshop_test.cpp hud_test.cpp noclip_test.cpp input_test.cpp events_test.cpp apitest_test.cpp services_test.cpp theme_test.cpp ../../addons/cookie-addons/cookie_addons.cpp ../../src/*.cpp -o sim_ground -ldl
 fresh run_wfix;     COOKIETRAINER_SIM_ROOT="$PWD/run_wfix/" COOKIETRAINER_SIM_WFIX=1 ./sim_ground
 rm -f sim_ground
 # Kerosene 0.14.0 (Cookie Trainer 1.6.0): Sprint Indoors (Daniel210191's #296) and No Restricted Areas' page
@@ -152,6 +224,9 @@ fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VP
 fresh run_vpic;     COOKIETRAINER_SIM_ROOT="$PWD/run_vpic/" COOKIETRAINER_SIM_VPIC=1 COOKIETRAINER_SIM_SCOOTER=1 ./sim
 # Saved outfit names (Kerosene 0.14.5, #319, #372), in a fresh folder.
 fresh run_outfits;  COOKIETRAINER_SIM_ROOT="$PWD/run_outfits/" COOKIETRAINER_SIM_OUTFITS=1 ./sim
+# Kerosene 0.15.0 (Cookie Trainer 1.7.0): Always Shoeless (#194), and Num + / Num - in Noclip (#171).
+fresh run_shoeless; COOKIETRAINER_SIM_ROOT="$PWD/run_shoeless/" COOKIETRAINER_SIM_SHOELESS=1 ./sim
+fresh run_noclip;   COOKIETRAINER_SIM_ROOT="$PWD/run_noclip/" COOKIETRAINER_SIM_NOCLIP=1 ./sim
 for x in wallet bounties; do g++ -std=c++17 -O1 -shared -fPIC -I../../include ../../examples/library-addon/${x}_addon.cpp -o lib$x.so; done
 export COOKIETRAINER_SIM_EXAMPLES="$PWD"
 for m in HUD=1 HUD=2 INPUT=1 EVENTS=1 SERVICES=1 APITEST=1; do

@@ -10,6 +10,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <dirent.h>
+#include <strings.h>
+#include <ctime>
 #include <algorithm>
 #include <vector>
 #define __declspec(x)
@@ -232,7 +234,7 @@ inline BOOL GetProcessTimes(void*, FILETIME* a, FILETIME*, FILETIME*, FILETIME*)
 inline LONG CompareFileTime(const FILETIME* a, const FILETIME* b) { return a->dwLowDateTime == b->dwLowDateTime && a->dwHighDateTime == b->dwHighDateTime ? 0 : 1; }
 typedef void* HANDLE;
 #define INVALID_HANDLE_VALUE ((HANDLE)(intptr_t)-1)
-struct WIN32_FIND_DATAW { DWORD dwFileAttributes; wchar_t cFileName[260]; };
+struct WIN32_FIND_DATAW { DWORD dwFileAttributes; wchar_t cFileName[260]; DWORD nFileSizeHigh = 0, nFileSizeLow = 0; FILETIME ftLastWriteTime; };
 // 0.13.5: a real search ("dir\\*.ini", "dir\\*"), so theme files (CookieTrainer\\themes, an addon's, the Workshop's) are found.
 struct SimFind { std::vector<std::string> names; std::string dir; size_t next = 0; };
 inline bool simFindNext(SimFind* f, WIN32_FIND_DATAW* d) {
@@ -242,7 +244,10 @@ inline bool simFindNext(SimFind* f, WIN32_FIND_DATAW* d) {
     for (; i < n.size() && i < 259; ++i) d->cFileName[i] = (unsigned char)n[i];
     d->cFileName[i] = 0;
     struct stat st;
-    d->dwFileAttributes = stat((f->dir + n).c_str(), &st) == 0 && S_ISDIR(st.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : 0;
+    const bool found = stat((f->dir + n).c_str(), &st) == 0;
+    d->dwFileAttributes = found && S_ISDIR(st.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : 0;
+    d->nFileSizeHigh = found ? DWORD(uint64_t(st.st_size) >> 32) : 0;  // 1.7.0: KERO Radio's song list reads the size
+    d->nFileSizeLow = found ? DWORD(uint64_t(st.st_size) & 0xFFFFFFFFu) : 0;
     return true;
 }
 inline HANDLE FindFirstFileW(const wchar_t* pattern, WIN32_FIND_DATAW* d) {
@@ -316,3 +321,47 @@ inline LONG RegSetValueExA(HKEY, const char* name, DWORD, DWORD, const BYTE* dat
     return ERROR_SUCCESS;
 }
 inline LONG RegCloseKey(HKEY) { return ERROR_SUCCESS; }
+// Kerosene 0.15.0 (Cookie Trainer 1.7.0): what its new code calls outside the MSVC-only parts. Kerosene's own simulator
+// lacks these too; here they behave as the simulator needs: files by path, the local time, no SEH.
+#ifndef FILE_READ_ATTRIBUTES
+#define FILE_READ_ATTRIBUTES 0x80
+#define FILE_SHARE_READ 1
+#define FILE_SHARE_WRITE 2
+#define FILE_SHARE_DELETE 4
+#define OPEN_EXISTING 3
+#define FILE_FLAG_BACKUP_SEMANTICS 0x02000000
+#endif
+typedef struct { DWORD dwFileAttributes; } BY_HANDLE_FILE_INFORMATION;
+// A "handle" here is the path it was opened with.
+inline HANDLE CreateFileW(const wchar_t* p, DWORD, DWORD, void*, DWORD, DWORD, void*) {
+    struct stat st; const std::string s = simPath(p);
+    if (stat(s.c_str(), &st) != 0) return INVALID_HANDLE_VALUE;
+    return (HANDLE)new std::string(s);
+}
+inline BOOL GetFileInformationByHandle(HANDLE h, BY_HANDLE_FILE_INFORMATION* i) {
+    struct stat st; if (stat(((std::string*)h)->c_str(), &st) != 0) return 0;
+    i->dwFileAttributes = S_ISDIR(st.st_mode) ? FILE_ATTRIBUTE_DIRECTORY : 0; return 1;
+}
+inline DWORD GetFinalPathNameByHandleW(HANDLE h, wchar_t* out, DWORD n, DWORD) {
+    char* r = realpath(((std::string*)h)->c_str(), nullptr); if (!r) return 0;
+    std::string s(r); free(r);
+    if (s.size() + 1 > n) return DWORD(s.size() + 1);
+    for (size_t i = 0; i < s.size(); ++i) out[i] = s[i] == '/' ? L'\\' : wchar_t((unsigned char)s[i]);
+    out[s.size()] = 0; return DWORD(s.size());
+}
+inline BOOL CloseHandle(HANDLE h) { delete (std::string*)h; return 1; }
+typedef struct { WORD wYear, wMonth, wDayOfWeek, wDay, wHour, wMinute, wSecond, wMilliseconds; } SYSTEMTIME;
+inline void GetLocalTime(SYSTEMTIME* t) {
+    const time_t now = time(nullptr); struct tm lt; localtime_r(&now, &lt);
+    t->wYear = WORD(lt.tm_year + 1900); t->wMonth = WORD(lt.tm_mon + 1); t->wDayOfWeek = WORD(lt.tm_wday); t->wDay = WORD(lt.tm_mday);
+    t->wHour = WORD(lt.tm_hour); t->wMinute = WORD(lt.tm_min); t->wSecond = WORD(lt.tm_sec); t->wMilliseconds = 0;
+}
+inline DWORD GetCurrentThreadId() { return 1; }
+typedef const wchar_t* LPCWSTR;
+#define GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS 4
+#define GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT 2
+inline BOOL GetModuleHandleExW(DWORD, LPCWSTR, HMODULE* m) { if (m) *m = (HMODULE)0x5000; return 1; }
+#define _strnicmp strncasecmp
+#define sscanf_s sscanf
+inline int _wcsicmp(const wchar_t* a, const wchar_t* b) { return _wcsnicmp(a, b, size_t(-1)); }
+inline unsigned long long GetTickCount64() { return (unsigned long long)(g_simTime * 1000); }

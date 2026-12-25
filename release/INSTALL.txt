@@ -8,6 +8,7 @@ This package targets VIctory, foxhound, Ocean Drive and darner. For larp (CNF), 
 larp-more-better, Nerr, Vodka, vodka-rdna, bandaid or SHADDER, use CookieTrainer-{VERSION}-larp.zip, which ships its own
 loader and guide. MiniXS (a fork of larp) works with this package too: run  install.bat minixs  (it installs into
 %LOCALAPPDATA%\larp\mods). Under MiniXS the menu is on F4.
+DarlingLucia and VIctory Bogdy work with this package too (1.7.0, from Kerosene 0.15.0): see 4b. DARLINGLUCIA AND BOGDY.
 On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.sh  (see 4a. LINUX below).
 
 
@@ -24,7 +25,7 @@ On Linux (Wine, Proton, Steam Deck)? This zip is for you too: run  bash install.
 
    install.bat                    Automated installer (plain batch script; review it in any text editor).
    update.bat                     Updater: installs the newest release from GitHub over every copy (see 7).
-   mods\ViceHook.dll              ViceHook script hook (0.29.2, unchanged: its official release or its official source).
+   mods\ViceHook.dll              ViceHook script hook (0.33.2, unchanged: its official release or its official source).
    mods\CookieTrainer.asi         The menu plugin.
    mods\CookieTrainer\            Data directory: model lists, locations, themes, icons, fonts.
    CHANGELOG.md                   Release notes.
@@ -116,6 +117,21 @@ If the menu doesn't show, or doesn't get your keys:
 - The menu is a window over the game, so a few Linux setups can't show it at all yet; drawing it inside the game's
   own picture comes with VISE (docs/KNOWN-LIMITS.md).
 
+4b. DARLINGLUCIA AND BOGDY
+--------------------------
+
+Either Cookie Trainer package works for both. Close the launcher first, then run install.bat and press 1, or drag its
+.exe onto install.bat. Use a launcher that has been started at least once: install.bat switches Cookie Trainer on in
+its settings, and says "ONE MORE STEP" if there are no settings yet.
+
+DarlingLucia (menu F9): Cookie Trainer goes into Data\Mods beside "DarlingLucia Launcher.exe" (the portable zip), or
+%LOCALAPPDATA%\DarlingLucia\Mods (installed). Manually: copy the contents of the package's "mods" directory there and
+switch native mods on in its launcher (allowNativeMods). ViceHook makes no copies of your saves under the portable
+DarlingLucia: back them up yourself.
+
+VIctory Bogdy (menu F4; not yet tested with Cookie Trainer): Cookie Trainer goes into the mods directory beside
+victory-amd.exe. Bogdy has a menu of its own: set it to Off in Bogdy's launcher, so only one menu is on.
+
 
 5. VERIFICATION
 ---------------
@@ -130,6 +146,11 @@ Start the game. On load, a notification reads "Cookie Trainer ... ready" and nam
    First Person                      F5                                  F5
    Spooner Mode                      F6                                  F12
    Controller (any emulator)         RB + d-pad left (PlayStation: R1 + left)
+
+Under DarlingLucia the menu opens with F9, and under VIctory Bogdy with F4. While you fly in Noclip, the . key is faster
+and the , key slower (or Num + and Num -). Take Screenshot (Visuals > Recording & Capture) has no key until you pick
+one in Menu Settings > Hotkeys; a single controller button (X, Y, LB, RB, LS, RS, View or a d-pad direction) can be a
+hotkey too.
 
 Bindings can be changed in Menu Settings > Hotkeys and are stored in CookieTrainer\settings.ini. darner's own keys
 (F1-F3, F7, F8) cannot be bound under darner; Ocean Drive uses F1 for its own settings.
@@ -158,7 +179,7 @@ or two controller buttons run any row of the menu with the menu closed (Add Bind
 then the key). ViceHook reloads every plugin on Insert; if something else uses Insert (OptiScaler's overlay), move
 it or switch it off in Menu Settings > Hotkeys > Reload Plugins.
 
-Language: Menu Settings > Language (简体中文, Français, Deutsch, Polski, Español (Latinoamérica), Português (Brasil), Русский,
+Language: Menu Settings > Language (简体中文, 한국어, Français, Italiano, Deutsch, Polski, Español (Latinoamérica), Português (Brasil), Русский,
 Türkçe), then restart the game. English is the default.
 
 
@@ -226,7 +247,8 @@ API (Cookie Trainer keeps it unchanged, so Kerosene addons work as they are).
 ------------------
 
 Delete CookieTrainer.asi and the CookieTrainer directory from the mods directory. Keep ViceHook.dll if other plugins
-depend on it.
+depend on it. To keep your settings, saved places, outfits, vehicles, screenshots (CookieTrainer\screenshots) or KERO
+Radio songs (CookieTrainer\radio), copy them out of the CookieTrainer directory first.
 
 
 11. TROUBLESHOOTING
@@ -246,9 +268,15 @@ Every action happens twice (two vehicles per spawn, duplicate notifications)
    or a renamed older copy counts as a second menu. Only one copy stays active and a notification names the other
    file. Status: Menu Settings > Diagnostics > One Copy Check.
 
+No menu after a crash
+   ViceHook leaves a plugin out of the next start when its own code crashed the game. To turn Cookie Trainer back on,
+   open ViceHook's console (the key left of 1) and type  mods on CookieTrainer.asi
+
 Collecting logs
    ViceHook.log in the mods directory records start-up and errors. Attach it to bug reports, from the menu's Report a
    Problem page or directly on GitHub.
+   Diagnostics > Export Diagnostic Log (1.7.0) saves one text file with what is needed to help you. It names folders on
+   your PC, so look through it before you share it.
 
 
 12. NOTES

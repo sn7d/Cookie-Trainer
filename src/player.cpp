@@ -8,6 +8,7 @@
 // (github.com/lemonteaau, pull request #16). No Vehicle Ejection (0.12.1): TRYINGTHINGSYO (pull request #161), first
 // proposed by menger288 (pull request #107).
 #include "cookietrainer.h"
+#include "ignore_you.h"
 #include <cstring>
 #include <cmath>
 #include <memory>
@@ -18,25 +19,46 @@ State S;
 double g_nextSlow = 0;
 
 // Everyone Ignores You and Police Ignore You (0.12.1, issue #207 by justAnameIG: people still spotted you and fought).
-// The two natives are PLAYER natives: in GTA V they take the player's index, while the NativeDB lists an entity, and
-// Cookie Trainer passed your ped, so the game may well have ignored the call (GET_PLAYER_WANTED_LEVEL is the same: it works
-// only with the index, engine_vicehook.cpp). Both forms are sent now; the wrong one names no player or ped and does
-// nothing. And a person already fighting you when it goes on (or who starts anyway) is made to stop: whoever is in
-// combat with you nearby has its tasks cleared and you taken off its list of targets, twice a second.
-void setIgnore(uint64_t native, const Ped& p, bool on) {
-    vh::invoke<void>(native, p, on ? TRUE : FALSE);              // as before: your ped
-    vh::invoke<void>(native, game::player(), on ? TRUE : FALSE);  // the player's index, as GTA V's
-}
+// A person already fighting you when it goes on (or who starts anyway) is made to stop: whoever is in combat with you
+// nearby has its tasks cleared and you taken off its list of targets, twice a second.
+// 0.15.0 (#409, p0nx77: shots still set people off): read in the game's file, both natives take your ped and only put a
+// flag on you (the player's index, sent too since #207, was no ped to them and did nothing: gone). The game asks something
+// else before anyone reacts, so that is held as well, every tick (blockReactions). See ignore_you.h.
+void setIgnore(uint64_t native, const Ped& p, bool on) { vh::invoke<void>(native, p, on ? TRUE : FALSE); }
 constexpr uint64_t kEveryoneIgnore = 0x76DA47ADCB9CF589ull, kPoliceIgnore = 0x3CDC5451252F7504ull;
-int g_calmed = 0;
-void stopFights(const Ped& me, bool policeOnly) {
+// 0.15.0 (#409): passers-by (population types 1 to 5, the game's own test) react to nothing, and nothing shocking happens.
+// The game takes both back by itself before its scripts next run, so off needs nothing.
+constexpr uint64_t kBlockAmbient = 0xBB7A09AC66EE0B5Dull, kNoShocking = 0xB1B1B1967B66B052ull, kFleeing = 0xC7E07B7D44331FF4ull;
+bool blocking() { return ignoreyou::block(S.everyoneIgnore, freecam::ghostTurnedIgnoreOn(), world::pedsFlee()); }
+void blockReactions() {
+    static bool s_said = false;
+    const bool on = blocking(), ambient = on && game::nativeOk(kBlockAmbient), shocking = on && game::nativeOk(kNoShocking);
+    if (ambient) vh::invoke<void>(kBlockAmbient, TRUE);
+    if (shocking) vh::invoke<void>(kNoShocking);
+    if (on && !s_said)
+        util::log("player: Everyone Ignores You: passers-by's reactions blocked %d, shocking events off %d", int(ambient), int(shocking));
+    s_said = on;
+}
+int g_calmed = 0, g_settled = 0;
+void stopFights(const Ped& me, bool everyone) {
+    const bool blocked = blocking() && game::nativeOk(kFleeing);
     for (const Ped& q : game::nearbyPeds(120.f, 48)) {
-        if (!PED::IS_PED_IN_COMBAT(q, me) || bodyguards::isBodyguard(q)) continue;
-        if (policeOnly && PED::GET_PED_RELATIONSHIP_GROUP_HASH(q) != util::joaat("COP")) continue;
-        PED::_REMOVE_TARGET(q, me);
+        ignoreyou::Ped w;
+        w.fighting = PED::IS_PED_IN_COMBAT(q, me) != FALSE;
+        w.fleeing = !w.fighting && blocked && PED::IS_PED_FLEEING(q);
+        if (!w.fighting && !w.fleeing) continue;
+        w.guard = bodyguards::isBodyguard(q);
+        w.cop = !everyone && PED::GET_PED_RELATIONSHIP_GROUP_HASH(q) == util::joaat("COP");
+        w.street = w.fleeing && game::streetEntity(q);
+        const ignoreyou::Calm c = ignoreyou::calm(w, everyone, blocked);
+        if (c == ignoreyou::Calm::No) continue;
+        if (c == ignoreyou::Calm::Fight) PED::_REMOVE_TARGET(q, me);
         TASK::CLEAR_PED_TASKS(q, FALSE, FALSE);
-        if (g_calmed++ == 0) util::log("player: %s: a ped fighting you was told to stop (logged once a session)",
-                                       policeOnly ? "Police Ignore You" : "Everyone Ignores You");
+        if (c == ignoreyou::Calm::Fight && g_calmed++ == 0)
+            util::log("player: %s: a ped fighting you was told to stop (logged once a session)",
+                      everyone ? "Everyone Ignores You" : "Police Ignore You");
+        if (c == ignoreyou::Calm::Flight && g_settled++ == 0)
+            util::log("player: Everyone Ignores You: a passer-by running away was calmed (logged once a session)");
     }
 }
 double g_lastTick = 0;  // Run Speed frame time
@@ -49,10 +71,17 @@ void fillVitals(const Ped& p) {
     }
 }
 
+// Blood washed off and dried, on its own (Clean Up) and with Heal & Restore Vitals.
+void cleanUp(const Ped& p) {
+    PED::CLEAR_PED_BLOOD_DAMAGE(p);
+    PED::CLEAR_PED_WETNESS(p);
+}
+
 void heal() {
     Ped p = game::me();
     ENTITY::SET_ENTITY_HEALTH(p, ENTITY::GET_ENTITY_MAX_HEALTH(p, FALSE), Entity{}, FALSE, FALSE);
     fillVitals(p);
+    cleanUp(p);
 }
 
 // ---- Fast Health Regeneration and Armour Vest (0.11.0, from SixEyedVixen's pull request #68) ------------------------
@@ -1139,6 +1168,12 @@ void superJump(const Ped& p, float height, float dt) {
 }  // namespace
 
 
+// Never 2: Sprint Indoors writes all eight speeds, so none of an addon's is taken for one of its own.
+int hasSpeed(const Ped& p) {
+    return p.valid() && (indoorSprint::speed::owner == p || ((S.indoorSprint || std::fabs(S.runSpeed - 1.f) > 0.001f) && p == game::me()));
+}
+int hasRider(const Ped& p) { return p.valid() && p == g_protectedRider ? 2 : S.noVehicleEjection && p == game::me(); }
+
 void applyOffs(const State& b) {
     if (b.indoorSprint && !S.indoorSprint) indoorSprint::release();
     if (b.noVehicleEjection && !S.noVehicleEjection) protectRider(Ped{});  // whoever was held: the game's default again
@@ -1314,7 +1349,16 @@ int buildMenu() {
                 changed(&State::freeze))
         .toggle("Everyone Ignores You", &S.everyoneIgnore, "People around you don't react to you: they don't run, fight back or stare, whatever you do.",
                 changed(&State::everyoneIgnore))
-        .action("Heal & Restore Vitals", "Fills your health and all six vitals (the needs bars) at once.", [] { heal(); util::notify("Healed"); })
+        .action("Heal & Restore Vitals", "Fills your health and all six vitals (the needs bars) at once, and washes off blood "
+                "and dries you.", [] { heal(); util::notify("Healed"); })
+        // Clean Up: Kerosene 0.15.0, SixEyedVixen (Kerosene pull request #399).
+        .action("Clean Up", "Washes off blood and dries you, without healing.", [] {
+            const Ped p = game::me();
+            if (!game::exists(p)) return;
+            cleanUp(p);
+            util::notify("Cleaned up");
+        })
+        .markNew("1.7.0")
         .toggle("No Ragdoll", &S.noRagdoll, "You stay on your feet when shot, hit by a car or caught in an explosion.", changed(&State::noRagdoll))
         // No Vehicle Ejection: Kerosene 0.12.1, TRYINGTHINGSYO (Kerosene pull request #161), first proposed by menger288 (#107).
         .toggle("No Vehicle Ejection", &S.noVehicleEjection,
@@ -1341,6 +1385,13 @@ int buildMenu() {
         .toggle("Infinite Consumables", &S.infiniteConsumables, "Your Zombix, Adrenaline, cigarettes, cigars and vapes "
                 "never run down: each one you use is put back within half a second, the way Fill Consumables does it.")
         .markNew("1.6.2")
+        // Never Hungry: Kerosene 0.15.0, selebate (Kerosene pull request #328), asked for by 3DCreeper (#274).
+        .toggle("Never Hungry", &S.neverHungry,
+                "Keeps Jason or Lucia fed, and stops extra calories from adding weight. You can still eat and get food "
+                "bonuses; exercise and sleep work as usual.")
+        .markNew("1.7.0");
+    if (getGameVersion() != COOKIETRAINER_GAME_BUILD) ui::get(id).na();  // the record it reads is 1.0.2.1's
+    ui::get(id)
         .link("Criminal Profile", criminalM, "Jason's and Lucia's criminal profile, from Professional to Irredeemable: set it, "
               "fine-tune the score behind it, or lock it so the game can't change it.")
         .link("Relationship", relationM, "Jason and Lucia's relationship, from 0 to 100: see it, set it past what the story "
@@ -1576,6 +1627,7 @@ void tick(double now) {
     }
     if (S.infiniteConsumables) consumablesTick(now);
     vestTick(p, now);
+    blockReactions();
     if (S.focus && now >= g_nextFocus) {  // a quarter second: Focus drains while you aim, a capped charge keeps it topped up
         g_nextFocus = now + 0.25;
         if (focusOn(p)) PLAYER::VI_CHARGE_SPECIAL_ABILITY(p, kFocusSlot, kFocusCharge, TRUE, FALSE);
@@ -1587,7 +1639,7 @@ void tick(double now) {
     if (S.freeze) ENTITY::FREEZE_ENTITY_POSITION(p, TRUE);
     if (S.policeIgnore) setIgnore(kPoliceIgnore, p, true);
     if (S.everyoneIgnore) setIgnore(kEveryoneIgnore, p, true);
-    if (S.everyoneIgnore || S.policeIgnore) stopFights(p, !S.everyoneIgnore);
+    if (S.everyoneIgnore || S.policeIgnore) stopFights(p, S.everyoneIgnore);
     if (S.neverWanted) PLAYER::SET_MAX_WANTED_LEVEL(0);
     if (S.stamina) PED::_RESTORE_PED_STAMINA(p, 100.f);
 }
